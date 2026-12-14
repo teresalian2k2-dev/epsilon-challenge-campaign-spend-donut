@@ -105,7 +105,7 @@ The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px p
 
 ### Hover
 
-Like CORE UI's radial, the slice under the pointer turns a very light shade of its colour (CORE UI uses 20% opacity; here it's 20% of the colour mixed with the card colour, so it also works in the dark theme). Nothing grows, moves or greys out on hover.
+Pointing at a slice or a legend row keeps it (and its parts) in colour and greys out the rest of the chart, so it stands out without changing colour itself. Nothing grows or moves on hover.
 
 ### Checklist for All Apps
 

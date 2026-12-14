@@ -310,8 +310,8 @@
 
   // Which channel is "in focus": the one you clicked open (sunburst, split, outer arc); the others grey out
   // so its rings stand out. CORE UI's selectable radial marks the clicked segment but leaves the rest in
-  // colour; drilling is a bigger change, so this goes further. Hover never greys anything out: like
-  // CORE UI's radial, it just turns the slice you're on a light shade.
+  // colour; drilling is a bigger change, so this goes further. Hover greys out everything but the
+  // slice you're on, its parts and its channel; the slice itself keeps its colour.
   // sunburst hover: the hovered slice and its parts; everything else, its parents included, greys out
   function sunBranch(key) {
     const n = node(key); if (!n) return null;
@@ -330,10 +330,8 @@
     const H = state.hover, G = focusGroup();
     const grey = (a) => { a.col = rgb("--dv-muted"); a.hatch = false; return a; };
     const dim = (a) => { if (G && top(a.data) !== G) grey(a); return a; };
-    // Like CORE UI's radial: the slice you're on turns a very light shade of its colour (their 20% opacity),
-    // instead of growing or moving. Mixed with the card colour so it holds in the dark theme too.
-    const light = (a) => { a.col = rgb(`color-mix(in srgb, ${colorOf(a.data)} 20%, var(--theme_data-surface-1_color-1))`); a.hatch = false; return a; };
-    const lift = (a) => (H === a.key ? light(a) : a);
+    // Pointing at a slice never recolours it: the rest of the chart greys out instead (below)
+    const lift = (a) => a;
     const arcs = [];
     let enter, exit, dur = MS.medium;
 
@@ -396,7 +394,6 @@
         const ang = spread(state.data.channels, START, START + TAU);
         state.data.channels.forEach((c) => {
           const a = arc(c, ang[c.id], RING);
-          if (D === c) light(a);
           arcs.push(lift(a));
         });
         dur = MS.fast;
@@ -433,6 +430,12 @@
         exit = (k, a) => ({ r1: a.r0, op: 0 });
         break;
       }
+    }
+    // every design: pointing at a slice or a row greys out everything but it, its parts and the channel it's in
+    // (Zoom with Context and the sunburst do this above, with their track and branches)
+    if (H && state.option !== "context" && state.option !== "sunburst") {
+      const hn = node(H);
+      if (hn) arcs.forEach((a) => { if (!(lineage(a.data).includes(hn) || lineage(hn).includes(a.data))) grey(a); });
     }
     return { arcs, enter, exit, dur };
   }
