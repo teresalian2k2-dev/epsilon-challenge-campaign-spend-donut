@@ -486,4 +486,6 @@ body { --page-text: var(--coreui-component-primary-text); }
 .dv-compare figcaption strong { display: block; }
 /* the tooltip the cards used (CORE UI data-viz tooltip), pinned beside Paid Social, the lower left of the ring */
 .dv-compare-tip { left: -56px; bottom: -8px; }
+.dv-compare-text { padding: 24px; border-top: 1px solid var(--coreui-divider-primary); display: grid; gap: 12px; }
+.dv-compare-text p { margin: 0; max-width: 760px; font-size: 14px; line-height: 20px; color: var(--coreui-component-primary-text); }
 @media (max-width: 700px) { .dv-compare { grid-template-columns: 1fr; } }

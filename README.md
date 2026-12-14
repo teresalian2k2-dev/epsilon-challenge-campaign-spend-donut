@@ -186,28 +186,9 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 For showing what you hover, I went back and forth between a tooltip beside the slice and changing the text in the centre. I went with the centre text in every design.
 
-**Tooltip: strengths**
+A tooltip sits right next to the pointer, where you're already looking, and it's what most charts use. It also has room for extra detail, like the path to a part. But it covers the slices around it, can run over the legend or past the card's edge, and jumps around as you move across small slices. It also repeats what the legend already shows.
 
-- It sits right next to the pointer, where you're already looking.
-- It's familiar: most charts use one.
-- It has room for more detail, like the path to a part.
-
-**Tooltip: drawbacks**
-
-- It covers the slices next to it, and can run over the legend or the card's edge.
-- It repeats what the legend already shows.
-- It follows the pointer, so it jumps around across small slices.
-
-**Centre text: strengths**
-
-- It uses the empty middle of the donut, so nothing covers the chart.
-- It's always in the same place, so it's calm to read while moving between slices.
-- It works the same for the legend rows and for keyboard focus.
-
-**Centre text: drawbacks**
-
-- Your eye moves from the slice to the middle to read it.
-- There's only room for a few short lines.
+The centre text uses the empty middle of the donut, so nothing covers the chart, and it stays in one place, so it's calm to read while you move between slices. It works the same whether you hover a slice or a legend row, or move with the keyboard. The trade-off is that your eye has to move to the middle, and there's only room for a few short lines. That's enough for a name, a value and its share, which is all the card needs.
 
 ## Channels that can't drill down
 

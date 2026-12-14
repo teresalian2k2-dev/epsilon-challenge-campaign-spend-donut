@@ -1077,10 +1077,8 @@
   // Below the designs: the two ways I considered for showing what you hover, side by side.
   // Two still donuts with Paid Social hovered: one with the cards' own tooltip (CORE UI's data-viz tooltip) beside the slice, one with the centre text.
   const COMPARE = [
-      ["Tooltip: strengths", ["It sits right next to the pointer, where you're already looking.", "It's familiar: most charts use one.", "It has room for more detail, like the path to a part."]],
-      ["Tooltip: drawbacks", ["It covers the slices next to it, and can run over the legend or the card's edge.", "It repeats what the legend already shows.", "It follows the pointer, so it jumps around across small slices."]],
-      ["Centre text: strengths", ["It uses the empty middle of the donut, so nothing covers the chart.", "It's always in the same place, so it's calm to read while moving between slices.", "It works the same for the legend rows and for keyboard focus."]],
-      ["Centre text: drawbacks", ["Your eye moves from the slice to the middle to read it.", "There's only room for a few short lines."]]
+    "A tooltip sits right next to the pointer, where you're already looking, and it's what most charts use. It also has room for extra detail, like the path to a part. But it covers the slices around it, can run over the legend or past the card's edge, and jumps around as you move across small slices. It also repeats what the legend already shows.",
+    "The centre text uses the empty middle of the donut, so nothing covers the chart, and it stays in one place, so it's calm to read while you move between slices. It works the same whether you hover a slice or a legend row, or move with the keyboard. The trade-off is that your eye has to move to the middle, and there's only room for a few short lines. That's enough for a name, a value and its share, which is all the card needs.",
   ];
   function hoverCompare() {
     const values = [100, 75, 50, 25], sum = 250, hovered = 1;
@@ -1092,7 +1090,6 @@
       return `<path class="arc" fill="${fill}" d="M${pt(RING.r1, a0)}A${RING.r1},${RING.r1} 0 ${big} 1 ${pt(RING.r1, a1)}L${pt(RING.r0, a1)}A${RING.r0},${RING.r0} 0 ${big} 0 ${pt(RING.r0, a0)}Z"/>`;
     }).join("");
     const donut = (inner) => `<div class="chart"><svg viewBox="0 0 240 240" aria-hidden="true">${arcs}</svg>${inner}</div>`;
-    const ul = (items) => `<ul>${items.map((t) => `<li>${t}</li>`).join("")}</ul>`;
     return `<section class="dv-option dv-compare-section" aria-labelledby="compare-label">
       <h2 class="dv-option-title" id="compare-label">Tooltip vs centre text</h2>
       <div class="dv-panel">
@@ -1104,7 +1101,7 @@
           <figure>${donut(`<div class="centre"><div class="centre-label">Paid Social</div><div class="centre-value">$75K</div><div class="centre-of"><span>30% of Total</span></div></div>`)}
             <figcaption><strong>Centre text (chosen)</strong> The text in the middle changes to the slice you hover.</figcaption></figure>
         </div>
-        <div class="dv-why">${COMPARE.map(([t, items]) => `<div class="dv-why-col"><h3>${t}</h3>${ul(items)}</div>`).join("")}</div>
+        <div class="dv-compare-text">${COMPARE.map((t) => `<p>${t}</p>`).join("")}</div>
       </div></section>`;
   }
 
