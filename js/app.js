@@ -508,12 +508,14 @@
               <span class="lg-name" title="${r.n.name}">${r.n.name}</span><span class="lg-val">${money(r.n.value)}</span><span class="lg-pct">${r.p}</span>
               <span>${r.drillable ? ICON.chev : ""}</span></button></li>`).join("")}
         </ul>${note ? `<p class="lg-note">${note}</p>` : ""}`;
+      // the hover clears when the pointer leaves the whole legend, not each row: moving through
+      // the gap between two rows keeps the last one until the next one takes over
+      box.querySelector(".lg-list").onmouseleave = () => leaveHover();
       box.querySelectorAll(".lg-row").forEach((b) => {
         b.onclick = () => activate(b.dataset.key);
         b.onmouseenter = () => { pointer = null; setHover(b.dataset.key, b); };
-        b.onmouseleave = () => setHover(null);
         b.onfocus = () => { pointer = null; setHover(b.dataset.key, b); };
-        b.onblur = () => setHover(null);
+        b.onblur = () => leaveHover();
       });
       if (focused) { const f = box.querySelector(`[data-key="${focused}"]`); if (f) f.focus({ preventScroll: true }); }
       alignSunburst(box, !state.drilled);
@@ -707,7 +709,12 @@
   // Popover option: hovering a channel that has a breakdown opens its popover (no click needed).
   let popCloseTimer = 0, popHovered = false, suppressKey = null; // suppressKey: closed with Esc, stays closed until you move on
   let hoverFromLegend = false;
+  // Leaving a slice or legend row clears the hover a moment later ($timingSuperFast), so crossing
+  // the gap between two rows or slices goes straight from one to the next without flashing back.
+  let leaveTimer = 0;
+  function leaveHover() { clearTimeout(leaveTimer); leaveTimer = setTimeout(() => setHover(null), MS.superFast); }
   function setHover(key, anchorEl) {
+    if (key) clearTimeout(leaveTimer);
     if (state.hover === key) return;
     state.hover = key; hoverFromLegend = !!anchorEl;
     if (state.option === "sunburst" && key && !anchorEl) {
@@ -746,8 +753,12 @@
   function activate(key) {
     const n = node(key); if (!n) return;
     if (!drillable(n)) {
-      // sunburst: clicking a part with no breakdown of its own does what hovering it does; nothing closes
-      if (state.option === "sunburst" && n.parent) return;
+      // sunburst: clicking a part opens its channel (its parent) in the legend, if it isn't open already;
+      // nothing closes, and the part shows in the centre as it does on hover
+      if (state.option === "sunburst" && n.parent) {
+        if (!lineage(node(state.drilled)).includes(n.parent)) setDrilled(n.parent.id);
+        return;
+      }
       return reject(key, n.depth === 0 ? "No breakdown for this channel" : "This is the most detailed level");
     }
     if (state.option === "zoom" || state.option === "popover") return setDrilled(n.id);
@@ -792,9 +803,9 @@
     const track = (e) => { const cb = card.getBoundingClientRect(); pointer = { x: e.clientX - cb.left, y: e.clientY - cb.top }; };
     // slices get swapped out under the pointer (split, zoom), so don't rely on pointerout alone
     svg.addEventListener("pointerover", (e) => { track(e); const k = e.target.dataset && e.target.dataset.key; setHover(k || null); });
-    svg.addEventListener("pointerleave", () => { pointer = null; setHover(null); });
+    svg.addEventListener("pointerleave", () => { pointer = null; leaveHover(); });
     svg.addEventListener("pointermove", (e) => { track(e); if (state.hover && card.querySelector(".dv-tip.is-on") && !tipTimer) showTip(state.hover); });
-    svg.addEventListener("pointerout", (e) => { const to = e.relatedTarget; if (!to || !to.dataset || !to.dataset.key) { pointer = null; setHover(null); } });
+    svg.addEventListener("pointerout", (e) => { const to = e.relatedTarget; if (!to || !to.dataset || !to.dataset.key) { pointer = null; leaveHover(); } });
     svg.addEventListener("click", (e) => { const k = e.target.dataset && e.target.dataset.key; if (k) activate(k); else if (state.option === "popover") back(); });
   }
 
@@ -828,7 +839,7 @@
       card.classList.toggle("is-narrow", settings.narrow); legendSig = ""; renderAll(true);
       setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, MS.medium + 20);
     },
-    destroy() { ac.abort(); cancelAnimationFrame(engine.raf); cancelAnimationFrame(centreAnim); clearTimeout(splitTimer); clearTimeout(popCloseTimer); clearTimeout(tipTimer); closeTable(); },
+    destroy() { ac.abort(); cancelAnimationFrame(engine.raf); cancelAnimationFrame(centreAnim); clearTimeout(splitTimer); clearTimeout(popCloseTimer); clearTimeout(tipTimer); clearTimeout(leaveTimer); closeTable(); },
   };
   ["pointerenter", "focusin"].forEach((ev) => card.addEventListener(ev, () => (activeCard = api)));
   renderCard();
