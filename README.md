@@ -104,7 +104,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 **What I'd explore with more time**
 
 - A small gap or outline around each split channel's parts, so they read as one group.
-- Parts easing slightly out of the ring vs staying flush.
+- An active state that keeps the split channel in its colour and greys out the rest, and does the same for a part when it's split further.
 - A way to join every split channel back up at once.
 
 ### 4. Breadcrumbs
