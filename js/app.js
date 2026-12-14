@@ -343,7 +343,9 @@
       case "zoom":
       case "context": {
         const items = levelItems(D), ang = levelAngles(D);
-        items.forEach((n) => arcs.push(lift(arc(n, ang[n.id], RING))));
+        // Zoom with Context: pointing at something greys out the rest of the ring (what you point at, or its parts, keep their colour)
+        const hn = state.option === "context" ? node(H) : null;
+        items.forEach((n) => { const a = arc(n, ang[n.id], RING); arcs.push(hn ? (lineage(n).includes(hn) ? a : grey(a)) : lift(a)); });
         const parentId = (n) => (n && n.parent ? n.parent.id : null);
         const collapse = (list, pivot, k) => { const i = list.findIndex((n) => n.id === k), pi = list.indexOf(pivot); const e = i < pi ? START : START + TAU; return { a0: e, a1: e, op: 0 }; };
         if (D && parentId(D) === (P ? P.id : null) && P !== D) {
