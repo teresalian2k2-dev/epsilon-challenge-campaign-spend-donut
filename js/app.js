@@ -67,10 +67,11 @@
       if (kids && kids.length) {
         n.children = kids.map((k, j) => build(k, n, `${id}-${j}`, levelTint(base, n.depth + 1), base));
         // Zoom options show one level on its own, so each part gets its own step of the channel colour,
-        // from full strength down to 50%, instead of one tint for the whole level (lighter than 50% fades
-        // into the card in the dark theme).
+        // from 85% down to 50%, instead of one tint for the whole level. They start a step lighter than the
+        // channel itself, so in Zoom with Context the open channel on the track never matches its first part;
+        // lighter than 50% fades into the card in the dark theme.
         const m = n.children.length;
-        n.children.forEach((k, j) => (k.shade = `color-mix(in srgb, ${base} ${(100 - (m > 1 ? (j * 50) / (m - 1) : 0)).toFixed(1)}%, var(--coreui-card-primary-background))`));
+        n.children.forEach((k, j) => (k.shade = `color-mix(in srgb, ${base} ${(85 - (m > 1 ? (j * 35) / (m - 1) : 0)).toFixed(1)}%, var(--coreui-card-primary-background))`));
       }
       return n;
     };
@@ -100,7 +101,8 @@
     const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
     return (x) => { let t = x; for (let i = 0; i < 6; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-4 || !d) break; t -= e / d; } return sy(Math.min(1, Math.max(0, t))); };
   }
-  const easeStandard = bezier(0.4, 0, 0.2, 1);
+  // CORE UI motion: standard for what stays on screen, out (decelerate) for what enters, in (accelerate) for what leaves
+  const easeStandard = bezier(0.4, 0, 0.2, 1), easeOut = bezier(0, 0, 0.2, 1), easeIn = bezier(0.4, 0, 1, 1);
 
   const ICON = {
     // CORE UI information icon (Page Notification)
@@ -163,17 +165,19 @@
       if (state.reduced) dur = Math.min(dur, MS.superFast);
       const from = new Map(), to = new Map();
       const keys = new Set();
-      target.forEach((a) => { keys.add(a.key); to.set(a.key, a); from.set(a.key, this.cur.get(a.key) || Object.assign({}, a, { op: 0 }, enter ? enter(a.key, a) : {})); });
+      const entering = new Set();
+      target.forEach((a) => { keys.add(a.key); to.set(a.key, a); if (!this.cur.has(a.key)) entering.add(a.key); from.set(a.key, this.cur.get(a.key) || Object.assign({}, a, { op: 0 }, enter ? enter(a.key, a) : {})); });
       for (const [k, a] of this.cur) if (!keys.has(k)) { from.set(k, a); to.set(k, Object.assign({}, a, { op: 0 }, exit ? exit(k, a) : {}, { leaving: true })); }
       const order = [...target.map((a) => a.key), ...[...to.keys()].filter((k) => !keys.has(k))];
       const t0 = performance.now();
       cancelAnimationFrame(this.raf);
       const lerp = (x, y, t) => x + (y - x) * t;
       const step = (now) => {
-        const t = dur ? Math.min(1, (now - t0) / dur) : 1, e = easeStandard(t);
+        const t = dur ? Math.min(1, (now - t0) / dur) : 1;
         const next = new Map();
         for (const k of order) {
           const f = from.get(k), g = to.get(k);
+          const e = g.leaving ? easeIn(t) : entering.has(k) ? easeOut(t) : easeStandard(t);
           const a = { key: k, data: g.data, drillable: g.drillable, hatch: g.hatch, leaving: g.leaving };
           for (const p of ["a0", "a1", "r0", "r1", "dx", "dy"]) a[p] = lerp(f[p] || 0, g[p] || 0, e);
           a.op = lerp(f.op == null ? 1 : f.op, g.op == null ? 1 : g.op, e);
@@ -804,7 +808,7 @@
       }
     }
     if (state.option === "sunburst") renderCentre();
-    renderLegend(); renderArcs(MS.superFast * 1.5);
+    renderLegend(); renderArcs(MS.superFast); // CORE UI: small changes like hover take $timingSuperFast
     if (key) showTip(key); else hideTip();
   }
   function setOpen(id) {
