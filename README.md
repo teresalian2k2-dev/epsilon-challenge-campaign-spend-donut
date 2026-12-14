@@ -48,7 +48,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 **Things to consider**
 
-- On the track, the channels you're inside look like any other grey slice, so only the legend and the centre show the path.
+- Two rings, the inner track and the outer ring, can take a moment to make sense of at first.
 - Deep down, the chart only goes back one level at a time, so anyone who misses the legend's carets has to step back level by level.
 
 **What I'd explore with more time**

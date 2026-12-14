@@ -37,7 +37,7 @@
         "The track keeps the level you came from in view, so you always know what you opened and how big it is."
       ],
       "consider": [
-        "On the track, the channels you're inside look like any other grey slice, so only the legend and the centre show the path.",
+        "Two rings, the inner track and the outer ring, can take a moment to make sense of at first.",
         "Deep down, the chart only goes back one level at a time, so anyone who misses the legend's carets has to step back level by level."
       ],
       "explore": [
