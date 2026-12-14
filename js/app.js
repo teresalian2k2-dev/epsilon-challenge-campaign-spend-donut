@@ -42,7 +42,7 @@
       why: "It only works for one level. Anything deeper has to open inside the popover itself, so drilling further means clicking around in a small floating box instead of the chart.",
     },
     split: {
-      how: "Hovering a channel splits its slice into its parts in place, and nothing else moves. Clicking keeps it split.",
+      how: "Clicking a channel splits its slice into its parts in place, and nothing else moves. Clicking one of the parts joins it back up.",
       like: "The parts appear exactly where their channel was, so it's obvious what they belong to, and nothing else moves.",
       use: "A few large channels, each with only two or three parts.",
       why: "The parts are squeezed into the slice they come from. A big channel like Email splits fine, but a small one with several parts, like Other, ends up as slivers you can't read or tap.",
@@ -307,8 +307,6 @@
     return Array.from({ length: count }, (_, i) => ({ r0: inner + i * (w + gap), r1: inner + i * (w + gap) + w }));
   }
 
-  // Split option: which channel is split by hovering it (kept a moment after the pointer leaves)
-  let splitHoverId = null, splitTimer = 0;
 
   // Which channel is "in focus": the one you clicked open (sunburst, split, outer arc); the others grey out
   // so its rings stand out. CORE UI's selectable radial marks the clicked segment but leaves the rest in
@@ -418,7 +416,6 @@
       case "split": {
         // a split slice is replaced by its parts in place, each level standing a little prouder
         const ang = globalAngles(), open = new Set(lineage(D).map((n) => n.id));
-        if (splitHoverId) open.add(splitHoverId);
         const ringAt = (d) => ({ r0: RING.r0 - 2 * d, r1: RING.r1 + 6 * d });
         const place = (n) => { if (open.has(n.id) && drillable(n)) n.children.forEach(place); else arcs.push(lift(dim(arc(n, ang[n.id], ringAt(n.depth))))); };
         state.data.channels.forEach(place);
@@ -549,7 +546,6 @@
     // Zoom with Context: no tooltip; pointing at a slice or a legend row shows it in the centre
     if (state.option === "context" && state.hover) return node(state.hover);
     if (state.drilled) return node(state.drilled);
-    if (state.option === "split" && splitHoverId) return node(splitHoverId);
     return null;
   }
 
@@ -668,6 +664,7 @@
       return `<span class="tip-bar" style="background:${n.color}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b>${state.option === "context" ? "" : ` <span>(${pct(n.value, shareOf(n))})</span>`}</div><div class="tip-path">${path}</div>${hint}</div>`;
     }
     if (message) extra = `<div class="tip-hint">${message}</div>`;
+    else if (state.option === "split" && !drillable(n) && n.parent) extra = `<div class="tip-hint">Click to join it back up</div>`;
     else if (!drillable(n)) extra = `<div class="tip-hint">${NO_BREAKDOWN}</div>`;
     else if (state.option === "sunburst") extra = ""; // the legend opens to show the parts
     else if (state.option === "split" || isZoom()) extra = list();
@@ -841,16 +838,6 @@
       if (!n) { popCloseTimer = setTimeout(() => { if (!popHovered && !state.hover) setOpen(null); }, MS.medium); }
       else if (state.drilled) setOpen(null); // moved onto Display or Search
     }
-    if (state.option === "split") {
-      // Split option: hovering a channel splits it; it joins back up a moment after you leave it
-      const c = top(n);
-      clearTimeout(splitTimer);
-      if (c && drillable(c)) { if (splitHoverId !== c.id) { splitHoverId = c.id; renderCentre(); } }
-      else if (splitHoverId) {
-        const leave = () => { splitHoverId = null; renderArcs(); renderCentre(); };
-        if (n) leave(); else splitTimer = setTimeout(leave, MS.fast);
-      }
-    }
     if (state.option === "sunburst" || state.option === "context") renderCentre();
     renderLegend(); renderArcs(MS.superFast); // CORE UI: small changes like hover take $timingSuperFast
     // Zoom with Context: a legend row already shows its name, spend and share, and the tree shows its place,
@@ -869,6 +856,8 @@
       if (n.id === state.drilled) return back();
       return drillable(n) ? setDrilled(n.id) : reject(key, NO_BREAKDOWN);
     }
+    // Split the Slice: clicking a part with nothing inside joins the split back up, a level at a time
+    if (state.option === "split" && !drillable(n) && n.parent && lineage(node(state.drilled)).includes(n.parent)) return setDrilled(n.parent.parent ? n.parent.parent.id : null);
     if (!drillable(n)) {
       // sunburst: clicking a part opens its channel (its parent) in the legend, if it isn't open already;
       // nothing closes, and the part shows in the centre as it does on hover
@@ -951,7 +940,7 @@
   }, on);
   window.addEventListener("resize", () => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, on);
 
-  const resetState = () => { state.drilled = null; state.prevDrilled = null; state.hover = null; splitHoverId = null; legendSig = ""; };
+  const resetState = () => { state.drilled = null; state.prevDrilled = null; state.hover = null; legendSig = ""; };
   const api = {
     el: card, back, closeTable,
     reload() { state.data = makeData(settings.status, settings.flags); resetState(); state.table = false; openRows.clear(); renderContent(); },
@@ -960,7 +949,7 @@
       card.classList.toggle("is-narrow", settings.narrow); legendSig = ""; renderAll(true);
       setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, MS.medium + 20);
     },
-    destroy() { ac.abort(); cancelAnimationFrame(engine.raf); cancelAnimationFrame(centreAnim); clearTimeout(splitTimer); clearTimeout(popCloseTimer); clearTimeout(tipTimer); clearTimeout(leaveTimer); closeTable(); },
+    destroy() { ac.abort(); cancelAnimationFrame(engine.raf); cancelAnimationFrame(centreAnim); clearTimeout(popCloseTimer); clearTimeout(tipTimer); clearTimeout(leaveTimer); closeTable(); },
   };
   ["pointerenter", "focusin"].forEach((ev) => card.addEventListener(ev, () => (activeCard = api)));
   renderCard();
