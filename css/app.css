@@ -64,7 +64,6 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
   min-height: 560px; padding: 48px 24px;
   border-radius: var(--radius) 0 0 var(--radius);
 }
-.demo-note { text-align: center; }
 
 /* CORE UI Select: 36px, stepper icon, menu panel with light shadow, solid blue selected option */
 .demo-theme { position: relative; width: 200px; margin-bottom: 24px; }
