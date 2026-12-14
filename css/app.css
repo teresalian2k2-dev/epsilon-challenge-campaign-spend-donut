@@ -136,18 +136,24 @@ h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; mar
   border-color: var(--coreui-component-transparent-border);
 }
 
-/* ---------- Path (breadcrumb) ---------- */
-.dv-path { display: flex; align-items: center; gap: 4px; min-height: 24px; margin-bottom: 4px; font-size: 12px; }
-.crumb {
-  font: inherit; font-weight: 600;
-  color: var(--coreui-component-action-text);
-  background: none; border: 3px solid transparent; border-radius: var(--radius);
-  padding: 0 2px; cursor: pointer;
+/* ---------- Breadcrumb: CORE UI Breadcrumb (rules from the Storybook CSS). Secondary style = 12px, for use inside content ---------- */
+.dv-path { min-height: 24px; margin-bottom: 4px; display: flex; align-items: center; }
+.Core-PageHeader-navigation, .Core-PageHeader-navigationLink, .Core-PageHeader-navigationEnd, .Core-PageHeader-navigationSlash {
+  overflow-wrap: break-word; font-size: 14px; font-weight: 400; letter-spacing: 0.3px; display: inline-block; margin-left: 4px;
 }
-.crumb:hover { text-decoration: underline; }
-.crumb[aria-current] { color: var(--coreui-component-primary-text); cursor: default; text-decoration: none; }
-.crumb-sep { color: var(--coreui-component-secondary-text); }
-.dv-path .anim-in { animation: fade-up var(--timing-fast) var(--easing-out) both; }
+.Core-PageHeader-navigation { margin-left: 0; animation: fade-up var(--timing-fast) var(--easing-out) both; }
+.Core-PageHeader-navigation.is-secondary .Core-PageHeader-navigationLink, .Core-PageHeader-navigation.is-secondary .Core-PageHeader-navigationEnd,
+.Core-PageHeader-navigation.is-secondary .Core-PageHeader-navigationSlash { font-size: 12px; }
+.Core-PageHeader-navigationLink {
+  font-family: inherit; padding: 0; border: 0; background: none; border-radius: var(--radius);
+  color: var(--coreui-component-action-text); cursor: pointer;
+}
+.Core-PageHeader-navigationLink:hover { text-decoration: underline; }
+.Core-PageHeader-navigationLink:first-child { margin-left: 0; }
+.Core-PageHeader-navigationEnd { color: var(--coreui-component-primary-text); }
+.Core-PageHeader-navigationEnd:first-child { margin-left: 0; }
+.Core-PageHeader-navigationSlash { color: var(--coreui-component-primary-text); }
+.Core-PageHeader-navigationSlash::before { content: "/"; padding: 0 2px; }
 
 /* ---------- Body: chart + legend ---------- */
 .dv-body { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 8px; }
@@ -243,14 +249,12 @@ h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; mar
 .dv-pop.is-leaving { animation: pop-out var(--timing-super-fast) var(--easing-in) both; }
 .pop-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
 .pop-head b { font-size: 14px; }
-.pop-head span { font-size: 12px; color: var(--coreui-component-secondary-text); flex: 1; }
+.pop-head > span { font-size: 12px; color: var(--coreui-component-secondary-text); flex: 1; }
 .pop-close { margin: -6px -6px 0 0; }
 .pop-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 36px 12px; gap: 8px; font-size: 12px; align-items: center; padding: 3px 4px; margin: 0 -4px; border: 3px solid transparent; border-radius: var(--radius); animation: fade-up var(--timing-fast) var(--easing-out) both; }
 .pop-row.is-drillable { cursor: pointer; }
 .pop-row.is-drillable:hover { background: var(--coreui-component-primary-background--hover); }
 .pop-chev .lg-chev { display: block; }
-.pop-crumbs { display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; font-size: 14px; }
-.pop-crumbs .crumb { font-size: 14px; padding: 0; border-width: 0 0 3px; }
 .pop-meta { font-size: 12px; color: var(--coreui-component-secondary-text); }
 .pop-bar { grid-column: 1 / -1; height: 4px; background: var(--coreui-component-secondary-background); border-radius: 2px; overflow: hidden; margin-top: 2px; }
 .pop-bar i { display: block; height: 100%; border-radius: 2px; transform-origin: left; animation: grow-x var(--timing-medium) var(--easing-out) both; }

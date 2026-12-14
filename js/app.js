@@ -384,15 +384,18 @@
   }
 
   // ---------------------------------------------------------------- path, centre, legend
+  const breadcrumb = (items, attr) => `<nav aria-label="Breadcrumb" class="Core-PageHeader-navigation is-secondary">${items.map((n, i) => i < items.length - 1
+    ? `<button type="button" class="Core-PageHeader-navigationLink crumb" ${attr}="${n.id}">${n.name}</button><span class="Core-PageHeader-navigationSlash" role="separator" aria-hidden="true"></span>`
+    : `<span class="Core-PageHeader-navigationEnd" aria-current="page">${n.name}</span>`).join("")}</nav>`;
   function renderPath() {
     const el = card.querySelector("#path"); if (!el) return;
     el.style.display = state.option === "zoom" ? "" : "none";
     const D = node(state.drilled);
     if (state.option !== "zoom" || !D) { el.innerHTML = ""; return; }
     const chain = lineage(D);
-    el.innerHTML = `<button class="crumb" data-to="">All channels</button>` + chain.map((n, i) =>
-      `<span class="crumb-sep anim-in">›</span><button class="crumb anim-in" data-to="${n.id}" ${i === chain.length - 1 ? 'aria-current="page"' : ""}>${n.name}</button>`).join("");
-    el.querySelectorAll(".crumb:not([aria-current])").forEach((b) => (b.onclick = () => goTo(b.dataset.to || null)));
+    // CORE UI Breadcrumb (secondary, full path): only shown with a parent level; the active level is a label, not a link
+    el.innerHTML = breadcrumb([{ id: "", name: "All channels" }, ...chain], "data-to");
+    el.querySelectorAll(".crumb").forEach((b) => (b.onclick = () => goTo(b.dataset.to || null)));
   }
 
   // the node whose number the centre shows
@@ -542,8 +545,8 @@
   function fillPopover(pop) {
     const N = node(popNodeId), chain = lineage(N);
     pop.setAttribute("aria-label", `${N.name} breakdown`);
-    pop.innerHTML = `<div class="pop-head"><span class="pop-crumbs">${chain.map((n, i) => i < chain.length - 1
-        ? `<button class="crumb" data-node="${n.id}">${n.name}</button><span class="crumb-sep">›</span>` : `<b>${n.name}</b>`).join("")}</span>
+    // a nested level gets a CORE UI breadcrumb above its title (the active level matches the title)
+    pop.innerHTML = `<div class="pop-head">${chain.length > 1 ? breadcrumb(chain, "data-node") : ""}<b>${N.name}</b>
         <span class="pop-meta">${money(N.value)} · ${pct(N.value, shareOf(N))} of ${ofWhat(N)}</span></div>
       ${N.children.map((k, i) => `<div class="pop-row ${drillable(k) ? "is-drillable" : ""}" ${drillable(k) ? `role="button" tabindex="0" data-node="${k.id}" aria-label="${k.name}, open breakdown"` : ""} style="animation-delay:${60 + i * 40}ms">
           <span class="lg-name">${k.name}</span><span class="lg-val">${money(k.value)}</span><span class="lg-pct">${pct(k.value, N.value)}</span><span class="pop-chev">${drillable(k) ? ICON.chev : ""}</span>

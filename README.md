@@ -24,7 +24,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 | | How it drills | How you get back |
 |---|---|---|
-| 1 · Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked | The path above the legend (All channels › Email), or Esc |
+| 1 · Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked | The breadcrumb above the chart (All channels / Email), or Esc |
 | 2 · Popover | Hovering the slice lifts it and opens a popover beside it with the breakdown, no click needed | Move the pointer away, or Esc |
 | 3 · Sunburst | Every channel and its parts are always on screen. Hovering a channel shows its parts in the tooltip and legend | Click the channel again, or Esc |
 | 4 · Split the Slice | Hovering the slice divides it into its parts in place, and nothing else moves. Click to keep it split | Move the pointer away, or Esc |
@@ -70,7 +70,7 @@ Display and Search have no breakdown. All five ideas handle them the same way:
 - **Chart:** the ring is 20% of the radius, which is CORE UI radial's default `barWidth`.
 - **Type:** Source Sans 3 for the UI and Montserrat for the page title.
 - **Motion:** `$easingStandard` (cubic-bezier(0.4, 0, 0.2, 1)), with durations of 100, 200, 300 and 400ms.
-- **Components:** Tab, Select, Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table and Empty State. The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
+- **Components:** Tab, Select, Breadcrumb (secondary style, shown only below the top level, with the active level as a label), Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table and Empty State. The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
 
 ### Checklist for All Apps
 
