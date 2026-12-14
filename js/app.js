@@ -652,14 +652,14 @@
   // CORE UI data-viz tooltip: colour bar, bold value, (percent), then the path ("Email | Promotional | Black Friday").
   function tipHTML(key, message) {
     const n = node(key);
-    // zoom: the breadcrumb above the chart already shows the trail, so the tooltip names just the slice
-    const path = isZoom() ? n.name : lineage(n).map((x) => x.name).join(" | ");
+    // Breadcrumbs: the breadcrumb above the chart already shows the trail, so the tooltip names just the slice
+    const path = state.option === "zoom" ? n.name : lineage(n).map((x) => x.name).join(" | ");
     const list = () => `<ul>${n.children.map((k) => `<li><span>${k.name}</span><span>${pct(k.value, shareOf(k))}</span></li>`).join("")}</ul>`;
     let extra = "";
     if (!message && isTrack(key)) {
       // a neighbour shows its breakdown, like a slice in the ring; the open one is already on the ring
       const hint = n.id === state.drilled ? `<div class="tip-hint">Click to go back</div>` : drillable(n) ? list() : `<div class="tip-hint">${NO_BREAKDOWN}</div>`;
-      return `<span class="tip-bar" style="background:${n.color}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${pct(n.value, shareOf(n))})</span></div><div class="tip-path">${n.name}</div>${hint}</div>`;
+      return `<span class="tip-bar" style="background:${n.color}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${pct(n.value, shareOf(n))})</span></div><div class="tip-path">${path}</div>${hint}</div>`;
     }
     if (message) extra = `<div class="tip-hint">${message}</div>`;
     else if (!drillable(n)) extra = `<div class="tip-hint">${NO_BREAKDOWN}</div>`;
