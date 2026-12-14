@@ -1,87 +1,65 @@
 /* Campaign spend donut: drill-down prototype.
-   Plain JS + SVG, no build step. Colours come from CORE UI tokens, read at runtime. */
+   Plain JS + SVG, no build step. Colours come from CORE UI tokens, read at runtime.
+   The data is a tree (channel › type › campaign), and every option works at any depth. */
 (() => {
   "use strict";
 
   const TAU = Math.PI * 2, START = -Math.PI / 2, C = 120; // SVG viewBox is 240 x 240, centre at 120
   // CORE UI radial: bar width is 20% of the radius by default.
   const RING = { r0: 80, r1: 100 };
-  const INNER = { r0: 58, r1: 76 }, OUTER = { r0: 80, r1: 100 };   // two-ring layouts (sunburst, outer arc)
   const MS = { superFast: 100, fast: 200, medium: 300, slow: 400 }; // CORE UI timing tokens
 
   // ---------------------------------------------------------------- options + edge cases
   const OPTIONS = {
-    zoom: {
-      label: "1 · Zoom in place",
-      how: "Click Email or Paid Social. The slice grows into the whole ring and its parts split out, right where you clicked.",
-      back: "Click All channels in the path above the legend, or press Esc.",
-      why: "The drill feels like going into the slice, and the path is real buttons, so the way back is obvious.",
-    },
-    popover: {
-      label: "2 · Popover",
-      how: "Hover Email or Paid Social. The slice lifts and a popover opens beside it with the breakdown.",
-      back: "Move the pointer away, close the popover, or press Esc.",
-      why: "A quick peek that never changes level, so every channel stays in view to compare.",
-    },
-    sunburst: {
-      label: "3 · Sunburst",
-      how: "Every channel and its breakdown are on screen. Hover a channel to see what it's made of; click to keep it highlighted.",
-      back: "Click the channel again, or press Esc.",
-      why: "Fixes the CORE UI sunburst gap: hovering a parent now shows its children, in the tooltip and the legend.",
-    },
-    split: {
-      label: "4 · Split the slice",
-      how: "Click Email or Paid Social. The slice divides into its parts in place; the other channels stay put.",
-      back: "Click the slice or its legend row again, or press Esc.",
-      why: "The smallest change to the donut: one ring, nothing moves.",
-    },
-    arc: {
-      label: "5 · Outer arc",
-      how: "Click Email or Paid Social. An arc grows out of that slice showing its breakdown.",
-      back: "Click the slice again, click another channel to swap, or press Esc.",
-      why: "Keeps the sunburst's parent-to-child link, but only for the slice you asked about.",
-    },
+    zoom: { label: "1 · Zoom in place" },
+    popover: { label: "2 · Popover" },
+    sunburst: { label: "3 · Sunburst" },
+    split: { label: "4 · Split the slice" },
+    arc: { label: "5 · Outer arc" },
   };
 
   const CASES = {
     default: { label: "Default", note: "Display and Search have no breakdown. They have no › in the legend, and clicking them gives a short shake and a message instead of doing nothing." },
+    multi: { label: "Multi-level", note: "Some breakdowns have their own breakdown: Email › Promotions › Black Friday, and Paid Social › Meta › Instagram. Each option goes a level deeper the same way it went the first time." },
     single: { label: "Single child", note: "Paid Social only has one platform. It still opens, and says so, so a full ring doesn't look broken." },
-    unattributed: { label: "Unattributed", note: "Email's parts only add up to $58K of $70K. The remainder shows as hatched Unattributed instead of stretching the parts to 100%." },
+    unattributed: { label: "Unattributed", note: "Only $58K of Email's $70K is tagged to a type. The rest shows as Unattributed, one of Email's parts like any other, instead of stretching the tagged parts to 100%." },
     many: { label: "Many small", note: "Four tiny channels are grouped into Other, so they stay clickable. Other opens like any channel." },
     empty: { label: "Empty", note: "No spend in the period. The card keeps its place and says why, using CORE UI's empty chart state." },
     loading: { label: "Loading", note: "The ring and legend keep their shape while data loads, so the dashboard doesn't jump." },
     error: { label: "Error", note: "Data couldn't load. The card explains and offers a retry." },
   };
 
-  const HUES = ["emerald", "aquamarine", "sapphire", "amethyst", "ruby", "amber"];
-
-  function makeData(caseId) {
-    if (caseId === "empty") return { status: "empty", channels: [] };
-    if (caseId === "loading") return { status: "loading", channels: [] };
-    if (caseId === "error") return { status: "error", channels: [] };
-    const ch = (name, value, children) => ({ name, value, children: children ? children.map(([n, v, u]) => ({ name: n, value: v, unattributed: !!u })) : null });
-    let list = [
-      ch("Email", 70, caseId === "unattributed"
-        ? [["Promotions", 30], ["Newsletters", 18], ["Triggered", 10], ["Unattributed", 12, true]]
-        : [["Promotions", 30], ["Newsletters", 22], ["Triggered", 18]]),
-      ch("Paid Social", 50, caseId === "single" ? [["Meta", 50]] : [["Meta", 26], ["TikTok", 14], ["LinkedIn", 10]]),
-      ch("Display", 30, null),
-      ch("Search", 30, null),
-      ch("Direct mail", 20, [["Catalog", 12], ["Postcards", 8]]),
-    ];
-    if (caseId === "many") {
-      list[4] = ch("Direct mail", 10, [["Catalog", 6], ["Postcards", 4]]);
-      list.push(ch("Other (4)", 10, [["SMS", 4], ["Podcast", 3], ["Affiliate", 2], ["Out of home", 1]]));
-    }
-    list.forEach((c, i) => {
-      c.id = "c" + i; c.hue = HUES[i % HUES.length]; c.color = `var(--theme_data-sequence-1_color-${(i % 6) + 1})`;
-      if (c.children) c.children.forEach((k, j) => { k.id = c.id + "k" + j; k.parent = c; k.color = childTint(c.color); });
-    });
-    return { status: "ok", channels: list };
-  }
-
   // Like the CORE UI sunburst: every child is the same lighter tint of its parent's colour, split by white gaps.
   const childTint = (parentColour) => `color-mix(in srgb, ${parentColour} 55%, var(--coreui-card-primary-background))`;
+
+  // node spec: [name, value, children?, unattributed?]
+  function makeData(caseId) {
+    if (caseId === "empty") return { status: "empty", channels: [], nodes: new Map() };
+    if (caseId === "loading") return { status: "loading", channels: [], nodes: new Map() };
+    if (caseId === "error") return { status: "error", channels: [], nodes: new Map() };
+    const multi = caseId === "multi";
+    const email = caseId === "unattributed"
+      ? [["Promotions", 30], ["Newsletters", 18], ["Triggered", 10], ["Unattributed", 12, null, true]]
+      : [["Promotions", 30, multi ? [["Black Friday", 14], ["Spring sale", 10], ["Clearance", 6]] : null],
+         ["Newsletters", 22, multi ? [["Weekly digest", 14], ["Monthly roundup", 8]] : null],
+         ["Triggered", 18]];
+    const social = caseId === "single" ? [["Meta", 50]]
+      : [["Meta", 26, multi ? [["Facebook", 16], ["Instagram", 10]] : null], ["TikTok", 14], ["LinkedIn", 10]];
+    let spec = [["Email", 70, email], ["Paid Social", 50, social], ["Display", 30], ["Search", 30], ["Direct mail", 20, [["Catalog", 12], ["Postcards", 8]]]];
+    if (caseId === "many") {
+      spec[4] = ["Direct mail", 10, [["Catalog", 6], ["Postcards", 4]]];
+      spec.push(["Other (4)", 10, [["SMS", 4], ["Podcast", 3], ["Affiliate", 2], ["Out of home", 1]]]);
+    }
+    const nodes = new Map();
+    const build = ([name, value, kids, unattributed], parent, id, color) => {
+      const n = { id, name, value, parent, depth: parent ? parent.depth + 1 : 0, color, unattributed: !!unattributed, children: null };
+      nodes.set(id, n);
+      if (kids && kids.length) n.children = kids.map((k, j) => build(k, n, `${id}-${j}`, childTint(color)));
+      return n;
+    };
+    const channels = spec.map((s, i) => build(s, null, "c" + i, `var(--theme_data-sequence-1_color-${(i % 6) + 1})`));
+    return { status: "ok", channels, nodes };
+  }
 
   // ---------------------------------------------------------------- colour helpers (tokens -> rgb, for tweening)
   const probe = document.createElement("span");
@@ -96,6 +74,8 @@
     return (colourCache[expr] = out);
   }
   const css = (c) => `rgb(${c.map((v) => Math.round(v)).join(",")})`;
+  // Unattributed is still one of the parent's parts, so it gets the same tint as its siblings.
+  const swatch = (n) => n.color;
 
   // ---------------------------------------------------------------- easing (CORE UI $easingStandard)
   function bezier(x1, y1, x2, y2) {
@@ -115,9 +95,9 @@
     narrow: params.get("width") === "narrow",
     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
     data: null,
-    drilled: null,   // channel id that is open / selected
+    drilled: null,     // id of the node that is open (zoom: the level you're looking at)
     prevDrilled: null,
-    hover: null,     // key under the pointer or keyboard focus
+    hover: null,       // id under the pointer or keyboard focus
     table: false,
     menu: false,
   };
@@ -157,8 +137,8 @@
         const next = new Map();
         for (const k of order) {
           const f = from.get(k), g = to.get(k);
-          const a = { key: k, data: g.data, kind: g.kind, drillable: g.drillable, hatch: g.hatch, leaving: g.leaving };
-          for (const p of ["a0", "a1", "r0", "r1", "op", "dx", "dy"]) a[p] = lerp(f[p] || 0, g[p] || 0, e);
+          const a = { key: k, data: g.data, drillable: g.drillable, hatch: g.hatch, leaving: g.leaving };
+          for (const p of ["a0", "a1", "r0", "r1", "dx", "dy"]) a[p] = lerp(f[p] || 0, g[p] || 0, e);
           a.op = lerp(f.op == null ? 1 : f.op, g.op == null ? 1 : g.op, e);
           a.col = [0, 1, 2].map((i) => lerp(f.col[i], g.col[i], e));
           next.set(k, a);
@@ -188,120 +168,134 @@
     reset() { cancelAnimationFrame(this.raf); this.cur.clear(); for (const el of this.els.values()) el.remove(); this.els.clear(); },
   };
 
-  // ---------------------------------------------------------------- layout helpers
+  // ---------------------------------------------------------------- tree helpers
   const total = () => state.data.channels.reduce((s, c) => s + c.value, 0);
-  const byId = (id) => state.data.channels.find((c) => c.id === id);
-  const findKey = (key) => { for (const c of state.data.channels) { if (c.id === key) return c; if (c.children) for (const k of c.children) if (k.id === key) return k; } return null; };
-  const channelOf = (key) => { const n = findKey(key); return n ? (n.parent || n) : null; };
-  const drillable = (c) => !!(c && !c.parent && c.children && c.children.length);
+  const node = (id) => (id ? state.data.nodes.get(id) || null : null);
+  const top = (n) => { while (n && n.parent) n = n.parent; return n; };
+  const lineage = (n) => { const out = []; while (n) { out.unshift(n); n = n.parent; } return out; }; // channel ... n
+  const drillable = (n) => !!(n && n.children && n.children.length);
+  const siblings = (n) => (n.parent ? n.parent.children : state.data.channels);
+  const shareOf = (n) => (n.parent ? n.parent.value : total());
+  const ofWhat = (n) => (n.parent ? n.parent.name : "total");
   const money = (v) => "$" + (Math.round(v * 10) / 10) + "K";
   const pct = (v, of) => (of ? Math.round((v / of) * 100) : 0) + "%";
+  const maxDepth = () => { let d = 0; state.data.nodes.forEach((n) => (d = Math.max(d, n.depth))); return d; };
+  const kindWord = (n) => (n.depth === 0 ? (n.name === "Paid Social" ? "platform" : "type") : "campaign");
 
-  function channelAngles() {
-    const T = total(); let a = START; const out = {};
-    state.data.channels.forEach((c) => { const s = (c.value / T) * TAU; out[c.id] = { a0: a, a1: a + s }; a += s; });
+  // angles of a set of nodes laid out between a0 and a1
+  function spread(list, a0, a1) {
+    const sum = list.reduce((s, n) => s + n.value, 0); let a = a0; const out = {};
+    list.forEach((n) => { const s = (n.value / sum) * (a1 - a0); out[n.id] = { a0: a, a1: a + s }; a += s; });
     return out;
   }
-  function childAngles(c, a0, a1) {
+  // children are sized against their parent's value (so an unattributed remainder keeps its true share)
+  function childSpread(p, a0, a1) {
     let a = a0; const out = {};
-    c.children.forEach((k) => { const s = (k.value / c.value) * (a1 - a0); out[k.id] = { a0: a, a1: a + s }; a += s; });
+    p.children.forEach((k) => { const s = (k.value / p.value) * (a1 - a0); out[k.id] = { a0: a, a1: a + s }; a += s; });
     return out;
   }
-  const arc = (node, ang, ring, extra) => Object.assign({
-    key: node.id, data: node, kind: node.parent ? "child" : "channel", drillable: drillable(node),
-    a0: ang.a0, a1: ang.a1, r0: ring.r0, r1: ring.r1, op: 1, dx: 0, dy: 0, col: rgb(node.color), hatch: !!node.unattributed,
-  }, extra || {});
+  // every node's angle when the whole tree shares one circle (sunburst, split, outer arc)
+  function globalAngles() {
+    const out = spread(state.data.channels, START, START + TAU);
+    const walk = (n) => { if (!drillable(n)) return; Object.assign(out, childSpread(n, out[n.id].a0, out[n.id].a1)); n.children.forEach(walk); };
+    state.data.channels.forEach(walk);
+    return out;
+  }
+  // zoom: the items and angles of the level you're looking at (null = all channels)
+  const levelItems = (v) => (v ? v.children : state.data.channels);
+  const levelAngles = (v) => (v ? childSpread(v, START, START + TAU) : spread(state.data.channels, START, START + TAU));
+
+  const arc = (n, ang, ring) => ({
+    key: n.id, data: n, drillable: drillable(n),
+    a0: ang.a0, a1: ang.a1, r0: ring.r0, r1: ring.r1, op: 1, dx: 0, dy: 0, col: rgb(n.color), hatch: false,
+  });
+
+  // rings for 1..4 levels sharing the space between the hole and the edge (CORE UI: no more than 4 rings)
+  function rings(count, inner, outer) {
+    const gap = 4, w = (outer - inner - gap * (count - 1)) / count;
+    return Array.from({ length: count }, (_, i) => ({ r0: inner + i * (w + gap), r1: inner + i * (w + gap) + w }));
+  }
+
+  // Split option: which channel is split by hovering it (kept a moment after the pointer leaves)
+  let splitHoverId = null, splitTimer = 0;
 
   // Which channel is "in focus" right now (hover wins over the open one)
   function focusGroup() {
-    if (state.hover) return channelOf(state.hover);
-    if (state.drilled && state.option !== "zoom") return byId(state.drilled);
+    if (state.hover) return top(node(state.hover));
+    if (state.drilled && state.option !== "zoom") return top(node(state.drilled));
     return null;
   }
 
   // ---------------------------------------------------------------- per-option target layouts
   function layout() {
-    const ang = channelAngles(), D = state.drilled ? byId(state.drilled) : null;
-    const H = state.hover, HN = H ? findKey(H) : null, G = focusGroup();
+    const D = node(state.drilled), P = node(state.prevDrilled);
+    const H = state.hover, HN = node(H), G = focusGroup();
     const grey = (a) => { a.col = rgb("--dv-crystal-dark"); a.hatch = false; return a; };
-    const dimOthers = (a, inGroup) => { if (G && !inGroup) grey(a); return a; };
-    const pop = (a, n) => { if (H === a.key) a.r1 += 4; return a; };
+    const dim = (a) => { if (G && top(a.data) !== G) grey(a); return a; };
+    const lift = (a) => { if (H === a.key) a.r1 += 4; return a; };
     const arcs = [];
     let enter, exit, dur = MS.medium;
 
     switch (state.option) {
       case "zoom": {
-        if (!D) {
-          state.data.channels.forEach((c) => arcs.push(pop(dimOthers(arc(c, ang[c.id], RING), !HN || channelOf(H) === c))));
-          const P = state.prevDrilled ? byId(state.prevDrilled) : null;
-          if (P) {
-            const pi = state.data.channels.indexOf(P), pa = ang[P.id], kids = childAngles(P, pa.a0, pa.a1);
-            enter = (k) => { const c = byId(k); if (!c) return {}; if (c === P) return { a0: START, a1: START + TAU, op: 0 }; const i = state.data.channels.indexOf(c); const e = i < pi ? START : START + TAU; return { a0: e, a1: e, op: 0 }; };
-            exit = (k) => kids[k] ? Object.assign({}, kids[k], { col: rgb(P.color), op: 1 }) : {};
-            dur = MS.slow;
-          }
-        } else {
-          const ka = childAngles(D, START, START + TAU);
-          D.children.forEach((k) => arcs.push(pop(dimOthers(arc(k, ka[k.id], RING), !HN || H === k.id || !HN.parent))));
-          if (HN && HN.parent) arcs.forEach((a) => { if (a.key !== H) grey(a); });
-          if (state.prevDrilled !== D.id || !engine.cur.has(D.children[0].id)) {
-            const di = state.data.channels.indexOf(D), da = ang[D.id], kids = childAngles(D, da.a0, da.a1);
-            enter = (k) => kids[k] ? Object.assign({}, kids[k], { col: rgb(D.color), r1: RING.r1 }) : {};
-            exit = (k) => { const c = byId(k); if (!c) return {}; if (c === D) return { a0: START, a1: START + TAU, op: 0 }; const i = state.data.channels.indexOf(c); const e = i < di ? START : START + TAU; return { a0: e, a1: e, op: 0 }; };
-            dur = MS.slow;
-          }
+        const items = levelItems(D), ang = levelAngles(D);
+        items.forEach((n) => { const a = lift(arc(n, ang[n.id], RING)); if (HN && H !== n.id && items.includes(HN)) grey(a); arcs.push(a); });
+        const parentId = (n) => (n && n.parent ? n.parent.id : null);
+        const collapse = (list, pivot, k) => { const i = list.findIndex((n) => n.id === k), pi = list.indexOf(pivot); const e = i < pi ? START : START + TAU; return { a0: e, a1: e, op: 0 }; };
+        if (D && parentId(D) === (P ? P.id : null) && P !== D) {
+          // going in: D's children grow out of D's slice; its siblings get pushed off the ring
+          const sp = levelAngles(D.parent)[D.id], kids = childSpread(D, sp.a0, sp.a1), sib = levelItems(D.parent);
+          enter = (k) => (kids[k] ? Object.assign({}, kids[k], { col: rgb(D.color), r1: RING.r1 }) : {});
+          exit = (k) => (k === D.id ? { a0: START, a1: START + TAU, op: 0 } : collapse(sib, D, k));
+          dur = MS.slow;
+        } else if (P && parentId(P) === (D ? D.id : null)) {
+          // coming back: P's children fold into P's slice; its siblings slide back in
+          const sp = ang[P.id], kids = drillable(P) ? childSpread(P, sp.a0, sp.a1) : {};
+          enter = (k) => (k === P.id ? { a0: START, a1: START + TAU, op: 0 } : collapse(items, P, k));
+          exit = (k) => (kids[k] ? Object.assign({}, kids[k], { col: rgb(P.color), op: 1 }) : {});
+          dur = MS.slow;
         }
         break;
       }
       case "popover": {
+        const ang = spread(state.data.channels, START, START + TAU);
         state.data.channels.forEach((c) => {
           const a = arc(c, ang[c.id], RING);
           if (D === c) { const m = (a.a0 + a.a1) / 2; a.dx = Math.cos(m) * 6; a.dy = Math.sin(m) * 6; a.r1 += 4; }
           else if (D) grey(a);
-          if (!D) dimOthers(a, !G || G === c);
-          arcs.push(pop(a));
+          if (!D) dim(a);
+          arcs.push(lift(a));
         });
         dur = MS.fast;
         break;
       }
       case "sunburst": {
-        state.data.channels.forEach((c) => {
-          const a = arc(c, ang[c.id], INNER); dimOthers(a, !G || G === c);
-          if (H === c.id) a.r1 += 3;
-          arcs.push(a);
-        });
-        state.data.channels.forEach((c) => {
-          if (!c.children) return;
-          const ka = childAngles(c, ang[c.id].a0, ang[c.id].a1);
-          c.children.forEach((k) => { const a = arc(k, ka[k.id], OUTER); dimOthers(a, !G || G === c); arcs.push(pop(a)); });
-        });
+        // one ring per level, all on screen
+        const ang = globalAngles(), R = rings(maxDepth() + 1, maxDepth() >= 2 ? 44 : 56, 100);
+        state.data.nodes.forEach((n) => { const a = dim(arc(n, ang[n.id], R[n.depth])); if (H === n.id) a.r1 += 3; arcs.push(a); });
+        arcs.sort((x, y) => x.data.depth - y.data.depth);
         dur = MS.fast;
         break;
       }
       case "split": {
-        state.data.channels.forEach((c) => {
-          if (D === c) {
-            const ka = childAngles(c, ang[c.id].a0, ang[c.id].a1);
-            c.children.forEach((k) => arcs.push(pop(dimOthers(arc(k, ka[k.id], { r0: RING.r0 - 2, r1: RING.r1 + 6 }), !G || G === c))));
-          } else arcs.push(pop(dimOthers(arc(c, ang[c.id], RING), !G || G === c)));
-        });
-        const P = D || (state.prevDrilled ? byId(state.prevDrilled) : null);
-        if (P) {
-          const pa = ang[P.id], kids = childAngles(P, pa.a0, pa.a1);
-          enter = (k) => kids[k] ? Object.assign({}, kids[k], { col: rgb(P.color), r0: RING.r0, r1: RING.r1, op: 1 }) : (k === P.id ? { op: 1 } : {});
-          exit = (k) => kids[k] ? { col: rgb(P.color), r0: RING.r0, r1: RING.r1, op: 1 } : {};
-        }
+        // a split slice is replaced by its parts in place, each level standing a little prouder
+        const ang = globalAngles(), open = new Set(lineage(D).map((n) => n.id));
+        if (splitHoverId) open.add(splitHoverId);
+        const ringAt = (d) => ({ r0: RING.r0 - 2 * d, r1: RING.r1 + 6 * d });
+        const place = (n) => { if (open.has(n.id) && drillable(n)) n.children.forEach(place); else arcs.push(lift(dim(arc(n, ang[n.id], ringAt(n.depth))))); };
+        state.data.channels.forEach(place);
+        enter = (k) => { const n = node(k); if (n && n.parent && !engine.cur.has(n.id)) return { col: rgb(n.parent.color), r0: ringAt(n.parent.depth).r0, r1: ringAt(n.parent.depth).r1, op: 1 }; return { op: 1 }; };
+        exit = (k) => { const n = node(k); return n && n.parent ? { col: rgb(n.parent.color), r0: ringAt(n.parent.depth).r0, r1: ringAt(n.parent.depth).r1, op: 1 } : {}; };
+        dur = MS.fast;
         break;
       }
       case "arc": {
-        const base = D ? INNER : RING;
-        state.data.channels.forEach((c) => arcs.push(pop(dimOthers(arc(c, ang[c.id], base), !G || G === c))));
-        if (D) {
-          const ka = childAngles(D, ang[D.id].a0, ang[D.id].a1);
-          D.children.forEach((k) => arcs.push(pop(dimOthers(arc(k, ka[k.id], { r0: OUTER.r0 + 2, r1: OUTER.r1 + 2 }), !G || G === D))));
-        }
-        enter = (k, a) => a.kind === "child" ? { r0: INNER.r1, r1: INNER.r1, op: 1 } : {};
-        exit = (k, a) => a.kind === "child" ? { r0: INNER.r1, r1: INNER.r1, op: 0 } : {};
+        // the base ring, plus one outer arc for every open level
+        const ang = globalAngles(), path = lineage(D).filter(drillable), R = path.length ? rings(path.length + 1, [0, 62, 50, 42][path.length], 102) : [RING];
+        state.data.channels.forEach((c) => arcs.push(lift(dim(arc(c, ang[c.id], R[0])))));
+        path.forEach((p, i) => p.children.forEach((k) => arcs.push(lift(dim(arc(k, ang[k.id], R[i + 1]))))));
+        enter = (k) => { const n = node(k); if (!n || !n.parent) return {}; const r = R[Math.max(0, path.indexOf(n.parent))].r1; return { r0: r, r1: r, op: 1 }; };
+        exit = (k, a) => ({ r1: a.r0, op: 0 });
         break;
       }
     }
@@ -316,11 +310,9 @@
 
   // ---------------------------------------------------------------- card markup
   const ICON = {
-    info: '<svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11ZM7.25 7h1.5v4.5h-1.5V7Zm.75-2.75a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Z"/></svg>',
     infoFilled: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--coreui-status-info-fill)"/><rect x="7.1" y="7" width="1.8" height="4.6" rx=".6" fill="var(--coreui-status-info-icon-background)"/><circle cx="8" cy="4.9" r="1.05" fill="var(--coreui-status-info-icon-background)"/></svg>',
     kebab: '<svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg>',
     chev: '<svg class="lg-chev" viewBox="0 0 12 12"><path d="M4.3 2.3 8 6l-3.7 3.7-1-1L6 6 3.3 3.3l1-1Z"/></svg>',
-    close: '<svg viewBox="0 0 16 16"><path d="m4.4 3.3 3.6 3.6 3.6-3.6 1.1 1.1L9.1 8l3.6 3.6-1.1 1.1L8 9.1l-3.6 3.6-1.1-1.1L6.9 8 3.3 4.4l1.1-1.1Z"/></svg>',
     plus: '<svg viewBox="0 0 12 12"><path d="M5.25 1h1.5v4.25H11v1.5H6.75V11h-1.5V6.75H1v-1.5h4.25V1Z"/></svg>',
     minus: '<svg viewBox="0 0 12 12"><path d="M1 5.25h10v1.5H1z"/></svg>',
     error: '<svg class="error-icon" viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2Zm0 4.5 7.5 13h-15L12 6.5ZM11 10v5h2v-5h-2Zm0 6v2h2v-2h-2Z"/></svg>',
@@ -392,23 +384,30 @@
   // ---------------------------------------------------------------- path, centre, legend
   function renderPath() {
     const el = card.querySelector("#path"); if (!el) return;
-    if (state.option === "zoom" && state.drilled) {
-      const D = byId(state.drilled);
-      el.innerHTML = `<button class="crumb" data-back>All channels</button><span class="crumb-sep anim-in">›</span><button class="crumb anim-in" aria-current="page">${D.name}</button>`;
-      el.querySelector("[data-back]").onclick = back;
-    } else el.innerHTML = "";
     el.style.display = state.option === "zoom" ? "" : "none";
+    const D = node(state.drilled);
+    if (state.option !== "zoom" || !D) { el.innerHTML = ""; return; }
+    const chain = lineage(D);
+    el.innerHTML = `<button class="crumb" data-to="">All channels</button>` + chain.map((n, i) =>
+      `<span class="crumb-sep anim-in">›</span><button class="crumb anim-in" data-to="${n.id}" ${i === chain.length - 1 ? 'aria-current="page"' : ""}>${n.name}</button>`).join("");
+    el.querySelectorAll(".crumb:not([aria-current])").forEach((b) => (b.onclick = () => goTo(b.dataset.to || null)));
+  }
+
+  // the node whose number the centre shows
+  function centreNode() {
+    if (state.option === "popover") return null;
+    if (state.drilled) return node(state.drilled);
+    if (state.option === "split" && splitHoverId) return node(splitHoverId);
+    return null;
   }
 
   let centreAnim = 0, centreShown = null;
   function renderCentre() {
     const box = card.querySelector(".centre"); if (!box) return;
-    const D = state.drilled && state.option !== "popover" ? byId(state.drilled) : null;
-    const T = total();
+    const D = centreNode(), T = total();
     const value = D ? D.value : T;
-    const label = D ? (state.option === "zoom" ? `${D.name} · ${pct(D.value, T)} of total` : D.name) : "Total spend";
-    let extra = "";
-    if (D && D.children.length === 1 && state.option === "zoom") extra = `All in ${D.children[0].name}`;
+    const label = D ? (state.option === "zoom" ? `${D.name} · ${pct(D.value, shareOf(D))} of ${ofWhat(D)}` : D.name) : "Total spend";
+    const extra = D && state.option === "zoom" && drillable(D) && D.children.length === 1 ? `All in ${D.children[0].name}` : "";
     box.querySelector(".centre-label").textContent = label;
     box.querySelector(".centre-extra").textContent = extra;
     // count the number between values (motion explains the change)
@@ -419,16 +418,17 @@
   }
 
   function legendRows() {
-    const T = total(), D = state.drilled ? byId(state.drilled) : null, rows = [];
-    const ch = (c) => ({ key: c.id, name: c.name, value: c.value, p: pct(c.value, T), color: c.color, drillable: drillable(c), expanded: false, child: false });
-    const kid = (k) => ({ key: k.id, name: k.name, value: k.value, p: pct(k.value, k.parent.value), color: k.color, hatch: k.unattributed, drillable: false, child: true });
-    if (state.option === "zoom" && D) return { head: `${D.name} by type · % of ${D.name}`, rows: D.children.map((k) => Object.assign(kid(k), { child: false })) };
-    state.data.channels.forEach((c) => {
-      const r = ch(c); rows.push(r);
-      const open = D === c && ["sunburst", "split", "arc"].includes(state.option);
-      if (open) { r.expanded = true; c.children.forEach((k) => rows.push(kid(k))); }
-    });
-    return { head: state.option === "zoom" ? "All channels · % of total" : null, rows };
+    const D = node(state.drilled), rows = [];
+    const row = (n, depth) => ({ n, key: n.id, depth, p: pct(n.value, shareOf(n)), drillable: drillable(n), expanded: false });
+    if (state.option === "zoom") {
+      levelItems(D).forEach((n) => rows.push(row(n, 0)));
+      return { head: D ? `${D.name} · % of ${D.name}` : "All channels · % of total", rows };
+    }
+    // other options: channels, with the open path expanded underneath
+    const open = new Set(state.option === "popover" ? [] : lineage(D).map((n) => n.id));
+    const add = (list, depth) => list.forEach((n) => { const r = row(n, depth); rows.push(r); if (open.has(n.id) && drillable(n)) { r.expanded = true; add(n.children, depth + 1); } });
+    add(state.data.channels, 0);
+    return { head: null, rows };
   }
 
   let legendSig = "";
@@ -440,21 +440,21 @@
       const changedLevel = legendSig.split("|")[1] !== String(state.drilled) && state.option === "zoom";
       legendSig = sig;
       const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
-      const D = state.drilled ? byId(state.drilled) : null;
+      const D = state.option === "popover" ? null : node(state.drilled);
       let note = "";
-      if (D && D.children.length === 1) note = `${D.name} has only one ${D.name === "Paid Social" ? "platform" : "type"}, so it's 100% ${D.children[0].name}.`;
-      if (D && D.children.some((k) => k.unattributed)) note = `${money(D.children.find((k) => k.unattributed).value)} of ${D.name} isn't tagged to a type yet.`;
+      if (D && drillable(D) && D.children.length === 1) note = `${D.name} has only one ${kindWord(D)}, so it's 100% ${D.children[0].name}.`;
+      if (D && drillable(D) && D.children.some((k) => k.unattributed)) note = `${money(D.children.find((k) => k.unattributed).value)} of ${D.name} isn't tagged to a ${kindWord(D)} yet.`;
       box.innerHTML = `${head ? `<p class="lg-head">${head}</p>` : ""}
         <ul class="lg-list ${changedLevel ? "anim-in" : ""}" role="list">
-          ${rows.map((r, i) => `<li><button class="lg-row ${r.child ? "is-child" : ""} ${r.drillable ? "is-drillable" : ""} ${r.expanded ? "is-expanded" : ""}"
-              data-key="${r.key}" style="animation-delay:${i * 30}ms"
-              aria-label="${r.name}, ${money(r.value)}, ${r.p}${r.drillable ? ", has breakdown" : ""}" ${r.drillable ? `aria-expanded="${!!r.expanded || (state.drilled === r.key)}"` : ""}>
-              <span class="lg-swatch ${r.hatch ? "is-hatched" : ""}" style="background:${r.color}"></span>
-              <span class="lg-name">${r.name}</span><span class="lg-val">${money(r.value)}</span><span class="lg-pct">${r.p}</span>
+          ${rows.map((r, i) => `<li><button class="lg-row ${r.depth ? "is-child" : ""} ${r.drillable ? "is-drillable" : ""} ${r.expanded ? "is-expanded" : ""}"
+              data-key="${r.key}" style="animation-delay:${i * 30}ms;${r.depth ? `padding-left:${5 + 18 * r.depth}px` : ""}"
+              aria-label="${r.n.name}, ${money(r.n.value)}, ${r.p}${r.drillable ? ", has breakdown" : ""}" ${r.drillable ? `aria-expanded="${r.expanded}"` : ""}>
+              <span class="lg-swatch" style="background:${r.n.color}"></span>
+              <span class="lg-name">${r.n.name}</span><span class="lg-val">${money(r.n.value)}</span><span class="lg-pct">${r.p}</span>
               <span>${r.drillable ? ICON.chev : ""}</span></button></li>`).join("")}
         </ul>${note ? `<p class="lg-note">${note}</p>` : ""}`;
       box.querySelectorAll(".lg-row").forEach((b) => {
-        b.onclick = () => activate(b.dataset.key, b);
+        b.onclick = () => activate(b.dataset.key);
         b.onmouseenter = () => { pointer = null; setHover(b.dataset.key, b); };
         b.onmouseleave = () => setHover(null);
         b.onfocus = () => { pointer = null; setHover(b.dataset.key, b); };
@@ -465,10 +465,14 @@
     // highlight only (no rebuild)
     const G = focusGroup();
     box.querySelectorAll(".lg-row").forEach((b) => {
-      const n = findKey(b.dataset.key), inG = G && (n === G || n.parent === G);
-      const isHover = state.hover === b.dataset.key;
-      b.classList.toggle("is-active", !!(isHover || (inG && state.option !== "zoom") || (state.option === "popover" && state.drilled === b.dataset.key)));
-      b.classList.toggle("is-dim", !!(G && !inG && state.option !== "zoom") || !!(state.option === "zoom" && state.hover && !isHover && findKey(state.hover)));
+      const n = node(b.dataset.key), inG = G && top(n) === G, isHover = state.hover === b.dataset.key;
+      if (state.option === "zoom") {
+        b.classList.toggle("is-active", isHover);
+        b.classList.toggle("is-dim", !!(state.hover && !isHover && node(state.hover) && siblings(node(state.hover)).includes(n)));
+      } else {
+        b.classList.toggle("is-active", !!(isHover || inG));
+        b.classList.toggle("is-dim", !!(G && !inG));
+      }
     });
   }
 
@@ -484,18 +488,20 @@
     const box = svg.getBoundingClientRect(), cb = card.getBoundingClientRect(), s = box.width / 240;
     return { x: box.left - cb.left + (C + (a.dx || 0) + Math.cos(m) * r) * s, y: box.top - cb.top + (C + (a.dy || 0) + Math.sin(m) * r) * s, m };
   }
-  // CORE UI data-viz tooltip: colour bar, bold value, (percent), then the path ("Email | Promotions").
+  // CORE UI data-viz tooltip: colour bar, bold value, (percent), then the path ("Email | Promotions | Black Friday").
   function tipHTML(key, message) {
-    const n = findKey(key), T = total();
-    const bar = n.unattributed ? "repeating-linear-gradient(45deg,var(--dv-crystal-dark) 0 2px,var(--dv-crystal-light) 2px 4px)" : `${n.color}`;
-    const path = n.parent ? `${n.parent.name} | ${n.name}` : n.name;
-    const share = n.parent ? pct(n.value, n.parent.value) : pct(n.value, T);
+    const n = node(key);
+    const path = lineage(n).map((x) => x.name).join(" | ");
+    const list = () => `<ul>${n.children.map((k) => `<li><span>${k.name}</span><span>${pct(k.value, n.value)}</span></li>`).join("")}</ul>`;
     let extra = "";
     if (message) extra = `<div class="tip-hint">${message}</div>`;
-    else if (!n.parent && !drillable(n)) extra = `<div class="tip-hint">No breakdown for this channel</div>`;
-    else if (!n.parent && state.option === "sunburst") extra = `<ul>${n.children.map((k) => `<li><span>${k.name}</span><span>${pct(k.value, n.value)}</span></li>`).join("")}</ul>`;
-    else if (!n.parent) extra = `<div class="tip-hint">${state.drilled === n.id && state.option !== "zoom" ? "Click to close" : "Click to see breakdown"}</div>`;
-    return `<span class="tip-bar" style="background:${bar}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${share})</span></div><div class="tip-path">${path}</div>${extra}</div>`;
+    else if (!drillable(n)) extra = n.depth === 0 ? `<div class="tip-hint">No breakdown for this channel</div>` : "";
+    else if (state.option === "sunburst") extra = list();
+    else if (state.option === "split") extra = list();
+    else if (state.option === "arc") extra = `<div class="tip-hint">${lineage(node(state.drilled)).includes(n) ? "Click to close" : "Click to see breakdown"}</div>`;
+    else extra = `<div class="tip-hint">Click to see breakdown</div>`;
+    if (!message && state.option === "split" && drillable(n) && n.depth > 0 && !lineage(node(state.drilled)).includes(n)) extra += `<div class="tip-hint">Click to split it further</div>`;
+    return `<span class="tip-bar" style="background:${swatch(n)}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${pct(n.value, shareOf(n))})</span></div><div class="tip-path">${path}</div>${extra}</div>`;
   }
   function showTip(key, message, sticky) {
     const tip = card.querySelector("#tip"); if (!tip || !key || !engine.cur.has(key)) return hideTip();
@@ -515,24 +521,37 @@
   function hideTip() { const tip = card.querySelector("#tip"); if (tip) tip.classList.remove("is-on"); }
 
   // ---------------------------------------------------------------- popover (option 2)
-  let popKey = null;
+  let popKey = null, popNodeId = null; // popKey: the channel it's anchored to; popNodeId: the level shown inside it
   function renderPopover() {
     if (state.option !== "popover" || !state.drilled || state.table) return closePopover();
     if (popKey === state.drilled && card.querySelector(".dv-pop")) return;
     closePopover(true);
-    const D = byId(state.drilled); popKey = D.id;
+    const D = node(state.drilled); popKey = D.id; popNodeId = D.id;
     const pop = document.createElement("div");
-    pop.className = "dv-pop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", `${D.name} breakdown`);
-    pop.innerHTML = `<div class="pop-head"><b>${D.name}</b><span>${money(D.value)} · ${pct(D.value, total())} of total</span></div>
-      ${D.children.map((k, i) => `<div class="pop-row" style="animation-delay:${60 + i * 40}ms"><span class="lg-name">${k.name}</span><span class="lg-val">${money(k.value)}</span><span class="lg-pct">${pct(k.value, D.value)}</span>
-        <div class="pop-bar"><i style="width:${(k.value / D.value) * 100}%;background:${k.unattributed ? "repeating-linear-gradient(45deg,var(--dv-crystal-dark) 0 2px,var(--dv-crystal-light) 2px 4px)" : `${k.color}`};animation-delay:${80 + i * 40}ms"></i></div></div>`).join("")}
-      ${D.children.length === 1 ? `<p class="lg-note" style="margin:6px 0 0">The only ${D.name === "Paid Social" ? "platform" : "type"} with spend.</p>` : ""}`;
+    pop.className = "dv-pop"; pop.setAttribute("role", "dialog");
     card.appendChild(pop);
-    // anchor next to the slice
+    fillPopover(pop);
     requestAnimationFrame(() => placePopover(pop, D));
     // keep it open while the pointer is on it, close shortly after leaving
     pop.onmouseenter = () => { popHovered = true; clearTimeout(popCloseTimer); };
-    pop.onmouseleave = () => { popHovered = false; popCloseTimer = setTimeout(() => { if (!state.hover || !drillable(findKey(state.hover))) setOpen(null); }, MS.medium); };
+    pop.onmouseleave = () => { popHovered = false; popCloseTimer = setTimeout(() => { if (!state.hover || !drillable(node(state.hover))) setOpen(null); }, MS.medium); };
+  }
+  // the popover's content; a breakdown with its own breakdown opens inside the popover
+  function fillPopover(pop) {
+    const N = node(popNodeId), chain = lineage(N);
+    pop.setAttribute("aria-label", `${N.name} breakdown`);
+    pop.innerHTML = `<div class="pop-head"><span class="pop-crumbs">${chain.map((n, i) => i < chain.length - 1
+        ? `<button class="crumb" data-node="${n.id}">${n.name}</button><span class="crumb-sep">›</span>` : `<b>${n.name}</b>`).join("")}</span>
+        <span class="pop-meta">${money(N.value)} · ${pct(N.value, shareOf(N))} of ${ofWhat(N)}</span></div>
+      ${N.children.map((k, i) => `<div class="pop-row ${drillable(k) ? "is-drillable" : ""}" ${drillable(k) ? `role="button" tabindex="0" data-node="${k.id}" aria-label="${k.name}, open breakdown"` : ""} style="animation-delay:${60 + i * 40}ms">
+          <span class="lg-name">${k.name}</span><span class="lg-val">${money(k.value)}</span><span class="lg-pct">${pct(k.value, N.value)}</span><span class="pop-chev">${drillable(k) ? ICON.chev : ""}</span>
+          <div class="pop-bar"><i style="width:${(k.value / N.value) * 100}%;background:${swatch(k)};animation-delay:${80 + i * 40}ms"></i></div></div>`).join("")}
+      ${N.children.length === 1 ? `<p class="lg-note" style="margin:6px 0 0">The only ${kindWord(N)} with spend.</p>` : ""}`;
+    pop.querySelectorAll("[data-node]").forEach((el) => {
+      const go = () => { popNodeId = el.dataset.node; fillPopover(pop); const f = pop.querySelector(".pop-row.is-drillable, .crumb"); if (f && pop.contains(document.activeElement)) f.focus(); };
+      el.onclick = (e) => { e.stopPropagation(); go(); };
+      el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+    });
   }
   // Place the popover next to the slice, never on top of it. Uses the slice's final (lifted) shape.
   function sliceBox(id) {
@@ -571,7 +590,7 @@
     const overlaps = (p) => obs.some((o) => p.x < o.r && p.x + w > o.l && p.y < o.b && p.y + h > o.t);
     const inside = (p) => p.x >= G - 0.5 && p.y >= G - 0.5 && p.x + w <= cw - G + 0.5 && p.y + h <= ch - G + 0.5;
     const cands = order.map((k) => sides[k]());
-    const pick = cands.find((p) => !overlaps(p) && inside(p)) || cands.find((p) => !overlaps(p));
+    const pick = cands.find((p) => !overlaps(p) && inside(p)) || cands.find((p) => !overlaps(p)) || cands[0];
     pop.style.left = pick.x + "px"; pop.style.top = pick.y + "px";
     pop.style.setProperty("--ox", (bb.cx - pick.x) + "px"); pop.style.setProperty("--oy", (bb.cy - pick.y) + "px");
   }
@@ -586,11 +605,11 @@
   const openRows = new Set();
   function renderTable(box) {
     const T = total();
+    const rows = (list) => list.map((n) => `<tr class="${n.depth ? "is-child" : ""}"><td style="${n.depth ? `padding-left:${8 + 24 * n.depth}px` : ""}">${drillable(n)
+        ? `<button class="tbl-toggle" data-row="${n.id}" aria-expanded="${openRows.has(n.id)}" aria-label="${openRows.has(n.id) ? "Collapse" : "Expand"} ${n.name}">${openRows.has(n.id) ? ICON.minus : ICON.plus}</button>`
+        : '<span class="tbl-spacer"></span>'}${n.name}</td><td>${money(n.value)}</td><td>${pct(n.value, T)}</td></tr>${openRows.has(n.id) && drillable(n) ? rows(n.children) : ""}`).join("");
     box.innerHTML = `<table class="dv-table"><caption class="dv-sub" style="text-align:left;caption-side:top;padding:0 0 4px">Campaign spend by channel</caption>
-      <thead><tr><th scope="col">Channel</th><th scope="col">Spend</th><th scope="col">% of total</th></tr></thead><tbody>
-      ${state.data.channels.map((c) => `<tr><td>${drillable(c) ? `<button class="tbl-toggle" data-row="${c.id}" aria-expanded="${openRows.has(c.id)}" aria-label="${openRows.has(c.id) ? "Collapse" : "Expand"} ${c.name}">${openRows.has(c.id) ? ICON.minus : ICON.plus}</button>` : '<span class="tbl-spacer"></span>'}${c.name}</td><td>${money(c.value)}</td><td>${pct(c.value, T)}</td></tr>
-        ${openRows.has(c.id) ? c.children.map((k) => `<tr class="is-child"><td>${k.name}</td><td>${money(k.value)}</td><td>${pct(k.value, T)}</td></tr>`).join("") : ""}`).join("")}
-      </tbody></table>`;
+      <thead><tr><th scope="col">Channel</th><th scope="col">Spend</th><th scope="col">% of total</th></tr></thead><tbody>${rows(state.data.channels)}</tbody></table>`;
     box.querySelectorAll(".tbl-toggle").forEach((b) => (b.onclick = () => { const id = b.dataset.row; openRows.has(id) ? openRows.delete(id) : openRows.add(id); renderTable(box); box.querySelector(`[data-row="${id}"]`).focus(); }));
   }
 
@@ -601,13 +620,23 @@
   function setHover(key, anchorEl) {
     if (state.hover === key) return;
     state.hover = key; hoverFromLegend = !!anchorEl;
+    const n = node(key);
     if (state.option === "popover") {
-      const n = key ? findKey(key) : null;
       clearTimeout(popCloseTimer);
       if (key !== suppressKey) suppressKey = null;
-      if (n && drillable(n) && key !== suppressKey) { if (state.drilled !== key) setOpen(key); hideTip(); return; }
+      if (n && n.depth === 0 && drillable(n) && key !== suppressKey) { if (state.drilled !== key) setOpen(key); hideTip(); return; }
       if (!n) { popCloseTimer = setTimeout(() => { if (!popHovered && !state.hover) setOpen(null); }, MS.medium); }
       else if (state.drilled) setOpen(null); // moved onto Display or Search
+    }
+    if (state.option === "split") {
+      // Split option: hovering a channel splits it; it joins back up a moment after you leave it
+      const c = top(n);
+      clearTimeout(splitTimer);
+      if (c && drillable(c)) { if (splitHoverId !== c.id) { splitHoverId = c.id; renderCentre(); } }
+      else if (splitHoverId) {
+        const leave = () => { splitHoverId = null; renderArcs(); renderCentre(); };
+        if (n) leave(); else splitTimer = setTimeout(leave, MS.fast);
+      }
     }
     renderLegend(); renderArcs(MS.superFast * 1.5);
     if (key) showTip(key); else hideTip();
@@ -618,35 +647,42 @@
   }
 
   function activate(key) {
-    const n = findKey(key); if (!n) return;
-    if (n.parent) {
-      // a breakdown slice: there's nothing deeper
-      if (state.option === "sunburst") return toggleDrill(n.parent.id);
-      return reject(key, "This is the most detailed level");
+    const n = node(key); if (!n) return;
+    if (!drillable(n)) {
+      if (state.option === "sunburst" && n.parent) return setDrilled(state.drilled === n.parent.id ? n.parent.parent && n.parent.parent.id : n.parent.id);
+      return reject(key, n.depth === 0 ? "No breakdown for this channel" : "This is the most detailed level");
     }
-    if (!drillable(n)) return reject(key, "No breakdown for this channel");
-    toggleDrill(n.id);
+    if (state.option === "zoom" || state.option === "popover") return setDrilled(n.id);
+    // sunburst, split, outer arc: clicking what's open closes that level
+    setDrilled(state.drilled === n.id || lineage(node(state.drilled)).includes(n) ? (n.parent ? n.parent.id : null) : n.id);
   }
 
-  function toggleDrill(id) {
-    const next = state.option === "zoom" || state.option === "popover" ? id : (state.drilled === id ? null : id);
-    state.prevDrilled = state.drilled; state.drilled = next;
+  function setDrilled(id) {
+    state.prevDrilled = state.drilled; state.drilled = id || null;
     if (state.option === "zoom") state.hover = null;
     hideTip();
     renderAll();
     if (state.option === "zoom") { const f = card.querySelector(".lg-row"); if (f && card.contains(document.activeElement)) f.focus({ preventScroll: true }); }
   }
+  const goTo = (id) => { const was = state.drilled; setDrilled(id); const r = card.querySelector(`.lg-row[data-key="${was}"]`); if (r) r.focus({ preventScroll: true }); };
 
+  // Esc and the path: one level up
   function back() {
     if (!state.drilled) return;
-    state.prevDrilled = state.drilled; state.drilled = null; state.hover = null;
-    if (state.option === "popover") { suppressKey = state.prevDrilled; clearTimeout(popCloseTimer); }
-    hideTip(); renderAll();
-    if (state.option === "zoom") { const r = card.querySelector(`.lg-row[data-key="${state.prevDrilled}"]`); if (r) r.focus({ preventScroll: true }); }
-    else if (state.option === "popover") { const r = card.querySelector(`.lg-row[data-key="${state.prevDrilled}"]`); if (r) r.focus({ preventScroll: true }); }
+    const D = node(state.drilled);
+    if (state.option === "popover") {
+      state.prevDrilled = state.drilled; state.drilled = null; state.hover = null;
+      suppressKey = state.prevDrilled; clearTimeout(popCloseTimer);
+      hideTip(); renderAll();
+      const r = card.querySelector(`.lg-row[data-key="${state.prevDrilled}"]`); if (r) r.focus({ preventScroll: true });
+      return;
+    }
+    state.hover = null;
+    goTo(D.parent ? D.parent.id : null);
   }
+  function resetView() { state.hover = null; setDrilled(null); }
 
-  // Display, Search (and breakdown slices): shake + a short message, instead of doing nothing.
+  // Display, Search (and the most detailed slices): shake + a short message, instead of doing nothing.
   function reject(key, msg) {
     const el = engine.els.get(key);
     if (el) { el.classList.remove("shake"); void el.getBoundingClientRect(); el.classList.add("shake"); }
@@ -656,7 +692,9 @@
   function wireChart() {
     const svg = engine.svg;
     const track = (e) => { const cb = card.getBoundingClientRect(); pointer = { x: e.clientX - cb.left, y: e.clientY - cb.top }; };
-    svg.addEventListener("pointerover", (e) => { track(e); const k = e.target.dataset && e.target.dataset.key; if (k) setHover(k); });
+    // slices get swapped out under the pointer (split, zoom), so don't rely on pointerout alone
+    svg.addEventListener("pointerover", (e) => { track(e); const k = e.target.dataset && e.target.dataset.key; setHover(k || null); });
+    svg.addEventListener("pointerleave", () => { pointer = null; setHover(null); });
     svg.addEventListener("pointermove", (e) => { track(e); if (state.hover && card.querySelector("#tip.is-on") && !tipTimer) showTip(state.hover); });
     svg.addEventListener("pointerout", (e) => { const to = e.relatedTarget; if (!to || !to.dataset || !to.dataset.key) { pointer = null; setHover(null); } });
     svg.addEventListener("click", (e) => { const k = e.target.dataset && e.target.dataset.key; if (k) activate(k); else if (state.option === "popover") back(); });
@@ -666,7 +704,6 @@
     const info = card.querySelector("#info-btn");
     const showInfo = () => { const tip = card.querySelector("#tip"); tip.innerHTML = `<div class="tip-body"><div class="tip-path">How campaign spend splits across channels for the selected dates. Channels with › can be opened to see what they're made of.</div></div>`; tip.classList.add("is-on"); const b = info.getBoundingClientRect(), cb = card.getBoundingClientRect(); tip.style.left = Math.max(8, b.right - cb.left - tip.offsetWidth) + "px"; tip.style.top = (b.bottom - cb.top + 6) + "px"; };
     info.onmouseenter = showInfo; info.onfocus = showInfo; info.onmouseleave = hideTip; info.onblur = hideTip;
-
     const btn = card.querySelector("#menu-btn");
     btn.onclick = (e) => { e.stopPropagation(); toggleMenu(!state.menu); };
   }
@@ -689,24 +726,26 @@
       toggleMenu(false);
       if (act === "table") { state.table = !state.table; renderContent(); card.querySelector("#menu-btn").focus(); }
       if (act === "csv") downloadCSV();
-      if (act === "reset") back();
+      if (act === "reset") resetView();
     };
   }
 
   function downloadCSV() {
-    const lines = [["Channel", "Type", "Spend ($K)", "% of total"]], T = total();
-    state.data.channels.forEach((c) => { lines.push([c.name, "", c.value, pct(c.value, T)]); (c.children || []).forEach((k) => lines.push([c.name, k.name, k.value, pct(k.value, T)])); });
+    const lines = [["Path", "Spend ($K)", "% of total"]], T = total();
+    state.data.nodes.forEach((n) => lines.push([lineage(n).map((x) => x.name).join(" › "), n.value, pct(n.value, T)]));
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([lines.map((l) => l.join(",")).join("\n")], { type: "text/csv" }));
+    a.href = URL.createObjectURL(new Blob([lines.map((l) => l.map((v) => `"${v}"`).join(",")).join("\n")], { type: "text/csv" }));
     a.download = "campaign-spend.csv"; a.click(); URL.revokeObjectURL(a.href);
   }
 
-  // Keyboard: arrows move through legend rows, Enter/Space opens, Esc goes back.
-  card.addEventListener("keydown", (e) => {
+  // Keyboard: arrows move through legend rows, Enter/Space opens, Esc goes back a level.
+  document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (state.menu) { toggleMenu(false); card.querySelector("#menu-btn").focus(); return; }
-      back(); return;
+      if (!e.target.closest || !e.target.closest(".panel, .topbar")) back();
+      return;
     }
+    if (!card.contains(e.target)) return;
     if (e.target.classList.contains("lg-row") && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
       const rows = [...card.querySelectorAll(".lg-row")], i = rows.indexOf(e.target);
       const n = rows[(i + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length]; n.focus(); e.preventDefault();
@@ -717,31 +756,33 @@
     if (state.menu && !e.target.closest(".menu")) toggleMenu(false);
     if (state.option === "popover" && state.drilled && !card.contains(e.target)) back();
   });
-  window.addEventListener("resize", () => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, byId(state.drilled)); });
+  window.addEventListener("resize", () => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); });
 
   // ---------------------------------------------------------------- control panel
   function segmented(el, items, current, onPick) {
     el.innerHTML = items.map(([id, label]) => `<button class="Core-Segmented-Button ${id === current ? "is-active" : ""}" role="radio" aria-checked="${id === current}" data-id="${id}">${label}</button>`).join("");
     el.querySelectorAll("button").forEach((b) => (b.onclick = () => onPick(b.dataset.id)));
     el.onkeydown = (e) => {
-      if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
+      const keys = el.classList.contains("is-vertical") ? ["ArrowDown", "ArrowUp"] : ["ArrowRight", "ArrowLeft"];
+      if (!keys.includes(e.key)) return;
       const bs = [...el.querySelectorAll("button")], i = bs.indexOf(document.activeElement);
-      const n = bs[(i + (e.key === "ArrowRight" ? 1 : -1) + bs.length) % bs.length]; n.focus(); n.click(); e.preventDefault();
+      const n = bs[(i + (e.key === keys[0] ? 1 : -1) + bs.length) % bs.length]; n.focus(); n.click(); e.preventDefault();
     };
   }
 
+  const resetState = () => { state.drilled = null; state.prevDrilled = null; state.hover = null; splitHoverId = null; legendSig = ""; };
   function syncPanel() {
     segmented(document.getElementById("option-group"), Object.entries(OPTIONS).map(([k, o]) => [k, o.label]), state.option, (id) => {
-      state.option = id; state.drilled = null; state.prevDrilled = null; state.hover = null; legendSig = "";
+      state.option = id; resetState();
       saveHash(); renderContent(); focusSeg("option-group", id);
     });
     segmented(document.getElementById("case-group"), Object.entries(CASES).map(([k, c]) => [k, c.label]), state.caseId, (id) => {
-      state.caseId = id; state.data = makeData(id); state.drilled = null; state.prevDrilled = null; state.hover = null; state.table = false; legendSig = "";
+      state.caseId = id; state.data = makeData(id); resetState(); state.table = false; openRows.clear();
       saveHash(); renderContent(); syncPanel(); focusSeg("case-group", id);
     });
     segmented(document.getElementById("width-group"), [["wide", "Wide"], ["narrow", "Narrow"]], state.narrow ? "narrow" : "wide", (id) => {
       state.narrow = id === "narrow"; card.classList.toggle("is-narrow", state.narrow); saveHash(); legendSig = ""; renderAll(true); focusSeg("width-group", id);
-      setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, byId(state.drilled)); }, MS.medium + 20);
+      setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, MS.medium + 20);
     });
     document.getElementById("case-notes").innerHTML = `<p>${CASES[state.caseId].note}</p>`;
   }

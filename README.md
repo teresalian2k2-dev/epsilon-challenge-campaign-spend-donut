@@ -22,7 +22,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 | 1 · Zoom in place | The slice grows into the whole ring and its parts split out where you clicked | The path above the legend (All channels › Email), or Esc |
 | 2 · Popover | Hovering the slice lifts it and opens a popover beside it with the breakdown, no click needed | Move the pointer away, or Esc |
 | 3 · Sunburst | Every channel and its parts are always on screen. Hovering a channel shows its parts in the tooltip and legend | Click the channel again, or Esc |
-| 4 · Split the slice | The slice divides into its parts in place, and nothing else moves | Click it again, or Esc |
+| 4 · Split the slice | Hovering the slice divides it into its parts in place, and nothing else moves. Click to keep it split | Move the pointer away, or Esc |
 | 5 · Outer arc | An arc grows out of the slice showing its parts | Click it again, click another channel, or Esc |
 
 ## Channels that can't drill down
@@ -38,7 +38,8 @@ Display and Search have no breakdown. All five ideas handle them the same way:
 | Case | What happens |
 |---|---|
 | Single child | Paid Social only has Meta. It still opens, and the centre and legend say it's 100% Meta. |
-| Unattributed | Email's parts add up to less than Email. The remainder shows as hatched Unattributed instead of stretching the parts to 100%. |
+| Multi-level | A breakdown with its own breakdown (Email › Promotions › Black Friday). Each option goes one level deeper the same way: the zoom adds to the path, the popover opens the next level inside itself, the sunburst adds a ring, split splits again, and the outer arc grows another arc. |
+| Unattributed | Only part of Email is tagged to a type. The rest shows as Unattributed, in the same tint as Email's other parts, instead of stretching the tagged parts to 100%. |
 | Many small | Four tiny channels are grouped into Other (4), which opens like any channel. |
 | Empty | CORE UI's empty chart state: no spend in this period, try a wider date range. |
 | Loading | The ring and legend keep their shape while data loads. |
