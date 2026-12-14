@@ -656,16 +656,17 @@
     return { x: box.left - cb.left + (C + (a.dx || 0) + Math.cos(m) * r) * s, y: box.top - cb.top + (C + (a.dy || 0) + Math.sin(m) * r) * s, m };
   }
   // CORE UI data-viz tooltip: colour bar, bold value, (percent), then the path ("Email | Promotional | Black Friday").
+  // Zoom with Context: no percent (the centre shows the shares) and its parts list their spend
   function tipHTML(key, message) {
     const n = node(key);
     // Breadcrumbs: the breadcrumb above the chart already shows the trail, so the tooltip names just the slice
     const path = state.option === "zoom" ? n.name : lineage(n).map((x) => x.name).join(" | ");
-    const list = () => `<ul>${n.children.map((k) => `<li><span>${k.name}</span><span>${pct(k.value, shareOf(k))}</span></li>`).join("")}</ul>`;
+    const list = () => `<ul>${n.children.map((k) => `<li><span>${k.name}</span><span>${state.option === "context" ? money(k.value) : pct(k.value, shareOf(k))}</span></li>`).join("")}</ul>`;
     let extra = "";
     if (!message && isTrack(key)) {
       // a neighbour shows its breakdown, like a slice in the ring; the open one is already on the ring
       const hint = n.id === state.drilled ? `<div class="tip-hint">Click to go back to ${n.parent ? n.parent.name : "Total"}</div>` : drillable(n) ? list() : `<div class="tip-hint">${NO_BREAKDOWN}</div>`;
-      return `<span class="tip-bar" style="background:${n.color}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${pct(n.value, shareOf(n))}${state.option === "context" ? " of Total" : ""})</span></div><div class="tip-path">${path}</div>${hint}</div>`;
+      return `<span class="tip-bar" style="background:${n.color}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b>${state.option === "context" ? "" : ` <span>(${pct(n.value, shareOf(n))})</span>`}</div><div class="tip-path">${path}</div>${hint}</div>`;
     }
     if (message) extra = `<div class="tip-hint">${message}</div>`;
     else if (!drillable(n)) extra = `<div class="tip-hint">${NO_BREAKDOWN}</div>`;
@@ -674,7 +675,7 @@
     else if (state.option === "arc") extra = `<div class="tip-hint">${lineage(node(state.drilled)).includes(n) ? "Click to close" : "Click to see breakdown"}</div>`;
     else extra = "";
     if (!message && state.option === "split" && drillable(n) && n.depth > 0 && !lineage(node(state.drilled)).includes(n)) extra += `<div class="tip-hint">Click to split it further</div>`;
-    return `<span class="tip-bar" style="background:${swatch(n)}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${pct(n.value, shareOf(n))}${state.option === "context" ? " of Total" : ""})</span></div><div class="tip-path">${path}</div>${extra}</div>`;
+    return `<span class="tip-bar" style="background:${swatch(n)}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b>${state.option === "context" ? "" : ` <span>(${pct(n.value, shareOf(n))})</span>`}</div><div class="tip-path">${path}</div>${extra}</div>`;
   }
   function showTip(key, message, sticky) {
     if (state.option === "sunburst") return hideTip(); // the centre does this job in the sunburst
