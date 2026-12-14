@@ -162,14 +162,14 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .Core-PageHeader-navigationSlash::before { content: "/"; padding: 0 2px; }
 
 /* ---------- Body: CORE UI Data Viz Portal: chart then legend in a row, 24px apart; legend top-aligned ---------- */
-.dv-body { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px; align-items: start; }
+.dv-body { --chart: 240px; display: grid; grid-template-columns: var(--chart) minmax(0, 1fr); gap: 24px; align-items: start; }
 .is-narrow .dv-body { grid-template-columns: 1fr; justify-items: center; gap: 16px; }
 .is-narrow .dv-legend { width: 100%; }
 
-/* CORE UI radial: 170px chart, outer radius 84, ring 16 (≈20% of the radius). The SVG draws r=100 at 85px,
-   so it overflows the box a little to leave room for lifted slices and outer arcs. */
-.chart { position: relative; width: 170px; height: 170px; }
-.chart svg { position: absolute; left: -17px; top: -17px; width: 204px; height: 204px; display: block; overflow: visible; }
+/* CORE UI radial: no fixed size (it fills its container; their sunburst demo is ~300px). Ring = 20% of the radius.
+   The SVG draws r=100 at half the chart width, so it overflows the box a little for lifted slices and outer arcs. */
+.chart { position: relative; width: var(--chart); height: var(--chart); }
+.chart svg { position: absolute; left: calc(var(--chart) * -0.1); top: calc(var(--chart) * -0.1); width: calc(var(--chart) * 1.2); height: calc(var(--chart) * 1.2); display: block; overflow: visible; }
 .chart path.arc { stroke: var(--theme_data-surface-1_color-1); stroke-width: 2; stroke-linejoin: round; }
 .chart path.arc.is-drillable { cursor: pointer; }
 .chart path.arc.shake { animation: shake var(--timing-slow) var(--easing-standard); transform-origin: 120px 120px; }
@@ -179,8 +179,8 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; pointer-events: none;
 }
-.centre-value { font-size: 20px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.centre-label { font-size: 12px; line-height: 16px; color: var(--coreui-component-secondary-text); max-width: 104px; white-space: pre-line; }
+.centre-value { font-size: 24px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.centre-label { font-size: 12px; line-height: 16px; color: var(--coreui-component-secondary-text); max-width: 150px; white-space: pre-line; }
 .centre-extra { font-size: 12px; color: var(--coreui-component-secondary-text); font-style: italic; margin-top: 2px; }
 
 /* ---------- Legend: CORE UI Data Viz Legend (vertical) ----------
@@ -191,7 +191,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .Core-DataViz-Legend-item { display: block; }
 .lg-row {
   width: 100%; min-height: 24px;
-  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 32px 12px;
+  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 30px 12px;
   align-items: center; column-gap: 8px;
   font: inherit; font-size: 12px; font-weight: 600; line-height: 16px; text-align: left;
   color: var(--theme_data-surface-1_on-color-2);
@@ -212,7 +212,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .lg-swatch.is-hatched { background-image: repeating-linear-gradient(45deg, var(--dv-muted) 0 2px, var(--dv-muted-light) 2px 4px) !important; }
 .lg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lg-val, .lg-pct { font-variant-numeric: tabular-nums; text-align: right; }
-.lg-val { margin-left: 16px; }
+.lg-val { margin-left: 8px; }
 .lg-pct { color: var(--coreui-component-secondary-text); }
 .lg-chev { width: 12px; height: 12px; fill: var(--coreui-component-icon); transition: transform var(--timing-fast) var(--easing-standard); }
 .lg-row.is-expanded .lg-chev { transform: rotate(90deg); }
@@ -311,7 +311,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .ring-empty { width: 96px; height: 96px; border-radius: 50%; border: 2px dashed var(--coreui-component-primary-border); position: relative; }
 .ring-empty::after { content: ""; position: absolute; inset: 18px; border-radius: 50%; border: 2px dashed var(--coreui-component-primary-border); }
 .skeleton { background: var(--dv-muted-light); border-radius: var(--radius); animation: pulse 1.2s var(--easing-standard) infinite; }
-.skel-ring { width: 200px; height: 200px; border-radius: 50%; border: 20px solid var(--dv-muted-light); animation: pulse 1.2s var(--easing-standard) infinite; margin: 8px; }
+.skel-ring { width: var(--chart); height: var(--chart); border-radius: 50%; border: calc(var(--chart) * 0.1) solid var(--dv-muted-light); animation: pulse 1.2s var(--easing-standard) infinite; }
 .skel-rows { display: grid; gap: 14px; width: 100%; }
 .skel-rows .skeleton { height: 12px; }
 .error-icon { width: 40px; height: 40px; fill: var(--coreui-status-error-fill, var(--coreui-component-icon)); }
