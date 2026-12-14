@@ -14,7 +14,7 @@ The page is laid out like a CORE UI component page: a tab for each interaction, 
 - **Tabs** (top) switch between the five ideas. The arrow keys move between tabs.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases and checks only apply to loaded data, so they're disabled otherwise, with a note saying why.
-  - **Edge Cases:** can be combined. Channels without a breakdown (Display and Search, from the brief) are always on.
+  - **Edge Cases:** can be combined. Display and Search (no breakdown, from the brief) are always in the data, so they have no checkbox.
   - **Scalability Checks:** go beyond the brief to test bigger, deeper data. Multi-level and Many small channels can be turned on together, and with the edge cases.
   - **Card Width:** a wide slot (legend on the right) or a narrow slot (legend below).
   - **Modifiers › Reduced motion:** shortens every animation to a fade.

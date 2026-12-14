@@ -786,13 +786,10 @@
   // Control panel: built once, then kept in sync
   function buildPanel() {
     const item = (id, label, hint, extra = "") => `<div class="Core-FormField" data-item="${id}"><label class="Core-FormField-label"><input type="checkbox" class="Core-Checkbox-input" id="flag-${id}" aria-describedby="hint-${id}" ${extra}><span class="Core-FormField-labelValue">${label}</span></label><p class="Core-FormField-hint" id="hint-${id}">${hint}</p></div>`;
-    // Display and Search come from the brief, so they're always on (disabled, and the hint says why)
     document.getElementById("edge-group").insertAdjacentHTML("beforeend",
-      item("nobreakdown", "Channels without a breakdown", "Display and Search (from the brief). Always on: no ›, and a click explains instead of doing nothing.", "checked disabled") +
       Object.entries(FLAGS).filter(([, f]) => f.group === "edge").map(([k, f]) => item(k, f.label, f.hint)).join(""));
     document.getElementById("scale-group").insertAdjacentHTML("beforeend",
       Object.entries(FLAGS).filter(([, f]) => f.group === "scale").map(([k, f]) => item(k, f.label, f.hint)).join(""));
-    document.querySelector('[data-item="nobreakdown"]').classList.add("is-disabled");
     Object.keys(FLAGS).forEach((k) => { document.getElementById("flag-" + k).onchange = (e) => { state.flags[k] = e.target.checked; reload(); }; });
     document.getElementById("reset-controls").onclick = () => {
       Object.keys(FLAGS).forEach((k) => (state.flags[k] = false));
