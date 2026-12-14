@@ -256,6 +256,13 @@
   // so its rings stand out. CORE UI's selectable radial marks the clicked segment but leaves the rest in
   // colour; drilling is a bigger change, so this goes further. Hover never greys anything out: like
   // CORE UI's radial, it just turns the slice you're on a light shade.
+  // sunburst hover: the hovered slice, the slices above it and its parts (null when nothing's hovered)
+  function sunBranch(key) {
+    const n = node(key); if (!n) return null;
+    const ids = new Set(lineage(n).map((x) => x.id));
+    const down = (x) => (x.children || []).forEach((k) => { ids.add(k.id); down(k); }); down(n);
+    return ids;
+  }
   function focusGroup() {
     if (state.drilled && (state.option === "sunburst" || state.option === "split" || state.option === "arc")) return top(node(state.drilled));
     return null;
@@ -309,7 +316,9 @@
         // one ring per level, all on screen
         // CORE UI allows a sunburst at most 4 levels (rings); anything deeper isn't drawn
         const levels = Math.min(maxDepth() + 1, SUN_MAX), ang = globalAngles(), R = rings(levels, levels >= 3 ? 44 : 56, 100);
-        state.data.nodes.forEach((n) => { if (n.depth < SUN_MAX) arcs.push(lift(dim(arc(n, ang[n.id], R[n.depth])))); });
+        // hovering a slice keeps its branch in colour (the slices above it, and its own parts) and greys out the rest
+        const branch = sunBranch(H);
+        state.data.nodes.forEach((n) => { if (n.depth >= SUN_MAX) return; const a = arc(n, ang[n.id], R[n.depth]); arcs.push(branch ? (branch.has(n.id) ? a : grey(a)) : lift(dim(a))); });
         arcs.sort((x, y) => x.data.depth - y.data.depth);
         dur = MS.fast;
         break;
@@ -519,9 +528,10 @@
         b.classList.toggle("is-active", isHover);
         b.classList.toggle("is-dim", false);
       } else if (state.option === "sunburst") {
-        // only the row you are on gets the highlight; nothing greys out on hover
+        // the row you are on gets the highlight; rows outside its branch grey out like the rings
+        const branch = sunBranch(state.hover);
         b.classList.toggle("is-active", state.hover ? isHover : state.drilled === b.dataset.key);
-        b.classList.toggle("is-dim", !!(G && !inG));
+        b.classList.toggle("is-dim", branch ? !branch.has(b.dataset.key) : !!(G && !inG));
       } else {
         b.classList.toggle("is-active", !!(isHover || inG));
         b.classList.toggle("is-dim", !!(G && !inG));
