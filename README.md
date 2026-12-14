@@ -8,13 +8,15 @@ This prototype compares five ways to drill down, each tested against the same ed
 
 ## How to use it
 
-- **Interaction** (top) switches between the five ideas.
-- **Controls** (right) set up the card:
-  - **Data State:** Loaded, Loading, Empty or Error.
+The page is laid out like a CORE UI component page: a tab for each interaction, then a demo frame with the card on the left and the controls on the right.
+
+- **Tabs** (top) switch between the five ideas. The arrow keys move between tabs.
+- **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
+  - **Data State:** Loaded, Loading, Empty or Error. The edge cases and checks only apply to loaded data, so they're disabled otherwise, with a note saying why.
   - **Edge Cases:** can be combined. Channels without a breakdown (Display and Search, from the brief) are always on.
   - **Scalability Checks:** go beyond the brief to test bigger, deeper data. Multi-level and Many small channels can be turned on together, and with the edge cases.
   - **Card Width:** a wide slot (legend on the right) or a narrow slot (legend below).
-  - **Reduced motion:** shortens every animation to a fade.
+  - **Modifiers › Reduced motion:** shortens every animation to a fade.
 
 The URL updates as you click, so any state can be shared as a link, for example `#option=sunburst&cases=multi,many`.
 
@@ -22,11 +24,11 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 | | How it drills | How you get back |
 |---|---|---|
-| 1 · Zoom in place | The slice grows into the whole ring and its parts split out where you clicked | The path above the legend (All channels › Email), or Esc |
+| 1 · Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked | The path above the legend (All channels › Email), or Esc |
 | 2 · Popover | Hovering the slice lifts it and opens a popover beside it with the breakdown, no click needed | Move the pointer away, or Esc |
 | 3 · Sunburst | Every channel and its parts are always on screen. Hovering a channel shows its parts in the tooltip and legend | Click the channel again, or Esc |
-| 4 · Split the slice | Hovering the slice divides it into its parts in place, and nothing else moves. Click to keep it split | Move the pointer away, or Esc |
-| 5 · Outer arc | An arc grows out of the slice showing its parts | Click it again, click another channel, or Esc |
+| 4 · Split the Slice | Hovering the slice divides it into its parts in place, and nothing else moves. Click to keep it split | Move the pointer away, or Esc |
+| 5 · Outer Arc | An arc grows out of the slice showing its parts | Click it again, click another channel, or Esc |
 
 ## Channels that can't drill down
 
@@ -51,12 +53,13 @@ Display and Search have no breakdown. All five ideas handle them the same way:
 ## Card actions
 
 - **ⓘ Chart info** (CORE UI's optional Chart Info element) explains what the chart shows.
-- **⋮ menu** offers View as Table (an expandable table, like CORE UI's table view), Download CSV, and Reset View when something is open.
+- **⋮ More Actions** offers View as table (an expandable table, like CORE UI's table view), Download CSV, and Reset view when something is open. It's hidden while there's no data, since none of its actions apply.
 
 ## Accessibility
 
 - Every legend row is a button. Tab moves to the legend, the arrow keys move between rows, Enter opens a channel, and Esc goes back.
-- Focus uses CORE UI's 3px focus outline.
+- Focus uses CORE UI's focus style: a 2px ring with a 4px halo.
+- Icon-only buttons (⋮, ↺) have an aria-label and a CORE UI tooltip on hover and focus.
 - The centre value is announced when it changes.
 - Animations respect the system reduced-motion setting, as well as the toggle on the page.
 
@@ -67,7 +70,20 @@ Display and Search have no breakdown. All five ideas handle them the same way:
 - **Chart:** the ring is 20% of the radius, which is CORE UI radial's default `barWidth`.
 - **Type:** Source Sans 3 for the UI and Montserrat for the page title.
 - **Motion:** `$easingStandard` (cubic-bezier(0.4, 0, 0.2, 1)), with durations of 100, 200, 300 and 400ms.
-- **Components:** card, tooltip, segmented control, button, menu and empty state all use CORE UI's spacing, 4px radius and tokens.
+- **Components:** Tab, Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table and Empty State. The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
+
+### Checklist for All Apps
+
+| Item | In the prototype |
+|---|---|
+| Empty states | The Empty data state uses the empty state message pattern |
+| Error pages / generic API error | The Error data state reads "Something went wrong. Please try again." with a Try Again button (secondary) |
+| Loading indicators | The Loading data state shows a skeleton of the ring and legend |
+| Overflow indicators | Nothing in the card scrolls, so none are needed |
+| Form rules | Labels are Title Case with no colons; checkbox and radio items are sentence case; disabled items say why |
+| Disable vs. hide | Edge cases are disabled (temporary, with a reason) when there's no data; card actions are hidden (not applicable) |
+| Browser tab title | Page, section and app: `Campaign Spend Donut \| Sunburst \| Prototype`, updated with the active tab |
+| Session timeout, unsaved changes | Not applicable: there's no sign-in and nothing to save |
 
 ## Run it locally
 

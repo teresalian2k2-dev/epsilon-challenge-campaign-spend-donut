@@ -11,11 +11,11 @@
 
   // ---------------------------------------------------------------- options + edge cases
   const OPTIONS = {
-    zoom: { label: "1 · Zoom in place" },
-    popover: { label: "2 · Popover" },
-    sunburst: { label: "3 · Sunburst" },
-    split: { label: "4 · Split the slice" },
-    arc: { label: "5 · Outer arc" },
+    zoom: { label: "Zoom in Place" },
+    popover: { label: "Popover" },
+    sunburst: { label: "Sunburst" },
+    split: { label: "Split the Slice" },
+    arc: { label: "Outer Arc" },
   };
 
   const STATUSES = { ok: "Loaded", loading: "Loading", empty: "Empty", error: "Error" };
@@ -326,7 +326,7 @@
           <div class="dv-sub">Last 30 days · all campaigns</div>
         </div>
         <div class="dv-actions">
-          <button class="icon-btn" id="menu-btn" aria-label="Card actions" aria-haspopup="menu" aria-expanded="false">${ICON.kebab}</button>
+          <button class="Core-Button Core-Button--icon" id="menu-btn" aria-label="More Actions" data-tooltip="More Actions" aria-haspopup="menu" aria-expanded="false">${ICON.kebab}</button>
           <button class="chart-info" id="info-btn" aria-label="About this chart">${ICON.infoFilled}</button>
         </div>
       </div>
@@ -340,6 +340,8 @@
     const box = card.querySelector(".dv-content");
     closePopover(true);
     const d = state.data;
+    // Card actions only apply to data: hidden (not disabled) while there's none, per CORE UI Disable vs Hide
+    const mb = card.querySelector("#menu-btn"); if (mb) mb.hidden = d.status !== "ok";
     if (d.status === "loading") {
       box.innerHTML = `<div class="dv-body" aria-busy="true"><div class="chart"><div class="skel-ring"></div></div>
         <div class="dv-legend"><div class="skel-rows">${[70, 55, 60, 45, 50].map((w) => `<div class="skeleton" style="width:${w}%"></div>`).join("")}</div></div></div>`;
@@ -354,8 +356,8 @@
     if (d.status === "error") {
       box.innerHTML = `<div class="dv-state">${ICON.error}
         <div class="Core-Graphic-Message-Header">Campaign spend couldn't load</div>
-        <div class="Core-Graphic-Message-Paragraph">Something went wrong getting this data. Your campaigns aren't affected.</div>
-        <button class="Core-Button" id="retry">Try Again</button></div>`;
+        <div class="Core-Graphic-Message-Paragraph">Something went wrong. Please try again.</div>
+        <button type="button" class="Core-Button Core-Button--secondary" id="retry">Try Again</button></div>`;
       engine.svg = null;
       box.querySelector("#retry").onclick = () => { setStatus("loading"); setTimeout(() => setStatus("ok"), 900); };
       return;
@@ -714,10 +716,10 @@
     if (!open) return;
     const m = document.createElement("div"); m.className = "menu"; m.setAttribute("role", "menu");
     const ok = state.data.status === "ok";
-    m.innerHTML = `${ok ? `<button class="menu-item" role="menuitem" data-act="table">${state.table ? "View as Chart" : "View as Table"}</button>` : ""}
+    m.innerHTML = `${ok ? `<button class="menu-item" role="menuitem" data-act="table">${state.table ? "View as chart" : "View as table"}</button>` : ""}
       ${ok ? `<button class="menu-item" role="menuitem" data-act="csv">Download CSV</button>` : ""}
-      ${ok && state.drilled ? `<button class="menu-item" role="menuitem" data-act="reset">Reset View</button>` : ""}
-      ${!ok ? `<button class="menu-item" role="menuitem" data-act="none" disabled>No actions while ${state.data.status === "loading" ? "loading" : "there's no data"}</button>` : ""}`;
+      ${ok && state.drilled ? `<button class="menu-item" role="menuitem" data-act="reset">Reset view</button>` : ""}
+`;
     card.appendChild(m);
     const first = m.querySelector(".menu-item"); if (first) first.focus();
     m.onclick = (e) => {
@@ -741,7 +743,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (state.menu) { toggleMenu(false); card.querySelector("#menu-btn").focus(); return; }
-      if (!e.target.closest || !e.target.closest(".panel, .topbar")) back();
+      if (!e.target.closest || !e.target.closest(".demo-controls, .Core-Tabs")) back();
       return;
     }
     if (!card.contains(e.target)) return;
@@ -758,15 +760,22 @@
   window.addEventListener("resize", () => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); });
 
   // ---------------------------------------------------------------- control panel
-  function segmented(el, items, current, onPick) {
-    el.innerHTML = items.map(([id, label]) => `<button class="Core-Segmented-Button ${id === current ? "is-active" : ""}" role="radio" aria-checked="${id === current}" data-id="${id}">${label}</button>`).join("");
+  // CORE UI Tab: roving focus, arrows move and select
+  function tabs(el, items, current, onPick) {
+    el.innerHTML = items.map(([id, label]) => `<button type="button" class="Core-Tab ${id === current ? "is-active" : ""}" role="tab" id="tab-${id}" aria-selected="${id === current}" aria-controls="demo-panel" tabindex="${id === current ? 0 : -1}" data-id="${id}">${label}</button>`).join("");
     el.querySelectorAll("button").forEach((b) => (b.onclick = () => onPick(b.dataset.id)));
     el.onkeydown = (e) => {
-      const keys = el.classList.contains("is-vertical") ? ["ArrowDown", "ArrowUp"] : ["ArrowRight", "ArrowLeft"];
-      if (!keys.includes(e.key)) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
       const bs = [...el.querySelectorAll("button")], i = bs.indexOf(document.activeElement);
-      const n = bs[(i + (e.key === keys[0] ? 1 : -1) + bs.length) % bs.length]; n.focus(); n.click(); e.preventDefault();
+      bs[(i + (e.key === "ArrowRight" ? 1 : -1) + bs.length) % bs.length].click(); e.preventDefault();
     };
+    document.getElementById("demo-panel").setAttribute("aria-labelledby", "tab-" + current);
+  }
+  // CORE UI Radio group (vertical); native radios give arrow keys for free
+  function radios(el, name, items, current, onPick) {
+    el.querySelectorAll(".Core-FormField").forEach((f) => f.remove());
+    el.insertAdjacentHTML("beforeend", items.map(([id, label]) => `<div class="Core-FormField"><label class="Core-FormField-label"><input type="radio" class="Core-Radio-input" name="${name}" value="${id}" ${id === current ? "checked" : ""}><span class="Core-FormField-labelValue">${label}</span></label></div>`).join(""));
+    el.querySelectorAll("input").forEach((inp) => (inp.onchange = () => onPick(inp.value)));
   }
 
   const resetState = () => { state.drilled = null; state.prevDrilled = null; state.hover = null; splitHoverId = null; legendSig = ""; };
@@ -775,40 +784,45 @@
 
   // Control panel: built once, then kept in sync
   function buildPanel() {
-    const item = (id, label, hint, extra = "") => `<label class="Core-CheckboxItem" data-item="${id}"><input type="checkbox" id="flag-${id}" ${extra}><span class="Core-Checkbox-box" aria-hidden="true"></span><span>${label}</span><span class="Core-CheckboxItem-hint" id="hint-${id}">${hint}</span></label>`;
-    // Display and Search come from the brief, so they're always on
+    const item = (id, label, hint, extra = "") => `<div class="Core-FormField" data-item="${id}"><label class="Core-FormField-label"><input type="checkbox" class="Core-Checkbox-input" id="flag-${id}" aria-describedby="hint-${id}" ${extra}><span class="Core-FormField-labelValue">${label}</span></label><p class="Core-FormField-hint" id="hint-${id}">${hint}</p></div>`;
+    // Display and Search come from the brief, so they're always on (disabled, and the hint says why)
     document.getElementById("edge-group").insertAdjacentHTML("beforeend",
       item("nobreakdown", "Channels without a breakdown", "Display and Search (from the brief). Always on: no ›, and a click explains instead of doing nothing.", "checked disabled") +
       Object.entries(FLAGS).filter(([, f]) => f.group === "edge").map(([k, f]) => item(k, f.label, f.hint)).join(""));
     document.getElementById("scale-group").insertAdjacentHTML("beforeend",
       Object.entries(FLAGS).filter(([, f]) => f.group === "scale").map(([k, f]) => item(k, f.label, f.hint)).join(""));
     document.querySelector('[data-item="nobreakdown"]').classList.add("is-disabled");
-    document.querySelectorAll('[id^="flag-"]').forEach((inp) => {
-      const k = inp.id.slice(5); if (!FLAGS[k]) return;
-      inp.setAttribute("aria-describedby", "hint-" + k);
-      inp.onchange = () => { state.flags[k] = inp.checked; reload(); };
-    });
+    Object.keys(FLAGS).forEach((k) => { document.getElementById("flag-" + k).onchange = (e) => { state.flags[k] = e.target.checked; reload(); }; });
+    document.getElementById("reset-controls").onclick = () => {
+      Object.keys(FLAGS).forEach((k) => (state.flags[k] = false));
+      state.status = "ok"; setWidth(false); reload();
+    };
+  }
+
+  function setWidth(narrow) {
+    state.narrow = narrow; card.classList.toggle("is-narrow", narrow); saveHash(); legendSig = ""; renderAll(true);
+    setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, MS.medium + 20);
   }
 
   function syncPanel() {
-    segmented(document.getElementById("option-group"), Object.entries(OPTIONS).map(([k, o]) => [k, o.label]), state.option, (id) => {
+    tabs(document.getElementById("option-tabs"), Object.entries(OPTIONS).map(([k, o]) => [k, o.label]), state.option, (id) => {
       state.option = id; resetState();
-      saveHash(); renderContent(); focusSeg("option-group", id);
+      saveHash(); renderContent(); syncPanel(); document.getElementById("tab-" + id).focus();
     });
-    segmented(document.getElementById("status-group"), Object.entries(STATUSES), state.status, (id) => { setStatus(id); focusSeg("status-group", id); });
-    segmented(document.getElementById("width-group"), [["wide", "Wide"], ["narrow", "Narrow"]], state.narrow ? "narrow" : "wide", (id) => {
-      state.narrow = id === "narrow"; card.classList.toggle("is-narrow", state.narrow); saveHash(); legendSig = ""; renderAll(true); focusSeg("width-group", id);
-      setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, MS.medium + 20);
-    });
-    // data flags only apply when there's data to show
+    // CORE UI browser tab title: page | section (the active tab) | app
+    document.title = `Campaign Spend Donut | ${OPTIONS[state.option].label} | Prototype`;
+    radios(document.getElementById("status-group"), "status", Object.entries(STATUSES), state.status, (id) => setStatus(id));
+    radios(document.getElementById("width-group"), "width", [["wide", "Wide (560px)"], ["narrow", "Narrow (320px)"]], state.narrow ? "narrow" : "wide", (id) => setWidth(id === "narrow"));
+    // data flags only apply when there's data to show: disabled, and the hint says why
     const live = state.status === "ok";
     Object.keys(FLAGS).forEach((k) => {
       const inp = document.getElementById("flag-" + k); if (!inp) return;
       inp.checked = state.flags[k]; inp.disabled = !live;
-      inp.closest(".Core-CheckboxItem").classList.toggle("is-disabled", !live);
+      inp.closest(".Core-FormField").classList.toggle("is-disabled", !live);
     });
+    const why = document.getElementById("flags-why");
+    if (why) why.hidden = live;
   }
-  const focusSeg = (group, id) => { const b = document.querySelector(`#${group} [data-id="${id}"]`); if (b) b.focus(); };
   const saveHash = () => {
     const on = Object.keys(FLAGS).filter((k) => state.flags[k]);
     history.replaceState(null, "", `#option=${state.option}${state.status !== "ok" ? "&status=" + state.status : ""}${on.length ? "&cases=" + on.join(",") : ""}${state.narrow ? "&width=narrow" : ""}`);
@@ -818,6 +832,22 @@
   rm.checked = state.reduced;
   rm.onchange = () => { state.reduced = rm.checked; document.body.classList.toggle("reduced", state.reduced); };
   document.body.classList.toggle("reduced", state.reduced);
+
+  // CORE UI standard tooltip for icon-only buttons (shown on hover and focus, 100ms delay)
+  const uiTip = document.getElementById("ui-tip");
+  let uiTipTimer = null;
+  const showUiTip = (el) => {
+    clearTimeout(uiTipTimer);
+    uiTipTimer = setTimeout(() => {
+      uiTip.textContent = el.dataset.tooltip; uiTip.classList.add("is-on");
+      const b = el.getBoundingClientRect();
+      uiTip.style.left = Math.max(8, Math.min(innerWidth - uiTip.offsetWidth - 8, b.left + b.width / 2 - uiTip.offsetWidth / 2)) + "px";
+      uiTip.style.top = (b.top - uiTip.offsetHeight - 6) + "px";
+    }, MS.superFast);
+  };
+  const hideUiTip = () => { clearTimeout(uiTipTimer); uiTip.classList.remove("is-on"); };
+  ["pointerover", "focusin"].forEach((ev) => document.addEventListener(ev, (e) => { const t = e.target.closest && e.target.closest("[data-tooltip]"); if (t && !(t.id === "menu-btn" && state.menu)) showUiTip(t); }));
+  ["pointerout", "focusout", "click"].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest("[data-tooltip]")) hideUiTip(); }));
 
   // ---------------------------------------------------------------- start
   function start() {

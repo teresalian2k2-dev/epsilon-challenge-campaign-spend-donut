@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Campaign spend donut · drill-down prototype</title>
+  <!-- CORE UI browser tab title: page | section (active tab) | app. js/app.js keeps it in step with the tab. -->
+  <title>Campaign Spend Donut | Zoom in Place | Prototype</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,61 +14,62 @@
 </head>
 <body class="Core-Theme--Light">
   <header class="page-head">
-    <h1>Campaign spend donut</h1>
-    <p class="text-style-muted-1">A drill-down data card for a PeopleCloud dashboard. Pick an interaction at the top, set up the data in Controls, then hover and click the chart.</p>
+    <h1>Campaign Spend Donut</h1>
+    <p class="text-style-muted-2">A drill-down data card for a PeopleCloud dashboard. Pick an interaction tab, set up the data on the right, then hover and click the chart.</p>
   </header>
 
-  <nav class="topbar" aria-label="Interaction">
-    <fieldset class="Core-SegmentedGroup">
-      <legend class="Core-SegmentedGroup-label">Interaction</legend>
-      <div class="Core-SegmentedGroup-content" id="option-group" role="radiogroup"></div>
-    </fieldset>
-  </nav>
+  <main class="page">
+    <!-- CORE UI Tab (primary): one tab per interaction -->
+    <div class="Core-Tabs" role="tablist" aria-label="Interaction" id="option-tabs"></div>
 
-  <main class="layout">
-    <section class="stage" aria-label="Prototype">
-      <div class="stage-canvas">
-        <article class="dv-card" id="card" aria-labelledby="card-title">
-          <!-- filled by js/app.js -->
-        </article>
+    <section class="demo" role="tabpanel" id="demo-panel">
+      <div class="demo-frame">
+        <div class="demo-preview">
+          <article class="dv-card" id="card" aria-labelledby="card-title">
+            <!-- filled by js/app.js -->
+          </article>
+          <p class="text-style-muted-2 demo-note">Keyboard: Tab to the legend, arrows to move, Enter to open, Esc to go back.</p>
+        </div>
+
+        <!-- Controls, like the CORE UI Demo + Code panel -->
+        <aside class="demo-controls" aria-label="Controls">
+          <button type="button" class="Core-Button Core-Button--icon demo-reset" id="reset-controls" aria-label="Reset Controls" data-tooltip="Reset Controls">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.75 10h2.08A6 6 0 1 0 12 6H8.83l2.58 2.59L10 10 5 5l5-5 1.41 1.41L8.83 4H12Z"/></svg>
+          </button>
+
+          <fieldset class="Core-RadioGroup" id="status-group">
+            <legend class="Core-RadioGroup-label">Data State</legend>
+          </fieldset>
+
+          <fieldset class="Core-CheckboxGroup" id="edge-group">
+            <legend class="Core-CheckboxGroup-label">Edge Cases</legend>
+            <p class="Core-FormField-hint group-hint" id="flags-why" hidden>Edge cases and checks need data, so they're off unless Data State is Loaded.</p>
+          </fieldset>
+
+          <fieldset class="Core-CheckboxGroup" id="scale-group">
+            <legend class="Core-CheckboxGroup-label">Scalability Checks</legend>
+            <p class="Core-FormField-hint group-hint">Beyond the brief: how the card copes with bigger, deeper data.</p>
+          </fieldset>
+
+          <fieldset class="Core-RadioGroup" id="width-group">
+            <legend class="Core-RadioGroup-label">Card Width</legend>
+          </fieldset>
+
+          <fieldset class="Core-CheckboxGroup" id="modifier-group">
+            <legend class="Core-CheckboxGroup-label">Modifiers</legend>
+            <div class="Core-FormField">
+              <label class="Core-FormField-label">
+                <input type="checkbox" class="Core-Checkbox-input" id="reduced-motion">
+                <span class="Core-FormField-labelValue">Reduced motion</span>
+              </label>
+            </div>
+          </fieldset>
+        </aside>
       </div>
     </section>
-
-    <aside class="controls" aria-labelledby="controls-title">
-      <h2 id="controls-title">Controls</h2>
-
-      <fieldset class="Core-SegmentedGroup">
-        <legend class="Core-SegmentedGroup-label">Data State</legend>
-        <div class="Core-SegmentedGroup-content" id="status-group" role="radiogroup"></div>
-      </fieldset>
-
-      <fieldset class="Core-CheckboxGroup" id="edge-group">
-        <legend class="Core-CheckboxGroup-label">Edge Cases</legend>
-      </fieldset>
-
-      <hr class="controls-divider">
-
-      <fieldset class="Core-CheckboxGroup" id="scale-group">
-        <legend class="Core-CheckboxGroup-label">Scalability Checks</legend>
-        <p class="Core-CheckboxGroup-hint">Beyond the brief: how the card copes with bigger, deeper data.</p>
-      </fieldset>
-
-      <hr class="controls-divider">
-
-      <fieldset class="Core-SegmentedGroup">
-        <legend class="Core-SegmentedGroup-label">Card Width</legend>
-        <div class="Core-SegmentedGroup-content" id="width-group" role="radiogroup"></div>
-      </fieldset>
-      <label class="Core-Checkbox">
-        <input type="checkbox" id="reduced-motion">
-        <span class="Core-Checkbox-box" aria-hidden="true"></span>
-        <span>Reduced motion</span>
-      </label>
-
-      <p class="text-style-muted-3 keys">Keyboard: Tab to the legend, arrows to move, Enter to open, Esc to go back.</p>
-    </aside>
   </main>
 
+  <div class="Core-Tooltip" id="ui-tip" role="tooltip"></div>
   <script src="js/app.js"></script>
 </body>
 </html>
