@@ -209,7 +209,7 @@ The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px p
 
 ### Hover
 
-Pointing at a slice or a legend row keeps it (and its parts) in colour and greys out the rest of the chart, so it stands out without changing colour itself. Nothing grows or moves on hover.
+Pointing at a slice or a legend row keeps it (and its parts) in colour and greys out the rest of the chart, the channel it belongs to included, so it stands out without changing colour itself. Nothing grows or moves on hover.
 
 ### Checklist for All Apps
 

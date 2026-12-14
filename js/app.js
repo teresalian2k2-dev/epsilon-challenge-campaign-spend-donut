@@ -431,7 +431,10 @@
           if (D) walk(state.data.channels);
           track.forEach((n) => {
             const a = arc(n, tAng[n.id], TRACK); a.key = TRACK_KEY + n.id; a.drillable = n === D || drillable(n);
-            if (n !== D && H !== a.key && H !== n.id) grey(a); // pointing at it, on the track or in the legend, shows its colour
+            // at rest the open slice keeps its colour; pointing at something colours only that (on the track or in the legend),
+            // so pointing at one of the open channel's parts greys the channel out too
+            const lit = H ? H === a.key || H === n.id || (hn && lineage(n).includes(hn)) : n === D;
+            if (!lit) grey(a);
             arcs.push(a);
           });
           const zEnter = enter, zExit = exit, goingIn = D && P === D.parent, comingBack = P && P.parent === D;
@@ -497,12 +500,12 @@
         break;
       }
     }
-    // every design: pointing at a slice or a row greys out everything but it, its parts and the channel it's in
+    // every design: pointing at a slice or a row greys out everything but it and its parts (the channel it's in greys out too)
     // (Zoom with Context and the sunburst do this above, with their track and branches)
     if (H && state.option !== "context" && state.option !== "sunburst") {
       const hn = node(H);
       // what you point at gets its colour back even if a click had greyed it out
-      if (hn) arcs.forEach((a) => { if (lineage(a.data).includes(hn) || lineage(hn).includes(a.data)) a.col = rgb(colorOf(a.data)); else grey(a); });
+      if (hn) arcs.forEach((a) => { if (lineage(a.data).includes(hn)) a.col = rgb(colorOf(a.data)); else grey(a); });
     }
     return { arcs, enter, exit, dur };
   }
