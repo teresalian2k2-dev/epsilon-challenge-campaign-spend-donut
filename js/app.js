@@ -19,12 +19,9 @@
     split: { label: "Split the Slice" },
     arc: { label: "Outer Arc" },
   };
-  // The page's tabs: the final design, and the experiments that weren't moved forward, stacked with the reason for each
-  const PAGES = {
-    context: { label: "Final Design", cards: ["context"] },
-    other: { label: "Experimentations", cards: ["sunburst", "zoom", "popover", "split", "arc"] },
-  };
-  // Experimentations: how each one works, what I like, things to consider, and its ideal use case
+  // One page: every design in its own box, above a card describing it
+  const DESIGNS = ["context", "sunburst", "zoom", "popover", "split", "arc"];
+  // The other designs: how each one works, what I like, things to consider, and its ideal use case
   const WHY_NOT = {
     sunburst: {
       how: "Every level is drawn at once, one ring per level. Clicking a channel opens its parts in the legend and greys out the other channels.",
@@ -157,9 +154,7 @@
   // ---------------------------------------------------------------- state
   // settings: what the control panel sets, shared by every card on the page
   const params = new URLSearchParams(location.hash.slice(1));
-  const asked = params.get("option");
   const settings = {
-    page: PAGES[asked] ? asked : OPTIONS[asked] ? "other" : "context",
     status: STATUSES[params.get("status")] ? params.get("status") : "ok",
     flags: Object.fromEntries(Object.keys(FLAGS).map((k) => [k, (params.get("cases") || "").split(",").includes(k)])),
     narrow: params.get("width") === "narrow",
@@ -976,21 +971,11 @@
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (cards.some((c) => c.closeTable())) return;
-    if (activeCard && (!e.target.closest || !e.target.closest(".demo-controls, .Core-Tabs, .Core-Select"))) activeCard.back();
+    if (activeCard && (!e.target.closest || !e.target.closest(".demo-controls, .Core-Select"))) activeCard.back();
   });
 
   // ---------------------------------------------------------------- control panel
-  // CORE UI Tab: roving focus, arrows move and select
-  function tabs(el, items, current, onPick) {
-    el.innerHTML = items.map(([id, label]) => `<button type="button" class="Core-Tab ${id === current ? "is-active" : ""}" role="tab" id="tab-${id}" aria-selected="${id === current}" aria-controls="demo-panel" tabindex="${id === current ? 0 : -1}" data-id="${id}">${label}</button>`).join("");
-    el.querySelectorAll("button").forEach((b) => (b.onclick = () => onPick(b.dataset.id)));
-    el.onkeydown = (e) => {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      const bs = [...el.querySelectorAll("button")], i = bs.indexOf(document.activeElement);
-      bs[(i + (e.key === "ArrowRight" ? 1 : -1) + bs.length) % bs.length].click(); e.preventDefault();
-    };
-    document.getElementById("demo-panel").setAttribute("aria-labelledby", "tab-" + current);
-  }
+
   // CORE UI Radio group (vertical); native radios give arrow keys for free
   function radios(el, name, items, current, onPick) {
     el.querySelectorAll(".Core-FormField").forEach((f) => f.remove());
@@ -1005,9 +990,9 @@
   // Page Notification (information) saying why it wasn't taken forward.
   function buildCards() {
     cards.forEach((c) => c.destroy()); cards = []; activeCard = null;
-    const host = document.getElementById("cards"), list = PAGES[settings.page].cards, stacked = list.length > 1;
+    const host = document.getElementById("cards"), list = DESIGNS;
     host.classList.toggle("is-narrow", settings.narrow);
-    // Experimentations: each one in its own box, under a card on how it works and things to consider;
+    // Every design in its own box, above a card on how it works and things to consider;
     // one set of controls on the right applies to them all
     document.getElementById("demo-frame").classList.add("is-split");
     const why = (w) => `<div class="dv-why">
@@ -1026,7 +1011,7 @@
     host.innerHTML = list.map((opt, i) => `<section class="dv-option" aria-labelledby="opt-${i}-label">
       <h2 class="dv-option-title" id="opt-${i}-label">${OPTIONS[opt].label}</h2>
       <div class="dv-box"><article class="Core-DataViz-Card dv-card" aria-labelledby="card-${i}-title"></article></div>
-      ${stacked ? why(WHY_NOT[opt]) : final(FINAL)}</section>`).join("");
+      ${opt === "context" ? final(FINAL) : why(WHY_NOT[opt])}</section>`).join("");
     cards = [...host.querySelectorAll(".dv-card")].map((el, i) => createCard(el, list[i], "card-" + i));
     activeCard = cards[0];
   }
@@ -1046,12 +1031,6 @@
   function setWidth(narrow) { settings.narrow = narrow; saveHash(); document.getElementById("cards").classList.toggle("is-narrow", narrow); cards.forEach((c) => c.setWidth()); }
 
   function syncPanel() {
-    tabs(document.getElementById("option-tabs"), Object.entries(PAGES).map(([k, o]) => [k, o.label]), settings.page, (id) => {
-      settings.page = id;
-      saveHash(); buildCards(); syncPanel(); document.getElementById("tab-" + id).focus();
-    });
-    // CORE UI browser tab title: page | section (the active tab) | app
-    document.title = `Campaign Spend Donut | ${PAGES[settings.page].label} | Prototype`;
     radios(document.getElementById("status-group"), "status", Object.entries(STATUSES), settings.status, (id) => setStatus(id));
     radios(document.getElementById("width-group"), "width", [["wide", "Wide"], ["narrow", "Narrow"]], settings.narrow ? "narrow" : "wide", (id) => setWidth(id === "narrow"));
     // data flags only apply when there's data to show: disabled, and the hint says why
@@ -1066,7 +1045,7 @@
   }
   const saveHash = () => {
     const on = Object.keys(FLAGS).filter((k) => settings.flags[k]);
-    history.replaceState(null, "", `#option=${settings.page}${settings.status !== "ok" ? "&status=" + settings.status : ""}${on.length ? "&cases=" + on.join(",") : ""}${settings.narrow ? "&width=narrow" : ""}${settings.theme === "dark" ? "&theme=dark" : ""}`);
+    history.replaceState(null, "", "#" + [settings.status !== "ok" && "status=" + settings.status, on.length && "cases=" + on.join(","), settings.narrow && "width=narrow", settings.theme === "dark" && "theme=dark"].filter(Boolean).join("&"));
   };
 
   const rm = document.getElementById("reduced-motion");

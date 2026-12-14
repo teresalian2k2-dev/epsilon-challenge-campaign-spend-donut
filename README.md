@@ -10,40 +10,42 @@ The data is the brief's sample: $250K total, with Email $100K (Promotional $55K,
 
 ## How to use it
 
-The page is laid out like a CORE UI component page: tabs, then a demo with the cards on the left and the controls on the right.
+The page is laid out like a CORE UI component page: a demo with the cards on the left and the controls on the right.
 
 - **Theme** (the select above the demo) switches the cards and controls between CORE UI's Light and Dark themes. Chart colours fade to the dark data-viz sequence.
-- **Tabs** (top): **Final Design** (Zoom with Context) and **Experimentations**, which gives each of the other five its own box, followed by a card saying how it works, what I like about it, things to consider, and its ideal use case. The arrow keys move between tabs.
-- **Controls** apply to every card on the tab, and stay in view on the right as you scroll through the experiments.
+- **Designs:** all six are on one page, each in its own box, followed by a card saying how it works, what I like about it and things to consider.
+- **Controls** apply to every card on the page, and stay in view on the right as you scroll.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
   - **Beyond the Sample:** Multi-level, Single child and Many small channels. Any of them can be turned on together. Multi-level and Many small go beyond the brief, to check the card holds up with deeper and bigger data. Display and Search (no breakdown, from the brief) are always in the data, so they have no checkbox.
   - **Card Width:** a wide slot (legend on the right) or a narrow slot (legend below).
   - **Modifiers › Reduced motion:** shortens every animation to a fade.
 
-The URL updates as you click, so any state can be shared as a link, for example `#option=context&cases=multi,many&theme=dark` (`#option=other` opens Experimentations).
+The URL updates as you click, so any state can be shared as a link, for example `#cases=multi,many&theme=dark`.
 
-## Final design: Zoom with Context
+## Designs
 
-### How it works
+### Zoom with Context
+
+#### How it works
 
 Clicking a channel grows its slice into the full ring, split into its parts. A thin track inside the ring always shows the whole total, with the open channel lit up in its real place; pointing at a part lights just that part's share. The centre names the open channel, its spend, its share of the level above and its share of the total; pointing at a slice or a legend row shows it there instead, so the card needs no tooltip. Every percentage in the legend is out of the total, so it reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a slice on the track jumps straight to it; pressing Esc goes back.
 
-### What I like
+#### What I like
 
 It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.
 
-### Things to consider
+#### Things to consider
 
 - The track only shows the level directly above. Further up, the legend's open rows show the path.
 - The deeper you go, the thinner the open slice gets on the track: a part that's 2% of the total is a sliver that's hard to see and to point at, so the legend is the dependable way in.
 - CORE UI's data colours run out after six channels, and the lightest parts are dim in the dark theme.
 
-### Next steps
+#### Next steps
 
 - Test with people three or four levels deep, to see whether the track and the legend's open rows are enough for them to keep track of where they are.
 
-## Experimentations (not moved forward)
+### The other five
 
 | | How it works | What I like | Things to consider | Ideal use case |
 |---|---|---|---|---|
@@ -95,7 +97,7 @@ The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px p
 - **Chart:** 200px. Like CORE UI's card, the card has no fixed width: it fills its container, here a 500px slot (the size of CORE UI's single radial demo) or a 320px one. The chart and legend each take half; when the card is under 440px wide, the legend wraps below the chart. The ring is 20% of the radius, which is the default `barWidth`.
 - **Type:** Source Sans 3 throughout. The page header follows the CORE UI component pages: a 40px bold title and a 24px light lede.
 - **Motion:** CORE UI's easing by role: `$easingStandard` (cubic-bezier(0.4, 0, 0.2, 1)) for slices that stay on screen and change, `$easingOut` (0, 0, 0.2, 1) for slices coming in, and `$easingIn` (0.4, 0, 1, 1) for slices leaving. Durations are CORE UI's 100, 200, 300 and 400ms: hover takes 100ms, drilling in or out 400ms.
-- **Components:** Data Viz Card, Data Viz Legend, Modal, Tab, Select, Breadcrumb (secondary style, shown only below the top level, with the active level as a label), Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table and Empty State. The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
+- **Components:** Data Viz Card, Data Viz Legend, Modal, Select, Breadcrumb (secondary style, shown only below the top level, with the active level as a label), Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table and Empty State. The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
 
 ### Hover
 
@@ -111,7 +113,7 @@ Like CORE UI's radial, the slice under the pointer turns a very light shade of i
 | Overflow indicators | Nothing in the card scrolls, so none are needed |
 | Form rules | Labels are Title Case with no colons; checkbox and radio items are sentence case; disabled items say why |
 | Disable vs. hide | Edge cases are disabled (temporary, with a reason) when there's no data; card actions are hidden (not applicable) |
-| Browser tab title | Page, section and app: `Campaign Spend Donut \| Sunburst \| Prototype`, updated with the active tab |
+| Browser tab title | Page and app: `Campaign Spend Donut \| Prototype` |
 | Session timeout, unsaved changes | Not applicable: there's no sign-in and nothing to save |
 
 ## Run it locally
@@ -129,4 +131,4 @@ Then go to http://localhost:5173.
 - `index.html`: the page.
 - `css/coreui-tokens.css`: CORE UI tokens.
 - `css/app.css`: card and page styles, built on those tokens.
-- `js/app.js`: data, the arc animation engine, and the six interactions, as a card factory so several cards can run on one tab.
+- `js/app.js`: data, the arc animation engine, and the six interactions, as a card factory so several cards can run on one page.
