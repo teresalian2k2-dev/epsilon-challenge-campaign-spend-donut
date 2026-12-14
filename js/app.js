@@ -418,7 +418,7 @@
     const D = centreNode(), T = total();
     const value = D ? D.value : T;
     const label = D ? (state.option === "zoom" ? `${D.name} · ${pct(D.value, shareOf(D))} of ${ofWhat(D)}`
-      : D.name) : "Total spend";
+      : D.name) : "Total";
     const extra = D && state.option === "zoom" && drillable(D) && D.children.length === 1 ? `All in ${D.children[0].name}` : "";
     box.querySelector(".centre-label").textContent = label;
     box.querySelector(".centre-extra").textContent = extra;
