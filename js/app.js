@@ -380,7 +380,7 @@
               <rect width="5" height="5" fill="var(--dv-muted-light)"/><rect width="2" height="5" fill="var(--dv-muted)"/></pattern></defs>
             <g class="arcs"></g>
           </svg>
-          <div class="centre" aria-live="polite"><div class="centre-value"></div><div class="centre-label"></div><div class="centre-extra"></div></div>
+          <div class="centre" aria-live="polite"><div class="centre-line"><span class="centre-value"></span><span class="centre-pct"></span></div><div class="centre-label"></div><div class="centre-extra"></div></div>
         </div>
         <div class="dv-legend"></div>
       </div>`;
@@ -417,8 +417,9 @@
     const box = card.querySelector(".centre"); if (!box) return;
     const D = centreNode(), T = total();
     const value = D ? D.value : T;
-    const label = D ? (state.option === "zoom" ? `${D.name}\n${pct(D.value, shareOf(D))} of ${ofWhat(D)}`
-      : D.name) : "All channels";
+    // zoom reads like the tooltip: "$70K (35%)" over the name; the breadcrumb says what the 35% is of
+    const label = D ? D.name : "All channels";
+    box.querySelector(".centre-pct").textContent = D && state.option === "zoom" ? `(${pct(D.value, shareOf(D))})` : "";
     const extra = D && state.option === "zoom" && drillable(D) && D.children.length === 1 ? `All in ${D.children[0].name}` : "";
     box.querySelector(".centre-label").textContent = label;
     box.querySelector(".centre-extra").textContent = extra;
