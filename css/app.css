@@ -186,7 +186,6 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .chart svg { position: absolute; left: calc(var(--chart) * -0.1); top: calc(var(--chart) * -0.1); width: calc(var(--chart) * 1.2); height: calc(var(--chart) * 1.2); display: block; overflow: visible; }
 .chart path.arc { stroke: var(--theme_data-surface-1_color-1); stroke-width: 2; stroke-linejoin: round; }
 .chart path.arc.is-drillable { cursor: pointer; }
-.chart path.arc.shake { animation: shake var(--timing-slow) var(--easing-standard); transform-origin: 120px 120px; }
 
 .centre {
   position: absolute; inset: 0;
@@ -420,13 +419,6 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 @keyframes pop-out { to { opacity: 0; transform: scale(0.96); } }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes pulse { 50% { opacity: 0.5; } }
-@keyframes shake {
-  0%, 100% { transform: rotate(0); }
-  20% { transform: rotate(-2.5deg); }
-  40% { transform: rotate(2.5deg); }
-  60% { transform: rotate(-1.5deg); }
-  80% { transform: rotate(1deg); }
-}
 
 .reduced *, .reduced *::before, .reduced *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 @media (prefers-reduced-motion: reduce) {

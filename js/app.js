@@ -780,11 +780,10 @@
   }
   function resetView() { state.hover = null; setDrilled(null); }
 
-  // Display, Search (and the most detailed slices): shake + a short message, instead of doing nothing.
+  // Display, Search (and the most detailed slices): a short message, instead of doing nothing.
+  // The sunburst has no tooltip; there the centre already shows the slice you clicked.
   function reject(key, msg) {
-    const el = engine.els.get(key);
-    if (el) { el.classList.remove("shake"); void el.getBoundingClientRect(); el.classList.add("shake"); }
-    if (state.option === "sunburst") return; // the shake says it; the centre already shows the slice
+    if (state.option === "sunburst") return;
     showTip(key, msg, true);
   }
 
