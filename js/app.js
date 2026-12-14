@@ -36,7 +36,7 @@
     },
     popover: {
       how: "Hovering a channel opens a popover beside it, with its parts as bars.",
-      why: "It opens on hover, so popovers keep popping up as you move across the chart, and they cover the legend. Touch screens have no hover, so it needs a second way in.",
+      why: "It only works for one level. Anything deeper has to open inside the popover itself, so drilling further means clicking around in a small floating box instead of the chart.",
     },
     split: {
       how: "Hovering a channel splits its slice into its parts in place, and nothing else moves. Clicking keeps it split.",
