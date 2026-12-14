@@ -37,7 +37,7 @@
         "The track keeps the level you came from in view, so you always know what you opened and how big it is."
       ],
       "consider": [
-        "The track shows where you are in the total, not the path there.",
+        "On the track, the channels you're inside look like any other grey slice, so only the legend and the centre show the path.",
         "Deep down, the lit slice on the track gets very thin, so anyone who misses the legend's carets can lose track of where they are."
       ],
       "explore": [
