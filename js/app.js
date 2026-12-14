@@ -482,9 +482,11 @@
     : `<span class="Core-PageHeader-navigationEnd" aria-current="page">${n.name}</span>`).join("")}</nav>`;
   function renderPath() {
     const el = card.querySelector(".dv-path"); if (!el) return;
-    el.style.display = isZoom() ? "" : "none";
+    // Zoom in Place only: in Zoom with Context the track inside the ring is the way back
+    const shown = state.option === "zoom";
+    el.style.display = shown ? "" : "none";
     const D = node(state.drilled);
-    if (!isZoom() || !D) { el.innerHTML = ""; return; }
+    if (!shown || !D) { el.innerHTML = ""; return; }
     const chain = lineage(D);
     // CORE UI Breadcrumb (secondary, full path): only shown with a parent level; the active level is a label, not a link
     el.innerHTML = breadcrumb([{ id: "", name: "All channels" }, ...chain], "data-to");
