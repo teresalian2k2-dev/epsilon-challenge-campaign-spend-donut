@@ -216,7 +216,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
   transition: background var(--timing-super-fast) var(--easing-standard), color var(--timing-fast) var(--easing-standard);
 }
 .lg-row.is-drillable { cursor: pointer; }
-/* Sunburst: the percentage is only in the tooltip (screen readers still hear it in the row's label) */
+/* Sunburst and zoom: the percentage is only in the tooltip (screen readers still hear it in the row's label) */
 .no-pct .lg-row { grid-template-columns: 16px minmax(0, 1fr) auto 12px; }
 .no-pct .lg-pct { display: none; }
 .lg-row.is-active { background: var(--coreui-component-primary-background--hover); }
