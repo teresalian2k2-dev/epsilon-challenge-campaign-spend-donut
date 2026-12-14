@@ -26,7 +26,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 |---|---|---|
 | 1 · Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked | The breadcrumb above the chart (All channels / Email), or Esc |
 | 2 · Popover | Hovering the slice lifts it and opens a popover beside it with the breakdown, no click needed | Move the pointer away, or Esc |
-| 3 · Sunburst | Every channel and its parts are always on screen. Hovering a channel shows its parts in the tooltip and legend | Click the channel again, or Esc |
+| 3 · Sunburst | Every channel and its parts are always on screen. Hovering any slice opens it in the legend and shows its value and share in the centre of the ring | Click the channel again, or Esc |
 | 4 · Split the Slice | Hovering the slice divides it into its parts in place, and nothing else moves. Click to keep it split | Move the pointer away, or Esc |
 | 5 · Outer Arc | An arc grows out of the slice showing its parts | Click it again, click another channel, or Esc |
 
@@ -73,6 +73,10 @@ The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px p
 - **Type:** Source Sans 3 throughout. The page header follows the CORE UI component pages: a 40px bold title and a 24px light lede.
 - **Motion:** `$easingStandard` (cubic-bezier(0.4, 0, 0.2, 1)), with durations of 100, 200, 300 and 400ms.
 - **Components:** Data Viz Card, Data Viz Legend, Modal, Tab, Select, Breadcrumb (secondary style, shown only below the top level, with the active level as a label), Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table and Empty State. The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
+
+### Proposed extension
+
+- **Sunburst shows hover details in the centre instead of a tooltip.** CORE UI charts come with a tooltip, and CORE UI's radial doesn't define centre text. In the sunburst, a tooltip kept covering the outer rings or the legend, while the centre is always free and always in view. The centre text is announced to screen readers, so it works without a mouse too. The other four options keep the CORE UI tooltip.
 
 ### Checklist for All Apps
 

@@ -180,7 +180,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
   text-align: center; pointer-events: none;
 }
 .centre-value { font-size: 20px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.centre-label { font-size: 12px; color: var(--coreui-component-secondary-text); max-width: 104px; }
+.centre-label { font-size: 12px; line-height: 16px; color: var(--coreui-component-secondary-text); max-width: 104px; white-space: pre-line; }
 .centre-extra { font-size: 12px; color: var(--coreui-component-secondary-text); font-style: italic; margin-top: 2px; }
 
 /* ---------- Legend: CORE UI Data Viz Legend (vertical) ----------

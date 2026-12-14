@@ -398,6 +398,7 @@
   // the node whose number the centre shows
   function centreNode() {
     if (state.option === "popover") return null;
+    if (state.option === "sunburst" && state.hover) return node(state.hover); // sunburst: the centre stands in for the tooltip
     if (state.drilled) return node(state.drilled);
     if (state.option === "split" && splitHoverId) return node(splitHoverId);
     return null;
@@ -408,7 +409,8 @@
     const box = card.querySelector(".centre"); if (!box) return;
     const D = centreNode(), T = total();
     const value = D ? D.value : T;
-    const label = D ? (state.option === "zoom" ? `${D.name} · ${pct(D.value, shareOf(D))} of ${ofWhat(D)}` : D.name) : "Total spend";
+    const label = D ? (state.option === "zoom" ? `${D.name} · ${pct(D.value, shareOf(D))} of ${ofWhat(D)}`
+      : state.option === "sunburst" ? `${D.name}\n${pct(D.value, shareOf(D))} of ${ofWhat(D)}` : D.name) : "Total spend";
     const extra = D && state.option === "zoom" && drillable(D) && D.children.length === 1 ? `All in ${D.children[0].name}` : "";
     box.querySelector(".centre-label").textContent = label;
     box.querySelector(".centre-extra").textContent = extra;
@@ -514,6 +516,7 @@
   function showTip(key, message, sticky) {
     const tip = card.querySelector("#tip"); if (!tip || !key || !engine.cur.has(key)) return hideTip();
     if (state.option === "popover" && state.drilled === key && !message) return hideTip();
+    if (state.option === "sunburst" && !message) return hideTip(); // proposed: details show in the centre instead
     tip.innerHTML = tipHTML(key, message);
     const p = arcPoint(key); if (!p) return;
     tip.classList.add("is-on");
@@ -661,6 +664,7 @@
     state.hover = key; hoverFromLegend = !!anchorEl;
     if (state.option === "sunburst") {
       clearTimeout(sunTimer);
+      renderCentre();
       if (key) sunOpen = key; else sunTimer = setTimeout(() => { if (!state.hover) { sunOpen = null; renderLegend(); } }, MS.medium);
     }
     const n = node(key);
