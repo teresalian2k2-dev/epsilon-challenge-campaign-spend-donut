@@ -24,7 +24,7 @@
     context: { label: "Final Design", cards: ["context"] },
     other: { label: "Experimentations", cards: ["sunburst", "zoom", "popover", "split", "arc"] },
   };
-  // Experimentations: how each one works, what I like, why I didn't move forward with it, and its ideal use case
+  // Experimentations: how each one works, what I like, things to consider, and its ideal use case
   const WHY_NOT = {
     sunburst: {
       how: "Every level is drawn at once, one ring per level. Clicking a channel opens its parts in the legend and greys out the other channels.",
@@ -1007,13 +1007,13 @@
     cards.forEach((c) => c.destroy()); cards = []; activeCard = null;
     const host = document.getElementById("cards"), list = PAGES[settings.page].cards, stacked = list.length > 1;
     host.classList.toggle("is-narrow", settings.narrow);
-    // Experimentations: each one in its own box, under a card on how it works and why I didn't move forward;
+    // Experimentations: each one in its own box, under a card on how it works and things to consider;
     // one set of controls on the right applies to them all
     document.getElementById("demo-frame").classList.add("is-split");
     const why = (w) => `<div class="dv-why">
         <h3>How it works</h3><p>${w.how}</p>
         <h3>What I like</h3><p>${w.like}</p>
-        <h3>Why I didn't move forward</h3><p>${w.why}</p>
+        <h3>Things to consider</h3><p>${w.why}</p>
         <h3>Ideal use case</h3><p>${w.use}</p>
       </div>`;
     const ul = (items) => `<ul>${items.map((t) => `<li>${t}</li>`).join("")}</ul>`;

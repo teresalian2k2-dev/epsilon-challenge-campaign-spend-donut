@@ -13,7 +13,7 @@ The data is the brief's sample: $250K total, with Email $100K (Promotional $55K,
 The page is laid out like a CORE UI component page: tabs, then a demo with the cards on the left and the controls on the right.
 
 - **Theme** (the select above the demo) switches the cards and controls between CORE UI's Light and Dark themes. Chart colours fade to the dark data-viz sequence.
-- **Tabs** (top): **Final Design** (Zoom with Context) and **Experimentations**, which gives each of the other five its own box, followed by a card saying how it works, what I like about it, why I didn't move forward with it, and its ideal use case. The arrow keys move between tabs.
+- **Tabs** (top): **Final Design** (Zoom with Context) and **Experimentations**, which gives each of the other five its own box, followed by a card saying how it works, what I like about it, things to consider, and its ideal use case. The arrow keys move between tabs.
 - **Controls** apply to every card on the tab, and stay in view on the right as you scroll through the experiments.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
@@ -45,7 +45,7 @@ It drills down the way the brief asks without losing the whole picture: the trac
 
 ## Experimentations (not moved forward)
 
-| | How it works | What I like | Why I didn't move forward | Ideal use case |
+| | How it works | What I like | Things to consider | Ideal use case |
 |---|---|---|---|---|
 | Sunburst | Every level is drawn at once, one ring per level. Clicking a channel opens its parts in the legend and greys out the other channels. | It shows every level at once, so the whole picture fits in one glance. Hovering a branch greys out the rest, which makes it easy to follow one channel all the way out. | A channel's parts only get the angle of their own slice, so a small channel with a breakdown turns into slivers too thin to read or tap, and every extra ring makes them thinner. | When every channel is big enough to split, and people want an overview to scan rather than a path to click through, like a summary report. |
 | Breadcrumbs | The clicked slice grows into the whole ring and its parts split out. A breadcrumb above the chart goes back. | It's the simplest to understand. Every level gets the full ring, and the breadcrumb is a pattern people already know. | Once you open a channel, the rest of the chart disappears, so you lose the sense of scale. A breadcrumb inside a dashboard card is also unusual. In CORE UI it's page navigation, so here it looks like it would take you to another page, not move the chart. | Deep hierarchies where the detail at each level matters more than how it compares to the rest, like browsing folders. |
