@@ -433,7 +433,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 
 /* ---------------------------------------------------------------- Experimentations tab
    Each experiment in its own box, under its name (CORE UI h2) and a card saying how it works, what I like,
-   why I didn't move forward with it, and where I'd use it. One set of controls, in its own box, applies to them all and stays in view. */
+   why I didn't move forward with it, and its ideal use case. One set of controls, in its own box, applies to them all and stays in view. */
 .dv-stack { display: flex; flex-direction: column; align-items: center; gap: 48px; width: 100%; }
 .dv-option { display: flex; flex-direction: column; gap: 12px; width: 100%; }
 .dv-box { display: flex; justify-content: center; width: 100%; }
