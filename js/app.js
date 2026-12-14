@@ -231,7 +231,10 @@
     const H = state.hover, HN = node(H), G = focusGroup();
     const grey = (a) => { a.col = rgb("--dv-muted"); a.hatch = false; return a; };
     const dim = (a) => { if (G && top(a.data) !== G) grey(a); return a; };
-    const lift = (a) => { if (H === a.key) a.r1 += 4; return a; };
+    // Like CORE UI's radial: the slice you're on turns a very light shade of its colour (their 20% opacity),
+    // instead of growing or moving. Mixed with the card colour so it holds in the dark theme too.
+    const light = (a) => { a.col = rgb(`color-mix(in srgb, ${a.data.color} 20%, var(--theme_data-surface-1_color-1))`); a.hatch = false; return a; };
+    const lift = (a) => (H === a.key ? light(a) : a);
     const arcs = [];
     let enter, exit, dur = MS.medium;
 
@@ -260,7 +263,7 @@
         const ang = spread(state.data.channels, START, START + TAU);
         state.data.channels.forEach((c) => {
           const a = arc(c, ang[c.id], RING);
-          if (D === c) { const m = (a.a0 + a.a1) / 2; a.dx = Math.cos(m) * 6; a.dy = Math.sin(m) * 6; a.r1 += 4; }
+          if (D === c) light(a);
           else if (D) grey(a);
           if (!D) dim(a);
           arcs.push(lift(a));
