@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campaign spend donut · drill-down prototype</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/coreui-tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="Core-Theme--Light">
+  <header class="page-head">
+    <h1>Campaign spend donut</h1>
+    <p class="text-style-muted-1">A drill-down data card for a PeopleCloud dashboard. Pick an interaction, then an edge case, and click the chart.</p>
+  </header>
+
+  <main class="layout">
+    <section class="stage" aria-label="Prototype">
+      <div class="stage-canvas">
+        <article class="dv-card" id="card" aria-labelledby="card-title">
+          <!-- filled by js/app.js -->
+        </article>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Controls">
+      <fieldset class="Core-SegmentedGroup">
+        <legend class="Core-SegmentedGroup-label">Interaction</legend>
+        <div class="Core-SegmentedGroup-content is-wrapping" id="option-group" role="radiogroup"></div>
+      </fieldset>
+
+      <div class="notes" id="option-notes" aria-live="polite"></div>
+
+      <fieldset class="Core-SegmentedGroup">
+        <legend class="Core-SegmentedGroup-label">Edge case</legend>
+        <div class="Core-SegmentedGroup-content is-wrapping" id="case-group" role="radiogroup"></div>
+      </fieldset>
+
+      <div class="notes notes--case" id="case-notes" aria-live="polite"></div>
+
+      <div class="panel-row">
+        <fieldset class="Core-SegmentedGroup">
+          <legend class="Core-SegmentedGroup-label">Card width</legend>
+          <div class="Core-SegmentedGroup-content" id="width-group" role="radiogroup"></div>
+        </fieldset>
+        <label class="Core-Checkbox">
+          <input type="checkbox" id="reduced-motion">
+          <span class="Core-Checkbox-box" aria-hidden="true"></span>
+          <span>Reduced motion</span>
+        </label>
+      </div>
+
+      <p class="text-style-muted-3 keys">Keyboard: Tab to the legend, arrows to move, Enter to open, Esc to go back.</p>
+    </aside>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

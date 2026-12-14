@@ -1,0 +1,321 @@
+/* Campaign spend donut. Every colour, shadow, radius and timing comes from CORE UI tokens
+   (css/coreui-tokens.css) or the CORE UI docs (spacing in 4/8 steps, 4px radius, motion tokens). */
+
+:root {
+  /* CORE UI motion tokens */
+  --easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --easing-in: cubic-bezier(0.4, 0, 1, 1);
+  --timing-super-fast: 100ms;
+  --timing-fast: 200ms;
+  --timing-medium: 300ms;
+  --timing-slow: 400ms;
+  /* CORE UI radius.standard */
+  --radius: 4px;
+  --font: "Source Sans 3", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--coreui-component-primary-text);
+  background: var(--coreui-layer-background-primary);
+}
+
+h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; margin: 0 0 4px; }
+.text-style-muted-1 { font-size: 14px; color: var(--coreui-component-secondary-text); margin: 0; }
+.text-style-muted-3 { font-size: 12px; color: var(--coreui-component-secondary-text); }
+
+.page-head { padding: 32px 40px 24px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 32px;
+  padding: 0 40px 48px;
+  align-items: start;
+}
+@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+
+/* The dashboard canvas the card sits on */
+.stage-canvas {
+  background: var(--coreui-layer-foundation);
+  border: 1px solid var(--coreui-layer-border);
+  border-radius: var(--radius);
+  min-height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+/* ---------- Card ---------- */
+.dv-card {
+  position: relative;
+  width: 560px;
+  background: var(--coreui-card-primary-background);
+  border: 1px solid var(--coreui-card-primary-border);
+  border-radius: var(--radius);
+  padding: 16px 24px 24px;
+  transition: width var(--timing-medium) var(--easing-standard);
+}
+.dv-card.is-narrow { width: 320px; padding: 16px; }
+
+.dv-head { display: flex; align-items: flex-start; gap: 8px; min-height: 40px; }
+.dv-title { flex: 1; min-width: 0; }
+.dv-title h3 { margin: 0; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+.dv-sub { font-size: 12px; color: var(--coreui-component-secondary-text); }
+
+.icon-btn {
+  width: 28px; height: 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 3px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--coreui-component-icon);
+  cursor: pointer;
+  padding: 0;
+  transition: background var(--timing-fast) var(--easing-standard), color var(--timing-fast) var(--easing-standard);
+}
+.icon-btn:hover { background: var(--coreui-component-primary-background--hover); color: var(--coreui-component-icon--active); }
+.icon-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.info-btn { width: 22px; height: 22px; }
+.info-btn svg { width: 14px; height: 14px; }
+
+/* CORE UI focus: 3px solid focus-primary-outline */
+:focus-visible { outline: none; }
+.icon-btn:focus-visible, .lg-row:focus-visible, .crumb:focus-visible, .Core-Segmented-Button:focus-visible,
+.Core-Button:focus-visible, .pop-close:focus-visible, .menu-item:focus-visible, .tbl-toggle:focus-visible {
+  border-color: var(--coreui-focus-primary-outline);
+  border-style: solid;
+}
+
+/* ---------- Path (breadcrumb) ---------- */
+.dv-path { display: flex; align-items: center; gap: 4px; min-height: 24px; margin-bottom: 4px; font-size: 12px; }
+.crumb {
+  font: inherit; font-weight: 600;
+  color: var(--coreui-component-action-text);
+  background: none; border: 3px solid transparent; border-radius: var(--radius);
+  padding: 0 2px; cursor: pointer;
+}
+.crumb:hover { text-decoration: underline; }
+.crumb[aria-current] { color: var(--coreui-component-primary-text); cursor: default; text-decoration: none; }
+.crumb-sep { color: var(--coreui-component-secondary-text); }
+.dv-path .anim-in { animation: fade-up var(--timing-fast) var(--easing-out) both; }
+
+/* ---------- Body: chart + legend ---------- */
+.dv-body { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 8px; }
+.is-narrow .dv-body { grid-template-columns: 1fr; justify-items: center; gap: 16px; }
+.is-narrow .dv-legend { width: 100%; }
+
+.chart { position: relative; width: 216px; height: 216px; }
+.chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.chart path.arc { stroke: var(--coreui-card-primary-background); stroke-width: 1.5; stroke-linejoin: round; }
+.chart path.arc.is-drillable { cursor: pointer; }
+.chart path.arc.shake { animation: shake var(--timing-slow) var(--easing-standard); transform-origin: 120px 120px; }
+
+.centre {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; pointer-events: none;
+}
+.centre-value { font-size: 24px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.centre-label { font-size: 12px; color: var(--coreui-component-secondary-text); max-width: 120px; }
+.centre-extra { font-size: 12px; color: var(--coreui-component-secondary-text); font-style: italic; margin-top: 2px; }
+
+/* ---------- Legend ---------- */
+.dv-legend { min-width: 0; }
+.lg-head { font-size: 12px; font-weight: 600; color: var(--coreui-component-secondary-text); margin: 0 0 4px 8px; }
+.lg-list { list-style: none; margin: 0; padding: 0; }
+.lg-row {
+  width: 100%;
+  display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 36px 12px;
+  align-items: center; gap: 8px;
+  font: inherit; font-size: 14px; text-align: left;
+  color: var(--coreui-component-primary-text);
+  background: transparent;
+  border: 3px solid transparent; border-radius: var(--radius);
+  padding: 2px 5px;
+  cursor: default;
+  transition: background var(--timing-super-fast) var(--easing-standard), opacity var(--timing-fast) var(--easing-standard);
+}
+.lg-row.is-drillable { cursor: pointer; }
+.lg-row.is-active { background: var(--coreui-component-primary-background--hover); }
+.lg-row.is-dim { opacity: 0.4; }
+.lg-row.is-child { padding-left: 23px; font-size: 12px; color: var(--coreui-component-secondary-text); }
+.lg-row.is-child .lg-name { font-size: 12px; }
+.lg-swatch { width: 10px; height: 10px; border-radius: 2px; }
+.lg-row.is-child .lg-swatch { width: 8px; height: 8px; justify-self: center; }
+.lg-swatch.is-hatched { background-image: repeating-linear-gradient(45deg, var(--dv-crystal-dark) 0 2px, var(--dv-crystal-light) 2px 4px) !important; }
+.lg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-val, .lg-pct { font-variant-numeric: tabular-nums; text-align: right; }
+.lg-pct { color: var(--coreui-component-secondary-text); }
+.lg-chev { width: 12px; height: 12px; fill: var(--coreui-component-icon); transition: transform var(--timing-fast) var(--easing-standard); }
+.lg-row.is-expanded .lg-chev { transform: rotate(90deg); }
+.lg-list.anim-in .lg-row { animation: fade-up var(--timing-fast) var(--easing-out) both; }
+.lg-note { font-size: 12px; font-style: italic; color: var(--coreui-component-secondary-text); margin: 8px 0 0 8px; }
+
+/* ---------- Tooltip (CORE UI tooltip tokens) ---------- */
+.dv-tip {
+  position: absolute; z-index: 5;
+  max-width: 220px;
+  background: var(--coreui-component-tooltip-background);
+  color: var(--coreui-component-tooltip-text);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+  font-size: 12px; line-height: 1.4;
+  pointer-events: none;
+  opacity: 0; transform: translateY(4px);
+  transition: opacity var(--timing-super-fast) var(--easing-standard), transform var(--timing-super-fast) var(--easing-standard);
+}
+.dv-tip.is-on { opacity: 1; transform: none; }
+.dv-tip b { font-weight: 600; }
+.dv-tip .tip-hint { color: var(--coreui-component-tooltip-text--link); }
+.dv-tip ul { margin: 4px 0 0; padding: 0; list-style: none; }
+.dv-tip li { display: flex; justify-content: space-between; gap: 12px; }
+
+/* ---------- Popover (option 2) ---------- */
+.dv-pop {
+  position: absolute; z-index: 4; width: 220px;
+  background: var(--coreui-card-primary-background);
+  border: 1px solid var(--coreui-card-primary-border);
+  border-radius: var(--radius);
+  box-shadow: var(--coreui-box-shadow-medium);
+  padding: 12px 12px 8px;
+  transform-origin: var(--ox, 0) var(--oy, 0);
+  animation: pop-in var(--timing-fast) var(--easing-out) both;
+}
+.dv-pop.is-leaving { animation: pop-out var(--timing-super-fast) var(--easing-in) both; }
+.pop-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.pop-head b { font-size: 14px; }
+.pop-head span { font-size: 12px; color: var(--coreui-component-secondary-text); flex: 1; }
+.pop-close { margin: -6px -6px 0 0; }
+.pop-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 36px; gap: 8px; font-size: 12px; align-items: center; padding: 3px 0; animation: fade-up var(--timing-fast) var(--easing-out) both; }
+.pop-bar { grid-column: 1 / -1; height: 4px; background: var(--coreui-component-secondary-background); border-radius: 2px; overflow: hidden; margin-top: 2px; }
+.pop-bar i { display: block; height: 100%; border-radius: 2px; transform-origin: left; animation: grow-x var(--timing-medium) var(--easing-out) both; }
+.pop-row .lg-pct { text-align: right; }
+
+/* ---------- Menu (kebab) ---------- */
+.menu {
+  position: absolute; right: 16px; top: 48px; z-index: 6;
+  min-width: 180px;
+  background: var(--coreui-card-primary-background);
+  border-radius: var(--radius);
+  box-shadow: var(--coreui-box-shadow-medium);
+  padding: 4px 0;
+  animation: fade-up var(--timing-fast) var(--easing-out) both;
+}
+.menu-item {
+  display: block; width: 100%;
+  font: inherit; font-size: 14px; text-align: left;
+  color: var(--coreui-component-primary-text);
+  background: none; border: 3px solid transparent;
+  padding: 5px 13px; cursor: pointer;
+}
+.menu-item:hover { background: var(--coreui-component-primary-background--hover); color: var(--coreui-component-primary-text--hover); }
+
+/* ---------- Table view ---------- */
+.dv-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; animation: fade-up var(--timing-fast) var(--easing-out) both; }
+.dv-table th { font-size: 12px; font-weight: 600; text-align: left; background: var(--coreui-component-secondary-background); padding: 8px; border-bottom: 1px solid var(--coreui-card-secondary-border); }
+.dv-table td { padding: 6px 8px; border-bottom: 1px solid var(--coreui-card-secondary-border); font-variant-numeric: tabular-nums; }
+.dv-table th:not(:first-child), .dv-table td:not(:first-child) { text-align: right; }
+.dv-table tr.is-child td:first-child { padding-left: 36px; color: var(--coreui-component-secondary-text); }
+.tbl-toggle { width: 20px; height: 20px; padding: 0; margin-right: 4px; vertical-align: middle; border: 3px solid transparent; border-radius: var(--radius); background: none; cursor: pointer; color: var(--coreui-component-icon); }
+.tbl-toggle svg { width: 12px; height: 12px; fill: currentColor; }
+.tbl-spacer { display: inline-block; width: 24px; }
+
+/* ---------- Empty, loading, error ---------- */
+.dv-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 232px; gap: 8px; }
+.dv-state .Core-Graphic-Message-Header { font-size: 14px; font-weight: 700; }
+.dv-state .Core-Graphic-Message-Paragraph { font-size: 13px; color: var(--coreui-component-secondary-text); max-width: 280px; }
+.ring-empty { width: 96px; height: 96px; border-radius: 50%; border: 2px dashed var(--coreui-component-primary-border); position: relative; }
+.ring-empty::after { content: ""; position: absolute; inset: 18px; border-radius: 50%; border: 2px dashed var(--coreui-component-primary-border); }
+.skeleton { background: var(--dv-crystal-light); border-radius: var(--radius); animation: pulse 1.2s var(--easing-standard) infinite; }
+.skel-ring { width: 200px; height: 200px; border-radius: 50%; border: 20px solid var(--dv-crystal-light); animation: pulse 1.2s var(--easing-standard) infinite; margin: 8px; }
+.skel-rows { display: grid; gap: 14px; width: 100%; }
+.skel-rows .skeleton { height: 12px; }
+.error-icon { width: 40px; height: 40px; fill: var(--coreui-status-error-fill, var(--coreui-component-icon)); }
+
+/* ---------- CORE UI Button (secondary) ---------- */
+.Core-Button {
+  font: inherit; font-size: 14px; font-weight: 600;
+  min-height: 32px; padding: 0 13px;
+  border-radius: var(--radius);
+  border: 3px solid transparent;
+  box-shadow: 0 0 0 1px var(--coreui-button-primary-background);
+  background: var(--coreui-button-secondary-background);
+  color: var(--coreui-button-primary-background);
+  cursor: pointer;
+  transition: background var(--timing-fast) var(--easing-standard);
+}
+.Core-Button:hover { background: var(--coreui-component-primary-background--hover); }
+
+/* ---------- Controls panel: CORE UI Segmented control ---------- */
+.panel { display: grid; gap: 20px; }
+.panel-row { display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.Core-SegmentedGroup { border: 0; padding: 0; margin: 0; min-width: 0; }
+.Core-SegmentedGroup-label { color: var(--coreui-input-text); margin-bottom: 4px; padding: 0; font-size: 12px; line-height: normal; }
+.Core-SegmentedGroup-content {
+  position: relative; min-height: 36px; width: fit-content; max-width: 100%;
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; padding: 4px;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--coreui-input-border);
+  background-color: var(--coreui-input-background);
+}
+.Core-SegmentedGroup-content.is-wrapping { flex-wrap: wrap; }
+.Core-Segmented-Button {
+  border: 3px solid transparent;
+  border-radius: var(--radius);
+  background-color: var(--coreui-button-secondary-background);
+  color: var(--coreui-input-text);
+  height: 28px; padding: 0 9px;
+  font: inherit; font-size: 12px;
+  transition: var(--timing-fast) var(--easing-standard);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.Core-Segmented-Button:hover:not(.is-active) { background-color: var(--coreui-input-background--hover); color: var(--coreui-component-element--hover); }
+.Core-Segmented-Button.is-active { background-color: var(--coreui-input--selected); color: var(--coreui-component-selected-text); }
+
+.notes {
+  background: var(--coreui-card-tertiary-background);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 14px; line-height: 1.45;
+}
+.notes h4 { font-size: 14px; font-weight: 700; margin: 0 0 4px; }
+.notes p { margin: 0 0 8px; }
+.notes p:last-child { margin: 0; }
+.notes .label { font-weight: 600; }
+.notes--case { background: var(--coreui-layer-background-secondary); }
+
+/* CORE UI checkbox, simplified */
+.Core-Checkbox { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; min-height: 36px; }
+.Core-Checkbox input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.Core-Checkbox-box { width: 16px; height: 16px; border-radius: 2px; box-shadow: 0 0 0 1px var(--coreui-input-border); background: var(--coreui-input-background); position: relative; transition: background var(--timing-fast) var(--easing-standard); }
+.Core-Checkbox input:checked + .Core-Checkbox-box { background: var(--coreui-input--selected); box-shadow: none; }
+.Core-Checkbox input:checked + .Core-Checkbox-box::after { content: ""; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px; border: solid var(--coreui-component-selected-text); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.Core-Checkbox input:focus-visible + .Core-Checkbox-box { outline: 3px solid var(--coreui-focus-primary-outline); }
+.keys { margin: 0; }
+
+/* ---------- Motion ---------- */
+@keyframes fade-up { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes pop-out { to { opacity: 0; transform: scale(0.96); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes pulse { 50% { opacity: 0.5; } }
+@keyframes shake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-2.5deg); }
+  40% { transform: rotate(2.5deg); }
+  60% { transform: rotate(-1.5deg); }
+  80% { transform: rotate(1deg); }
+}
+
+.reduced *, .reduced *::before, .reduced *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
