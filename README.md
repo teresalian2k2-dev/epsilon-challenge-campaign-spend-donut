@@ -33,15 +33,13 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 **The idea**
 
-- Clicking a channel grows its slice into the full ring, split into its parts.
-- A thin track inside the ring always shows the whole total, with the open channel lit up in its real place.
-- The centre shows the open channel, its spend, its share of the level above and of the total. Hovering a slice or legend row shows that one instead.
-- The legend opens like a tree, with the open channel's parts underneath. Every percentage is out of the total.
-- Clicking a grey channel on the track jumps to it. Clicking the lit one, the open legend row, or pressing Esc goes back.
+- Clicking a channel grows it into the full ring, split into its parts.
+- A thin inner track always shows the whole total, so you keep the sense of scale.
+- Click the track or press Esc to go back.
 
 **What works**
 
-- It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale.
+- It drills down the way the brief asks without losing the whole picture.
 - Every level gets the full ring, so even small channels are easy to read and click.
 - You always know where you are and how to get back.
 - The motion shows where each slice goes.
@@ -51,10 +49,6 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - The track shows where the open channel sits in the total, not the path to it. The legend's open rows show the path.
 - Deep down, the lit slice on the track gets thin: a part that's 2% of the total is a sliver that's hard to see and to point at, so the legend is the dependable way in.
 - CORE UI's data colours run out after six channels, and the lightest parts are dim in the dark theme.
-
-**Ideal use case**
-
-- A dashboard card where people dig a few levels into one channel but still need to see how it compares to the total.
 
 **What I'd explore with more time**
 
@@ -80,11 +74,6 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - A channel's parts only get the angle of their own slice, so a small channel's parts become slivers too thin to read or click.
 - Every extra ring makes them thinner.
 
-**Ideal use case**
-
-- Every channel is big enough to split.
-- People want an overview to scan, not a path to click through, like a summary report.
-
 **What I'd explore with more time**
 
 - Folding tiny parts into an "Other" slice that opens on click.
@@ -108,10 +97,6 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - Once a channel is open, the rest of the chart disappears, so the sense of scale is lost.
 - In CORE UI a breadcrumb is page navigation, so inside a card it looks like it would go to another page, not move the chart.
 
-**Ideal use case**
-
-- Deep hierarchies where the detail at each level matters more than how it compares to the rest, like browsing folders.
-
 **What I'd explore with more time**
 
 - A back button in the card header instead of the breadcrumb.
@@ -132,11 +117,6 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 - It only works for one level.
 - Going deeper means clicking around inside a small floating box instead of the chart.
-
-**Ideal use case**
-
-- Data with one level of breakdown.
-- A desktop dashboard where people hover to preview.
 
 **What I'd explore with more time**
 
@@ -161,10 +141,6 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - The parts are squeezed into their channel's slice.
 - A big channel like Email splits fine, but a small one with several parts ends up as slivers you can't read or click.
 
-**Ideal use case**
-
-- A few large channels, each with only two or three parts.
-
 **What I'd explore with more time**
 
 - A minimum slice size, so small channels' parts stay readable.
@@ -187,10 +163,6 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - Each arc only spans its channel's slice, so a small channel's breakdown is a short strip at the edge.
 - Every level adds another arc outside, each thinner than the last.
 - Only the open channel has an arc, so the others look as if they have nothing inside, even when they do.
-
-**Ideal use case**
-
-- One level of breakdown on big channels, where there's room around the chart.
 
 **What I'd explore with more time**
 

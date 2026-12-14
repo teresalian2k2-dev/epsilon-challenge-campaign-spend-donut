@@ -21,19 +21,17 @@
   };
   // One page: every design in its own box, above a card describing it
   const DESIGNS = ["context", "sunburst", "zoom", "popover", "split", "arc"];
-  // Each design's notes, as bullets in five columns: the idea, what works, things to consider,
-  // its ideal use case, and what I'd explore with more time
+  // Each design's notes, as bullets in four columns: the idea, what works, things to consider,
+  // and what I'd explore with more time
   const NOTES = {
     "context": {
       "idea": [
-        "Clicking a channel grows its slice into the full ring, split into its parts.",
-        "A thin track inside the ring always shows the whole total, with the open channel lit up in its real place.",
-        "The centre shows the open channel, its spend, its share of the level above and of the total. Hovering a slice or legend row shows that one instead.",
-        "The legend opens like a tree, with the open channel's parts underneath. Every percentage is out of the total.",
-        "Clicking a grey channel on the track jumps to it. Clicking the lit one, the open legend row, or pressing Esc goes back."
+        "Clicking a channel grows it into the full ring, split into its parts.",
+        "A thin inner track always shows the whole total, so you keep the sense of scale.",
+        "Click the track or press Esc to go back."
       ],
       "works": [
-        "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale.",
+        "It drills down the way the brief asks without losing the whole picture.",
         "Every level gets the full ring, so even small channels are easy to read and click.",
         "You always know where you are and how to get back.",
         "The motion shows where each slice goes."
@@ -42,9 +40,6 @@
         "The track shows where the open channel sits in the total, not the path to it. The legend's open rows show the path.",
         "Deep down, the lit slice on the track gets thin: a part that's 2% of the total is a sliver that's hard to see and to point at, so the legend is the dependable way in.",
         "CORE UI's data colours run out after six channels, and the lightest parts are dim in the dark theme."
-      ],
-      "use": [
-        "A dashboard card where people dig a few levels into one channel but still need to see how it compares to the total."
       ],
       "explore": [
         "Test with people three or four levels deep, to see whether the track and the legend's open rows are enough to keep track of where they are.",
@@ -66,10 +61,6 @@
         "A channel's parts only get the angle of their own slice, so a small channel's parts become slivers too thin to read or click.",
         "Every extra ring makes them thinner."
       ],
-      "use": [
-        "Every channel is big enough to split.",
-        "People want an overview to scan, not a path to click through, like a summary report."
-      ],
       "explore": [
         "Folding tiny parts into an \"Other\" slice that opens on click.",
         "Letting a clicked ring zoom to fill the chart, so deep levels get room."
@@ -89,9 +80,6 @@
         "Once a channel is open, the rest of the chart disappears, so the sense of scale is lost.",
         "In CORE UI a breadcrumb is page navigation, so inside a card it looks like it would go to another page, not move the chart."
       ],
-      "use": [
-        "Deep hierarchies where the detail at each level matters more than how it compares to the rest, like browsing folders."
-      ],
       "explore": [
         "A back button in the card header instead of the breadcrumb.",
         "Keeping a small preview of the level above, so scale isn't lost."
@@ -108,10 +96,6 @@
       "consider": [
         "It only works for one level.",
         "Going deeper means clicking around inside a small floating box instead of the chart."
-      ],
-      "use": [
-        "Data with one level of breakdown.",
-        "A desktop dashboard where people hover to preview."
       ],
       "explore": [
         "Clicking a bar in the popover to drill down a level inside it.",
@@ -132,9 +116,6 @@
         "The parts are squeezed into their channel's slice.",
         "A big channel like Email splits fine, but a small one with several parts ends up as slivers you can't read or click."
       ],
-      "use": [
-        "A few large channels, each with only two or three parts."
-      ],
       "explore": [
         "A minimum slice size, so small channels' parts stay readable.",
         "A gap or outline around a split channel's parts, so it's clear which belong together."
@@ -153,9 +134,6 @@
         "Each arc only spans its channel's slice, so a small channel's breakdown is a short strip at the edge.",
         "Every level adds another arc outside, each thinner than the last.",
         "Only the open channel has an arc, so the others look as if they have nothing inside, even when they do."
-      ],
-      "use": [
-        "One level of breakdown on big channels, where there's room around the chart."
       ],
       "explore": [
         "Hinting on the ring which channels have parts, so they don't look empty.",
@@ -1054,7 +1032,7 @@
     const ul = (items) => `<ul>${items.map((t) => `<li>${t}</li>`).join("")}</ul>`;
     const col = (title, items) => `<div class="dv-why-col"><h3>${title}</h3>${ul(items)}</div>`;
     const notes = (n) => `<div class="dv-why">
-        ${col("The idea", n.idea)}${col("What works", n.works)}${col("Things to consider", n.consider)}${col("Ideal use case", n.use)}${col("What I'd explore with more time", n.explore)}
+        ${col("The idea", n.idea)}${col("What works", n.works)}${col("Things to consider", n.consider)}${col("What I'd explore with more time", n.explore)}
       </div>`;
     host.innerHTML = list.map((opt, i) => `<section class="dv-option" aria-labelledby="opt-${i}-label">
       <h2 class="dv-option-title" id="opt-${i}-label">${OPTIONS[opt].label}</h2>
