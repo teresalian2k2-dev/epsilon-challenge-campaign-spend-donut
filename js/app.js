@@ -181,6 +181,7 @@
   const ofWhat = (n) => (n.parent && !ofTotal() ? n.parent.name : "total");
   const money = (v) => "$" + (Math.round(v * 10) / 10) + "K";
   const pct = (v, of) => (of ? Math.round((v / of) * 100) : 0) + "%";
+  const SUN_MAX = 4; // CORE UI: a sunburst has at most 4 levels
   const maxDepth = () => { let d = 0; state.data.nodes.forEach((n) => (d = Math.max(d, n.depth))); return d; };
   const kindWord = (n) => (n.depth === 0 ? (n.name === "Paid Social" ? "platform" : "type") : "campaign");
 
@@ -275,8 +276,9 @@
       }
       case "sunburst": {
         // one ring per level, all on screen
-        const ang = globalAngles(), R = rings(maxDepth() + 1, maxDepth() >= 2 ? 44 : 56, 100);
-        state.data.nodes.forEach((n) => { arcs.push(lift(dim(arc(n, ang[n.id], R[n.depth])))); });
+        // CORE UI allows a sunburst at most 4 levels (rings); anything deeper isn't drawn
+        const levels = Math.min(maxDepth() + 1, SUN_MAX), ang = globalAngles(), R = rings(levels, levels >= 3 ? 44 : 56, 100);
+        state.data.nodes.forEach((n) => { if (n.depth < SUN_MAX) arcs.push(lift(dim(arc(n, ang[n.id], R[n.depth])))); });
         arcs.sort((x, y) => x.data.depth - y.data.depth);
         dur = MS.fast;
         break;
@@ -450,7 +452,7 @@
     // sunburst: hovering a channel (or one of its parts) opens it in the legend; otherwise the clicked one stays open
     const openNode = state.option === "sunburst" ? node(sunOpen) || D : D;
     const open = new Set(state.option === "popover" ? [] : lineage(openNode).map((n) => n.id));
-    const add = (list, depth) => list.forEach((n) => { const r = row(n, depth); rows.push(r); if (open.has(n.id) && drillable(n)) { r.expanded = true; add(n.children, depth + 1); } });
+    const add = (list, depth) => list.forEach((n) => { const r = row(n, depth); rows.push(r); if (open.has(n.id) && drillable(n) && !(state.option === "sunburst" && depth + 1 >= SUN_MAX)) { r.expanded = true; add(n.children, depth + 1); } });
     add(state.data.channels, 0);
     return { rows };
   }
