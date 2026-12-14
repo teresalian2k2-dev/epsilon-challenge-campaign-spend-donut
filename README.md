@@ -4,7 +4,7 @@ A drill-down data card for a PeopleCloud dashboard. The donut breaks campaign sp
 
 **Live prototype:** https://teresalian2k2-dev.github.io/epsilon-challenge-campaign-spend-donut/
 
-This prototype shows six designs for the drill-down, each with how it works, the problems it solves, things to consider and what I'd explore with more time. All six run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
+This prototype shows six designs for the drill-down, each with how it works, its strengths, things to consider and what I'd explore with more time. All six run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
 
 The data is the brief's sample: $250K total, with Email $100K (Promotional $55K, Newsletter $30K, Triggered $15K), Paid Social $75K (Meta $35K, TikTok $25K, LinkedIn $15K), Display $50K and Search $25K. The edge cases add to it.
 
@@ -40,7 +40,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - Once a channel is open, a thin inner track shows the level you came from, with that channel lit.
 - Click the lit slice on the track, or press Esc, to go back.
 
-**Problems it solves**
+**Strengths**
 
 - You go deeper without losing sight of the total.
 - Every level gets the full ring, so small channels stay readable.
@@ -63,7 +63,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - Every level is drawn at once, one ring per level.
 - Hovering a slice opens its parts in the legend.
 
-**Problems it solves**
+**Strengths**
 
 - The whole picture fits in one glance.
 - Hovering greys out the rest, so one channel is easy to follow.
@@ -85,7 +85,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - Clicking a channel splits its slice into its parts in place.
 - Several channels can be split at once.
 
-**Problems it solves**
+**Strengths**
 
 - It's obvious what the parts belong to.
 - Nothing else moves.
@@ -107,7 +107,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - The clicked slice grows into the whole ring.
 - A breadcrumb above the chart goes back.
 
-**Problems it solves**
+**Strengths**
 
 - It's the simplest to understand.
 - Every level gets the full ring.
@@ -128,7 +128,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 - Hovering a channel opens a popover with its parts as bars.
 
-**Problems it solves**
+**Strengths**
 
 - A quick peek without leaving the chart.
 - Nothing on the chart moves.
@@ -150,7 +150,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - An arc grows outside the clicked slice, showing its parts.
 - Each level adds another arc.
 
-**Problems it solves**
+**Strengths**
 
 - The parts sit right next to their channel.
 - The base ring never changes.
