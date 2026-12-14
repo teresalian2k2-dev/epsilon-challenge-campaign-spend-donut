@@ -237,7 +237,7 @@
   function createCard(card, option, uid) {
   const state = Object.assign(Object.create(settings), {
     option,
-    data: makeData(settings.status, settings.flags),
+    data: makeData("loading", settings.flags),
     drilled: null,     // id of the node that is open (zoom: the level you're looking at)
     prevDrilled: null,
     hover: null,       // id under the pointer or keyboard focus
@@ -513,7 +513,23 @@
   function renderArcs(dur) {
     if (!engine.svg || state.data.status !== "ok" || state.table) return;
     const L = layout();
+    // just loaded: every slice sweeps round clockwise from the top into place
+    if (intro) { intro = false; return engine.go(L.arcs, { dur: MS.slow, enter: () => ({ a0: START, a1: START, op: 1 }) }); }
     engine.go(L.arcs, { dur: dur || L.dur, enter: L.enter, exit: L.exit });
+  }
+
+  // Loading into Loaded: on arriving at the page, and whenever Data State comes back to Loaded (or Try Again),
+  // the card shows the skeleton for a moment and then the chart sweeps in. Other changes apply straight away.
+  const LOAD_MS = 800;
+  let intro = false, loadTimer = 0;
+  function load(status) {
+    clearTimeout(loadTimer);
+    if (status === "ok" && state.data.status !== "ok") {
+      state.data = makeData("loading", settings.flags); renderContent();
+      loadTimer = setTimeout(() => { state.data = makeData("ok", settings.flags); intro = true; renderContent(); }, LOAD_MS);
+      return;
+    }
+    state.data = makeData(status, settings.flags); renderContent();
   }
 
   // ---------------------------------------------------------------- card markup
@@ -558,7 +574,7 @@
       box.innerHTML = graphic(`<svg viewBox="0 0 160 160" aria-hidden="true" focusable="false"><defs><linearGradient id="${uid}-graphic" x1="8829.28" y1="-2146.64" x2="8991.91" y2="-2144.79" gradientTransform="translate(9244.72 369.22) rotate(-164.65)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#aad3ff"></stop><stop offset="0.04" stop-color="#add4ff" stop-opacity="0.96"></stop><stop offset="0.71" stop-color="#dbecff" stop-opacity="0.28"></stop><stop offset="1" stop-color="#eef5ff" stop-opacity="0"></stop></linearGradient></defs><path d="M14.23,113.81C3.23,102.82-1.89,88.22.63,76s12.58-22.15,23.66-33.4S47.41,18.74,64.43,15.77s38.94,3.76,55,15,26.12,26.8,33,43.07,10.68,33.19,4.12,46-23.34,21.62-41.32,24.22-37.08-1-55.1-6.47S25.24,124.8,14.23,113.81Z" fill="url(#${uid}-graphic)"></path><path d="M22.19,89.44a24.27,24.27,0,0,1,9.09-18.27A12.35,12.35,0,0,1,47,54.39a24.32,24.32,0,0,1,40.23-4.1,20.09,20.09,0,0,1,32.86,16.08c0,.23,0,.45,0,.68a24.33,24.33,0,1,1-21.86,42.34,24.31,24.31,0,0,1-37.54.56A24.33,24.33,0,0,1,22.19,89.44Zm0,0" fill="#2b99ff"></path><path d="M60.63,110l0,0h0Zm0,0" fill="#c1cdd3"></path><path d="M101.4,83a23.58,23.58,0,1,1-6.91-16.68A23.58,23.58,0,0,1,101.4,83Zm0,0" fill="#aad3ff"></path><path d="M87,88l-5-5,5-5a2.95,2.95,0,0,0-4.17-4.17l-5,5-5-5A2.95,2.95,0,0,0,68.64,78l5,5-5,5a2.95,2.95,0,1,0,4.17,4.17l5-5,5,5A2.95,2.95,0,0,0,87,88Zm0,0" fill="#eff5ff"></path></svg>`, "Campaign spend couldn't load", "Something went wrong. Please try again.",
         `<button type="button" class="Core-Button Core-Button--secondary" data-retry>Try Again</button>`);
       engine.svg = null;
-      box.querySelector("[data-retry]").onclick = () => { setStatus("loading"); setTimeout(() => setStatus("ok"), 900); };
+      box.querySelector("[data-retry]").onclick = () => setStatus("ok");
       return;
     }
 
@@ -661,7 +677,7 @@
     const { rows } = legendRows();
     const sig = state.option + "|" + state.drilled + "|" + state.splits.join(",") + "|" + JSON.stringify(state.flags) + "|" + state.narrow + "|" + (state.option === "sunburst" ? sunOpen : "");
     if (sig !== legendSig || force) {
-      const changedLevel = legendSig.split("|")[1] !== String(state.drilled) && isZoom();
+      const changedLevel = (legendSig.split("|")[1] !== String(state.drilled) && isZoom()) || intro;
       legendSig = sig;
       const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
       box.innerHTML = `
@@ -985,16 +1001,17 @@
   const resetState = () => { sunOpen = null; clearTimeout(sunTimer); state.splits = []; state.drilled = null; state.prevDrilled = null; state.hover = null; legendSig = ""; };
   const api = {
     el: card, back, closeTable,
-    reload() { state.data = makeData(settings.status, settings.flags); resetState(); state.table = false; openRows.clear(); renderContent(); },
+    reload() { resetState(); state.table = false; openRows.clear(); load(settings.status); },
     redraw() { renderAll(true); },
     setWidth() {
       card.classList.toggle("is-narrow", settings.narrow); legendSig = ""; renderAll(true);
       setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, MS.medium + 20);
     },
-    destroy() { ac.abort(); cancelAnimationFrame(engine.raf); cancelAnimationFrame(centreAnim); clearTimeout(popCloseTimer); clearTimeout(sunTimer); clearTimeout(tipTimer); clearTimeout(leaveTimer); closeTable(); },
+    destroy() { ac.abort(); clearTimeout(loadTimer); cancelAnimationFrame(engine.raf); cancelAnimationFrame(centreAnim); clearTimeout(popCloseTimer); clearTimeout(sunTimer); clearTimeout(tipTimer); clearTimeout(leaveTimer); closeTable(); },
   };
   ["pointerenter", "focusin"].forEach((ev) => card.addEventListener(ev, () => (activeCard = api)));
   renderCard();
+  load(settings.status);
   return api;
   } // createCard
 

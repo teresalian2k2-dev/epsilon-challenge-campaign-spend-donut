@@ -181,6 +181,7 @@ Display and Search have no breakdown. All six options handle them the same way:
 | Many small | Four tiny channels are grouped into Other (4), which opens like any channel. |
 | Empty | CORE UI's Empty State with its Empty Charts illustration: no spend in this period, try a wider date range. |
 | Loading | CORE UI's skeleton: the ring and legend keep their shape and shimmer while data loads. |
+| Loading to Loaded | On arriving at the page, switching Data State back to Loaded, or Try Again, the skeleton shows for a moment, then the ring sweeps round clockwise from the top and the legend rows fade up in turn. |
 | Error | CORE UI's Empty State with its No Data illustration, a plain explanation and a Try Again button. |
 
 ## Card actions
