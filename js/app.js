@@ -57,7 +57,7 @@
 
   // Final design: how it works, what I like, things to consider, and next steps
   const FINAL = {
-    "how": "Clicking a channel grows its slice into the full ring, split into its parts. A thin track inside the ring always shows the whole total, with the open channel lit up in its real place. The centre names the open channel, its spend, its share of the level above and its share of the total; pointing at a slice or a legend row shows it there instead, so the card needs no tooltip. Every percentage in the legend is out of the total, so it reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
+    "how": "Clicking a channel grows its slice into the full ring, split into its parts. A thin track inside the ring always shows the whole total, with the open channel lit up in its real place. The centre names the open channel, its spend, its share of the level above and its share of the total; pointing at a slice or a legend row shows it there instead. Every percentage in the legend is out of the total, so it reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
     "like": "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.",
     "consider": [
       "The track only shows the level directly above. Further up, the legend's open rows show the path.",
@@ -528,12 +528,10 @@
   }
 
   // the node whose number the centre shows
-  // Sunburst has no hover tooltip: the centre shows the slice you're on instead, then what you clicked.
   function centreNode() {
+    // no tooltips: pointing at a slice or a legend row shows it in the centre, in every design
+    if (state.hover) return node(state.hover);
     if (state.option === "popover") return null;
-    if (state.option === "sunburst" && state.hover) return node(state.hover);
-    // Zoom with Context: no tooltip; pointing at a slice or a legend row shows it in the centre
-    if (state.option === "context" && state.hover) return node(state.hover);
     if (state.drilled) return node(state.drilled);
     return null;
   }
@@ -543,7 +541,7 @@
     const box = card.querySelector(".centre"); if (!box) return;
     const D = centreNode(), T = total();
     const value = D ? D.value : T;
-    // zoom reads like the tooltip: "$70K (35%)" over the name; the breadcrumb says what the 35% is of
+    // zoom and sunburst read "$70K (35%)" over the name
     const label = D ? D.name : "Total";
     // Zoom with Context: no percent, the track inside the ring already shows the open channel's share
     box.querySelector(".centre-pct").textContent = D && (state.option === "zoom" || state.option === "sunburst") ? `(${pct(D.value, shareOf(D))})` : "";
@@ -636,51 +634,10 @@
   }
 
   // ---------------------------------------------------------------- tooltip
+  // No hover tooltips: the centre shows what you point at, in every design. The .dv-tip box is
+  // only used by the Chart Info badge.
   let tipTimer = 0, pointer = null; // pointer: last mouse position over the chart (card coords)
-  function arcPoint(key) {
-    const a = engine.cur.get(key); const svg = engine.svg; if (!a || !svg) return null;
-    const m = (a.a0 + a.a1) / 2, r = a.r1 + 6;
-    const box = svg.getBoundingClientRect(), cb = card.getBoundingClientRect(), s = box.width / 240;
-    return { x: box.left - cb.left + (C + (a.dx || 0) + Math.cos(m) * r) * s, y: box.top - cb.top + (C + (a.dy || 0) + Math.sin(m) * r) * s, m };
-  }
-  // CORE UI data-viz tooltip: colour bar, bold value, (percent), then the path ("Email | Promotional | Black Friday").
-  function tipHTML(key, message) {
-    const n = node(key);
-    // Breadcrumbs: the breadcrumb above the chart already shows the trail, so the tooltip names just the slice
-    const path = state.option === "zoom" ? n.name : lineage(n).map((x) => x.name).join(" | ");
-    const list = () => `<ul>${n.children.map((k) => `<li><span>${k.name}</span><span>${state.option === "context" ? money(k.value) : pct(k.value, shareOf(k))}</span></li>`).join("")}</ul>`;
-    let extra = "";
-    if (!message && isTrack(key)) {
-      // a neighbour shows its breakdown, like a slice in the ring; the open one is already on the ring
-      const hint = n.id === state.drilled ? `<div class="tip-hint">Click to go back to ${n.parent ? n.parent.name : "Total"}</div>` : drillable(n) ? list() : `<div class="tip-hint">${NO_BREAKDOWN}</div>`;
-      return `<span class="tip-bar" style="background:${n.color}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b>${state.option === "context" ? "" : ` <span>(${pct(n.value, shareOf(n))})</span>`}</div><div class="tip-path">${path}</div>${hint}</div>`;
-    }
-    if (message) extra = `<div class="tip-hint">${message}</div>`;
-    else if (state.option === "split" && !drillable(n) && n.parent) extra = `<div class="tip-hint">Click to join it back up</div>`;
-    else if (!drillable(n)) extra = `<div class="tip-hint">${NO_BREAKDOWN}</div>`;
-    else if (state.option === "sunburst") extra = ""; // the legend opens to show the parts
-    else if (state.option === "split" || isZoom()) extra = list();
-    else if (state.option === "arc") extra = `<div class="tip-hint">${lineage(node(state.drilled)).includes(n) ? "Click to close" : "Click to see breakdown"}</div>`;
-    else extra = "";
-    if (!message && state.option === "split" && drillable(n) && n.depth > 0 && !lineage(node(state.drilled)).includes(n)) extra += `<div class="tip-hint">Click to split it further</div>`;
-    return `<span class="tip-bar" style="background:${swatch(n)}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b>${state.option === "context" ? "" : ` <span>(${pct(n.value, shareOf(n))})</span>`}</div><div class="tip-path">${path}</div>${extra}</div>`;
-  }
-  function showTip(key, message, sticky) {
-    if (state.option === "sunburst" || state.option === "context") return hideTip(); // the centre does this job here
-    const tip = card.querySelector(".dv-tip"); if (!tip || !key || !engine.cur.has(key)) return hideTip();
-    if (state.option === "popover" && state.drilled === key && !message) return hideTip();
-    tip.innerHTML = tipHTML(key, message);
-    const p = arcPoint(key); if (!p) return;
-    tip.classList.add("is-on");
-    const w = tip.offsetWidth, h = tip.offsetHeight, cw = card.clientWidth;
-    let x, y;
-    if (pointer) { x = pointer.x + 14; y = pointer.y + 16; if (x + w > cw - 8) x = pointer.x - w - 14; }
-    else { x = p.x + (Math.cos(p.m) >= 0 ? 4 : -w - 4); y = p.y + (Math.sin(p.m) >= 0 ? 4 : -h - 4); }
-    x = Math.max(8, Math.min(cw - w - 8, x)); y = Math.max(8, y);
-    tip.style.left = x + "px"; tip.style.top = y + "px";
-    clearTimeout(tipTimer); tipTimer = 0;
-    if (sticky) tipTimer = setTimeout(() => { tipTimer = 0; if (state.hover !== key || (state.option === "context" && hoverFromLegend)) hideTip(); else showTip(key); }, 1800);
-  }
+  function showTip() { hideTip(); }
   function hideTip() { const tip = card.querySelector(".dv-tip"); if (tip) tip.classList.remove("is-on"); }
 
   // ---------------------------------------------------------------- popover (option 2)
@@ -841,11 +798,9 @@
       if (!n) { popCloseTimer = setTimeout(() => { if (!popHovered && !state.hover) setOpen(null); }, MS.medium); }
       else if (state.drilled) setOpen(null); // moved onto Display or Search
     }
-    if (state.option === "sunburst" || state.option === "context") renderCentre();
+    renderCentre();
     renderLegend(); renderArcs(MS.superFast); // CORE UI: small changes like hover take $timingSuperFast
-    // Zoom with Context: a legend row already shows its name, spend and share, and the tree shows its place,
-    // so pointing at a row only lights its slice; the tooltip is for the chart, which has no labels
-    if (key && !(state.option === "context" && hoverFromLegend)) showTip(key); else hideTip();
+    hideTip();
   }
   function setOpen(id) {
     state.prevDrilled = state.drilled; state.drilled = id;
@@ -901,15 +856,8 @@
   function resetView() { state.hover = null; setDrilled(null); }
 
   // Display, Search (and the most detailed slices): a short message, instead of doing nothing.
-  // The sunburst has no tooltip; there the centre already shows the slice you clicked.
-  function reject(key, msg) {
-    if (state.option === "sunburst") return;
-    // Zoom with Context: no message; a row with no caret already shows there's nothing to open
-    if (state.option === "context") return;
-    // Zoom with Context: a channel that's only on the track (Search, while Email is open) shows it there
-    if (!engine.cur.has(key) && engine.cur.has(TRACK_KEY + key)) key = TRACK_KEY + key;
-    showTip(key, msg, true);
-  }
+  // no message: a row with no caret already shows there's nothing to open
+  function reject() {}
 
   function wireChart() {
     const svg = engine.svg;
@@ -917,7 +865,7 @@
     // slices get swapped out under the pointer (split, zoom), so don't rely on pointerout alone
     svg.addEventListener("pointerover", (e) => { track(e); const k = e.target.dataset && e.target.dataset.key; setHover(k || null); });
     svg.addEventListener("pointerleave", () => { pointer = null; leaveHover(); });
-    svg.addEventListener("pointermove", (e) => { track(e); if (state.hover && card.querySelector(".dv-tip.is-on") && !tipTimer) showTip(state.hover); });
+    svg.addEventListener("pointermove", track);
     svg.addEventListener("pointerout", (e) => { const to = e.relatedTarget; if (!to || !to.dataset || !to.dataset.key) { pointer = null; leaveHover(); } });
     svg.addEventListener("click", (e) => { const k = e.target.dataset && e.target.dataset.key; if (k) activate(k); else if (state.option === "popover") back(); });
   }
