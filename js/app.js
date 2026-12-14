@@ -7,7 +7,7 @@
   const TAU = Math.PI * 2, START = -Math.PI / 2, C = 120; // SVG viewBox is 240 x 240, centre at 120
   // CORE UI radial: bar width is 20% of the radius by default.
   const RING = { r0: 80, r1: 100 };
-  const TRACK = { r0: 67, r1: 75 }; // Zoom with Context: the level above, just inside the ring, so the chart keeps its size
+  const TRACK = { r0: 67, r1: 75 }; // Zoom with Context: the whole total, just inside the ring, so the chart keeps its size
   const MS = { superFast: 100, fast: 200, medium: 300, slow: 400 }; // CORE UI timing tokens
 
   // ---------------------------------------------------------------- options + edge cases
@@ -60,7 +60,7 @@
 
   // Final design: how it works, what I like, things to consider, and next steps
   const FINAL = {
-    "how": "Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the total; every percentage in the card is out of the total, so the legend reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
+    "how": "Clicking a channel grows its slice into the full ring, split into its parts. A thin track inside the ring always shows the whole total, with the open channel lit up in its real place. The centre names the open channel, its spend and its share of the total; every percentage in the card is out of the total, so the legend reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
     "like": "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.",
     "consider": [
       "The track only shows the level directly above. Further up, the legend's open rows show the path.",
@@ -248,7 +248,7 @@
 
   // ---------------------------------------------------------------- tree helpers
   const total = () => state.data.channels.reduce((s, c) => s + c.value, 0);
-  // Zoom with Context draws the level above as a track inside the ring; its slices are keyed "t:<id>"
+  // Zoom with Context draws the whole total as a track inside the ring; its slices are keyed "t:<id>"
   const TRACK_KEY = "t:";
   const isTrack = (key) => !!key && key.startsWith(TRACK_KEY);
   const node = (id) => (id ? state.data.nodes.get(isTrack(id) ? id.slice(TRACK_KEY.length) : id) || null : null);
@@ -360,9 +360,12 @@
           dur = MS.slow;
         }
         if (state.option === "context") {
-          // The level above stays on screen as a thin track inside the ring, at its real sizes:
-          // the open slice in its colour, the rest grey until you point at one.
-          const track = D ? levelItems(D.parent) : [], tAng = D ? levelAngles(D.parent) : {};
+          // The whole total stays on screen as a thin track inside the ring, at its real sizes and
+          // places: the open slice in its colour, the rest grey until you point at one. The channels
+          // you're inside are split into their parts down to the open level, so it always sits in place.
+          const track = [], up = D ? lineage(D).slice(0, -1) : [], tAng = D ? globalAngles() : {};
+          const walk = (list) => list.forEach((n) => (up.includes(n) ? walk(n.children) : track.push(n)));
+          if (D) walk(state.data.channels);
           track.forEach((n) => {
             const a = arc(n, tAng[n.id], TRACK); a.key = TRACK_KEY + n.id; a.drillable = n === D || drillable(n);
             if (n !== D && H !== a.key && H !== n.id) grey(a); // pointing at it, on the track or in the legend, shows its colour
@@ -376,8 +379,8 @@
             if (isTrack(k)) return goingIn ? { r0: RING.r0, r1: RING.r1, col: rgb(colorOf(n)), op: 1 } : away;
             // coming back: the track grows back out into the ring
             if (comingBack && n.parent === D) return { r0: TRACK.r0, r1: TRACK.r1, col: rgb(n === P ? colorOf(n) : "--dv-muted"), op: 1 };
-            // to a neighbour on the track: its parts sweep round from the top
-            if (D && P && P.parent === D.parent && P !== D) return { a0: START, a1: START, op: 1 };
+            // to another slice on the track: its parts sweep round from the top
+            if (D && P && P !== D && !goingIn && !comingBack) return { a0: START, a1: START, op: 1 };
             return zEnter ? zEnter(k, a) : {};
           };
           exit = (k, a) => {
