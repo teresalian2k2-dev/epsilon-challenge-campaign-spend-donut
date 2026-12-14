@@ -34,7 +34,7 @@
       "works": [
         "You go deeper without losing sight of the total.",
         "Every level gets the full ring, so small channels stay readable.",
-        "The motion shows where each slice goes."
+        "The opened slice grows to fill the ring, so you can see where its parts came from."
       ],
       "consider": [
         "The track shows where you are in the total, not the path there.",
