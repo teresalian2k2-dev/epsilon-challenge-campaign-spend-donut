@@ -71,10 +71,8 @@
 
   const STATUSES = { ok: "Loaded", loading: "Loading", empty: "Empty", error: "Error" };
   // Combinable edge-case flags. Multi-level and Many small go beyond the brief.
-  // Card Actions: which header actions the card shows (CORE UI's own, and the PeopleCloud dashboard's)
+  // Modifiers: CORE UI's optional Chart Info badge, off by default
   const ACTIONS = {
-    move: { label: "Move handle", hint: "PeopleCloud dashboards let you drag cards into place. Shown here, but not wired up.", on: true },
-    more: { label: "More menu", hint: "PeopleCloud's card menu, holding View Data Table. Turned off, CORE UI's View Data Table button shows instead.", on: true },
     info: { label: "Chart info", hint: "CORE UI's optional badge that says what the chart shows.", on: false },
   };
   const FLAGS = {
@@ -151,9 +149,6 @@
     table: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3.3v17.3c0 1.3 1.1 2.3 2.3 2.3h17.3c1.3 0 2.3-1.1 2.3-2.3V3.3c0-1.3-1.1-2.3-2.3-2.3H3.3C2 1 1 2.1 1 3.3ZM3.3 3.2h7.6v4.4H3.2V3.3l.1-.1ZM10.9 14.2H3.2V9.8h7.7v4.4ZM13.1 9.8h7.7v4.4h-7.7V9.8ZM3.2 20.7v-4.3h7.7v4.4H3.3l-.1-.1ZM20.7 20.8h-7.6v-4.4h7.7v4.3l-.1.1ZM20.7 3.2l.1.1v4.3h-7.7V3.2h7.6Z"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.07 4.93a1 1 0 0 0-1.41 0L12 10.59 6.34 4.93a1 1 0 0 0-1.41 1.41L10.59 12l-5.66 5.66a1 1 0 1 0 1.41 1.41L12 13.41l5.66 5.66a1 1 0 0 0 1.41-1.41L13.41 12l5.66-5.66a1 1 0 0 0 0-1.41Z"/></svg>',
     infoFilled: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--coreui-status-info-fill)"/><rect x="7.1" y="7" width="1.8" height="4.6" rx=".6" fill="var(--coreui-status-info-icon-background)"/><circle cx="8" cy="4.9" r="1.05" fill="var(--coreui-status-info-icon-background)"/></svg>',
-    // Dashboard card actions, with CORE UI's icons (core-ui.epsilon.com/storybook/assets/icons): dragHandle and more
-    drag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6,6.5c1.5,0,2.7-1.2,2.7-2.7s-1.2-2.7-2.7-2.7-2.8,1.2-2.8,2.7,1.2,2.7,2.8,2.7Z"/><path d="M16.4,6.5c1.5,0,2.8-1.2,2.8-2.7s-1.2-2.7-2.8-2.7-2.8,1.2-2.8,2.7,1.2,2.7,2.8,2.7Z"/><path d="M7.6,23c1.5,0,2.7-1.2,2.7-2.7s-1.2-2.8-2.7-2.8-2.8,1.2-2.8,2.8,1.2,2.7,2.8,2.7Z"/><path d="M16.4,23c1.5,0,2.8-1.2,2.8-2.7s-1.2-2.8-2.8-2.8-2.8,1.2-2.8,2.8,1.2,2.7,2.8,2.7Z"/><path d="M7.6,14.8c1.5,0,2.7-1.2,2.7-2.8s-1.2-2.7-2.7-2.7-2.8,1.2-2.8,2.7,1.2,2.8,2.8,2.8Z"/><path d="M16.4,14.8c1.5,0,2.8-1.2,2.8-2.8s-1.2-2.7-2.8-2.7-2.8,1.2-2.8,2.7,1.2,2.8,2.8,2.8Z"/></svg>', // CORE UI dragHandle
-    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,5.4c1.2,0,2.2-1,2.2-2.2s-1-2.2-2.2-2.2-2.2,1-2.2,2.2,1,2.2,2.2,2.2Z"/><path d="M12,14.2c1.2,0,2.2-1,2.2-2.2s-1-2.2-2.2-2.2-2.2,1-2.2,2.2,1,2.2,2.2,2.2Z"/><path d="M12,23c1.2,0,2.2-1,2.2-2.2s-1-2.2-2.2-2.2-2.2,1-2.2,2.2,1,2.2,2.2,2.2Z"/></svg>', // CORE UI more
     chev: '<svg class="lg-chev" viewBox="0 0 12 12"><path d="M4.3 2.3 8 6l-3.7 3.7-1-1L6 6 3.3 3.3l1-1Z"/></svg>',
     plus: '<svg viewBox="0 0 12 12"><path d="M5.25 1h1.5v4.25H11v1.5H6.75V11h-1.5V6.75H1v-1.5h4.25V1Z"/></svg>',
     minus: '<svg viewBox="0 0 12 12"><path d="M1 5.25h10v1.5H1z"/></svg>',
@@ -458,15 +453,9 @@
     card.classList.toggle("is-context", state.option === "context");
     card.innerHTML = `
       <div class="Core-DataViz-Card-header">
-        <!-- PeopleCloud dashboard card: the move handle before the title, More (⋮) at the far right -->
-        <button type="button" class="Core-Button Core-Button--icon dv-move-btn" aria-label="Move card" data-tooltip="Move">${ICON.drag}</button>
         <div class="donut-header"><h3 id="${uid}-title">Campaign Spend by Channel</h3>
           <button type="button" class="Core-Button Core-Button--icon dv-table-icon" aria-label="View data table" data-tooltip="View Data Table" aria-haspopup="dialog">${ICON.table}</button></div>
         <div class="Core-DataViz-Card-info"><button type="button" class="chart-info" aria-label="About this chart">${ICON.infoFilled}</button></div>
-        <div class="dv-more">
-          <button type="button" class="Core-Button Core-Button--icon dv-more-btn" aria-label="More actions" data-tooltip="More" aria-haspopup="menu" aria-expanded="false">${ICON.more}</button>
-          <ul class="Core-Select-panel dv-more-menu" role="menu" hidden><li class="Core-Option dv-table-btn" role="menuitem" tabindex="-1">View Data Table</li></ul>
-        </div>
       </div>
       <div class="dv-content"></div>
       <div class="dv-tip" role="tooltip"></div>`;
@@ -479,7 +468,7 @@
     closePopover(true);
     const d = state.data;
     // The table button only applies to data: hidden (not disabled) while there's none, per CORE UI Disable vs Hide
-    card.classList.toggle("no-data", d.status !== "ok"); // the data table needs data, so More and View Data Table hide
+    card.classList.toggle("no-data", d.status !== "ok"); // the data table needs data, so View Data Table hides
     if (d.status === "loading") {
       box.innerHTML = `<div class="dv-body" aria-busy="true"><div class="chart"><div class="skel-ring"></div></div>
         <div class="dv-legend"><div class="skel-rows">${[70, 55, 60, 45, 50].map((w) => `<div class="skeleton" style="width:${w}%"></div>`).join("")}</div></div></div>`;
@@ -942,13 +931,6 @@
   }
 
   function wireCard() {
-    // More (⋮): a CORE UI menu holding View Data Table
-    const moreBtn = card.querySelector(".dv-more-btn"), menu = card.querySelector(".dv-more-menu");
-    const setMenu = (open) => { menu.hidden = !open; moreBtn.setAttribute("aria-expanded", open); if (open) menu.firstElementChild.focus(); };
-    moreBtn.onclick = (e) => { e.stopPropagation(); setMenu(menu.hidden); };
-    menu.onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); setMenu(false); moreBtn.focus(); } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } };
-    if (!card._menuOutside) { card._menuOutside = true; document.addEventListener("click", (e) => { const m = card.querySelector(".dv-more-menu"); if (m && !m.hidden && !m.contains(e.target)) { m.hidden = true; card.querySelector(".dv-more-btn").setAttribute("aria-expanded", false); } }); }
-    card.querySelector(".dv-table-btn").onclick = () => { setMenu(false); openTable(); };
     card.querySelector(".dv-table-icon").onclick = openTable;
     const info = card.querySelector(".chart-info");
     const showInfo = () => { const tip = card.querySelector(".dv-tip"); tip.innerHTML = `<div class="tip-body"><div class="tip-path">How campaign spend splits across channels for the selected dates. Channels with › can be opened to see what they're made of.</div></div>`; tip.classList.add("is-on"); const b = info.getBoundingClientRect(), cb = card.getBoundingClientRect(); tip.style.left = Math.max(8, b.right - cb.left - tip.offsetWidth) + "px"; tip.style.top = (b.bottom - cb.top + 6) + "px"; };
@@ -1041,7 +1023,7 @@
     document.getElementById("case-group").insertAdjacentHTML("beforeend",
       Object.entries(FLAGS).map(([k, f]) => item(k, f.label, f.hint)).join(""));
     Object.keys(FLAGS).forEach((k) => { document.getElementById("flag-" + k).onchange = (e) => { settings.flags[k] = e.target.checked; reload(); }; });
-    document.getElementById("action-group").insertAdjacentHTML("beforeend", Object.entries(ACTIONS).map(([k, a]) => item("act-" + k, a.label, a.hint)).join(""));
+    document.getElementById("modifier-group").insertAdjacentHTML("beforeend", Object.entries(ACTIONS).map(([k, a]) => item("act-" + k, a.label, a.hint)).join(""));
     Object.keys(ACTIONS).forEach((k) => { const inp = document.getElementById("flag-act-" + k); inp.checked = settings.actions[k]; inp.onchange = () => { settings.actions[k] = inp.checked; syncActions(); saveHash(); }; });
     syncActions();
     document.getElementById("reset-controls").onclick = () => {

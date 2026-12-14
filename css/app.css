@@ -121,9 +121,6 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .donut-header h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.15; }
 .Core-DataViz-Card-header .Core-Button--icon { width: 24px; height: 24px; border: 1px solid transparent; color: var(--coreui-iconbutton-icon); }
 .Core-DataViz-Card-header .Core-Button--icon svg { width: 14px; height: 14px; }
-.dv-move-btn { cursor: grab; flex: none; margin-left: -4px; }
-.dv-more { position: relative; flex: none; margin-right: -4px; }
-.dv-more-menu { left: auto; right: 0; width: max-content; min-width: 160px; }
 /* CORE UI radial "Chart Info" badge, sized to the 24px info slot */
 .chart-info {
   width: 24px; height: 24px; padding: 0;
@@ -135,10 +132,8 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 }
 .chart-info:hover { background: var(--coreui-status-info-icon-background--hover); }
 .chart-info svg { width: 16px; height: 16px; }
-/* Card Actions (control panel): each header action shows only when its box is ticked;
-   with More off, CORE UI's own View Data Table button takes its place */
-#cards:not(.show-move) .dv-move-btn, #cards:not(.show-more) .dv-more, #cards:not(.show-info) .Core-DataViz-Card-info,
-#cards.show-more .dv-table-icon, .dv-card.no-data .dv-more, .dv-card.no-data .dv-table-icon { display: none; }
+/* Modifiers › Chart info shows the badge; View Data Table hides while there's no data */
+#cards:not(.show-info) .Core-DataViz-Card-info, .dv-card.no-data .dv-table-icon { display: none; }
 .Core-DataViz-Card-info { display: flex; align-items: center; height: 24px; }
 
 
