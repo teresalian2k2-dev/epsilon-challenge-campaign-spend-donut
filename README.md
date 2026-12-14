@@ -26,7 +26,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 |---|---|---|
 | 1 · Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked | The breadcrumb above the chart (All channels / Email), or Esc |
 | 2 · Popover | Hovering the slice opens a popover beside it with the breakdown, no click needed | Move the pointer away, or Esc |
-| 3 · Sunburst | Every channel and its parts are always on screen. Hovering any slice opens it in the legend and shows its value in the tooltip. The legend shows names and values; the percentage is in the tooltip. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $200K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; the deepest data here is 3 (with Multi-level), and the card never draws more than 4 | Click the channel again, or Esc |
+| 3 · Sunburst | Every channel and its parts are always on screen. Hovering any slice opens it in the legend and shows its value in the tooltip. The legend shows names and values; the percentage is in the tooltip. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $200K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; Multi-level uses all 4, and the card never draws more than 4 | Click the channel again, or Esc |
 | 4 · Split the Slice | Hovering the slice divides it into its parts in place, and nothing else moves. Click to keep it split | Move the pointer away, or Esc |
 | 5 · Outer Arc | An arc grows out of the slice showing its parts | Click it again, click another channel, or Esc |
 
@@ -43,7 +43,7 @@ Display and Search have no breakdown. All five ideas handle them the same way:
 | Case | What happens |
 |---|---|
 | Single child | Paid Social only has Meta. It still opens, and the centre and legend say it's 100% Meta. |
-| Multi-level | A breakdown with its own breakdown (Email › Promotions › Black Friday). Each option goes one level deeper the same way: the zoom adds to the path, the popover opens the next level inside itself, the sunburst adds a ring, split splits again, and the outer arc grows another arc. |
+| Multi-level | Breakdowns with their own breakdowns, 4 levels deep, the most CORE UI allows a sunburst (Email › Promotions › Black Friday › Early access). Each option goes one level deeper the same way: the zoom adds to the path, the popover opens the next level inside itself, the sunburst adds a ring, split splits again, and the outer arc grows another arc. |
 | Unattributed | Only part of Email is tagged to a type. The rest shows as Unattributed, in the same tint as Email's other parts, instead of stretching the tagged parts to 100%. |
 | Many small | Four tiny channels are grouped into Other (4), which opens like any channel. |
 | Empty | CORE UI's empty chart state: no spend in this period, try a wider date range. |
@@ -68,7 +68,7 @@ The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px p
 ## CORE UI in this prototype
 
 - **Tokens:** `css/coreui-tokens.css`, taken from the CORE UI Storybook stylesheet. The demo frame uses `Core-Theme--Light` or `Core-Theme--Dark`.
-- **Colours:** channels use the categorical data-viz sequence (`--theme_data-sequence-1_color-1` to `-6`). Like the CORE UI sunburst, a channel's parts all share one lighter tint of the channel's colour and are separated by white gaps, so they always read as belonging to that channel.
+- **Colours:** channels use the categorical data-viz sequence (`--theme_data-sequence-1_color-1` to `-6`). Like the CORE UI sunburst, each level is the channel's colour at a lower strength (CORE UI's 1.25 ÷ (level + 1): 100%, 62.5%, 41.7%, 31.25%) and parts are separated by white gaps, so they always read as belonging to that channel.
 - **Chart:** 200px. Like CORE UI's card, the card has no fixed width: it fills its container, here a 500px slot (the size of CORE UI's single radial demo) or a 320px one. The chart and legend each take half; when the card is under 440px wide, the legend wraps below the chart. The ring is 20% of the radius, which is the default `barWidth`.
 - **Type:** Source Sans 3 throughout. The page header follows the CORE UI component pages: a 40px bold title and a 24px light lede.
 - **Motion:** `$easingStandard` (cubic-bezier(0.4, 0, 0.2, 1)), with durations of 100, 200, 300 and 400ms.

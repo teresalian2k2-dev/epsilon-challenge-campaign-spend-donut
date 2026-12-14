@@ -23,36 +23,38 @@
   const FLAGS = {
     single: { label: "Single child", hint: "Paid Social has only one platform. It still opens, and says so." },
     unattributed: { label: "Unattributed spend", hint: "Part of Email isn't tagged to a type. It shows as its own part instead of stretching the rest to 100%." },
-    multi: { label: "Multi-level", hint: "Breakdowns with their own breakdown, e.g. Email › Promotions › Black Friday." },
+    multi: { label: "Multi-level", hint: "Breakdowns with their own breakdown, 4 levels deep (the most CORE UI allows a sunburst), e.g. Email › Promotions › Black Friday › Early access." },
     many: { label: "Many small channels", hint: "Tiny channels are grouped into Other, which opens like any channel." },
   };
 
-  // Like the CORE UI sunburst: every child is the same lighter tint of its parent's colour, split by white gaps.
-  const childTint = (parentColour) => `color-mix(in srgb, ${parentColour} 55%, var(--coreui-card-primary-background))`;
+  // Like the CORE UI sunburst: each level is the channel's colour at a lower strength, 1.25 / (level + 1):
+  // 100%, 62.5%, 41.7%, 31.25%. (CORE UI uses fill-opacity; mixing with the card colour looks the same
+  // and also works in the dark theme.)
+  const levelTint = (channelColour, depth) => `color-mix(in srgb, ${channelColour} ${(125 / (depth + 1)).toFixed(2)}%, var(--coreui-card-primary-background))`;
 
   // node spec: [name, value, children?, unattributed?]
   function makeData(status, f) {
     if (status !== "ok") return { status, channels: [], nodes: new Map() };
     const email = f.unattributed
-      ? [["Promotions", 30, f.multi ? [["Black Friday", 14], ["Spring sale", 10], ["Clearance", 6]] : null],
+      ? [["Promotions", 30, f.multi ? [["Black Friday", 14, [["Early access", 8], ["Doorbusters", 6]]], ["Spring sale", 10], ["Clearance", 6]] : null],
          ["Newsletters", 18, f.multi ? [["Weekly digest", 11], ["Monthly roundup", 7]] : null],
          ["Triggered", 10], ["Unattributed", 12, null, true]]
-      : [["Promotions", 30, f.multi ? [["Black Friday", 14], ["Spring sale", 10], ["Clearance", 6]] : null],
+      : [["Promotions", 30, f.multi ? [["Black Friday", 14, [["Early access", 8], ["Doorbusters", 6]]], ["Spring sale", 10], ["Clearance", 6]] : null],
          ["Newsletters", 22, f.multi ? [["Weekly digest", 14], ["Monthly roundup", 8]] : null],
          ["Triggered", 18]];
     const social = f.single
-      ? [["Meta", 50, f.multi ? [["Facebook", 30], ["Instagram", 20]] : null]]
-      : [["Meta", 26, f.multi ? [["Facebook", 16], ["Instagram", 10]] : null], ["TikTok", 14], ["LinkedIn", 10]];
+      ? [["Meta", 50, f.multi ? [["Facebook", 30, [["Feed", 18], ["Stories", 12]]], ["Instagram", 20]] : null]]
+      : [["Meta", 26, f.multi ? [["Facebook", 16, [["Feed", 10], ["Stories", 6]]], ["Instagram", 10]] : null], ["TikTok", 14], ["LinkedIn", 10]];
     let spec = [["Email", 70, email], ["Paid Social", 50, social], ["Display", 30], ["Search", 30], ["Direct mail", 20, [["Catalog", 12], ["Postcards", 8]]]];
     if (f.many) {
       spec[4] = ["Direct mail", 10, [["Catalog", 6], ["Postcards", 4]]];
       spec.push(["Other (4)", 10, [["SMS", 4], ["Podcast", 3], ["Affiliate", 2], ["Out of home", 1]]]);
     }
     const nodes = new Map();
-    const build = ([name, value, kids, unattributed], parent, id, color) => {
+    const build = ([name, value, kids, unattributed], parent, id, color, base = color) => {
       const n = { id, name, value, parent, depth: parent ? parent.depth + 1 : 0, color, unattributed: !!unattributed, children: null };
       nodes.set(id, n);
-      if (kids && kids.length) n.children = kids.map((k, j) => build(k, n, `${id}-${j}`, childTint(color)));
+      if (kids && kids.length) n.children = kids.map((k, j) => build(k, n, `${id}-${j}`, levelTint(base, n.depth + 1), base));
       return n;
     };
     const channels = spec.map((s, i) => build(s, null, "c" + i, `var(--theme_data-sequence-1_color-${(i % 6) + 1})`));
@@ -183,7 +185,7 @@
   const pct = (v, of) => (of ? Math.round((v / of) * 100) : 0) + "%";
   const SUN_MAX = 4; // CORE UI: a sunburst has at most 4 levels
   const maxDepth = () => { let d = 0; state.data.nodes.forEach((n) => (d = Math.max(d, n.depth))); return d; };
-  const kindWord = (n) => (n.depth === 0 ? (n.name === "Paid Social" ? "platform" : "type") : "campaign");
+  const kindWord = (n) => (n.depth === 0 ? (n.name === "Paid Social" ? "platform" : "type") : n.depth === 1 ? "campaign" : "part");
 
   // angles of a set of nodes laid out between a0 and a1
   function spread(list, a0, a1) {
@@ -473,10 +475,10 @@
       box.innerHTML = `
         <ul class="Core-DataViz-Legend is-vertical lg-list ${changedLevel ? "anim-in" : ""} ${state.option === "sunburst" ? "no-pct" : ""}" role="list">
           ${rows.map((r, i) => `<li class="Core-DataViz-Legend-item"><button type="button" class="lg-row ${r.depth ? "is-child" : ""} ${r.drillable ? "is-drillable" : ""} ${r.expanded ? "is-expanded" : ""}"
-              data-key="${r.key}" style="animation-delay:${i * 30}ms;${r.depth ? `padding-left:${5 + 18 * r.depth}px` : ""}"
+              data-key="${r.key}" style="animation-delay:${i * 30}ms;${r.depth ? `padding-left:${5 + 12 * r.depth}px` : ""}"
               aria-label="${r.n.name}, ${money(r.n.value)}, ${r.p}${r.drillable ? ", has breakdown" : ""}" ${r.drillable ? `aria-expanded="${r.expanded}"` : ""}>
               <span class="Core-DataViz-Legend-item-color lg-swatch" style="background-color:${r.n.color}"></span>
-              <span class="lg-name">${r.n.name}</span><span class="lg-val">${money(r.n.value)}</span><span class="lg-pct">${r.p}</span>
+              <span class="lg-name" title="${r.n.name}">${r.n.name}</span><span class="lg-val">${money(r.n.value)}</span><span class="lg-pct">${r.p}</span>
               <span>${r.drillable ? ICON.chev : ""}</span></button></li>`).join("")}
         </ul>${note ? `<p class="lg-note">${note}</p>` : ""}`;
       box.querySelectorAll(".lg-row").forEach((b) => {
