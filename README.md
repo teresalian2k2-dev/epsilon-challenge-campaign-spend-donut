@@ -28,7 +28,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 | | How it drills | How you get back |
 |---|---|---|
 | 1 · Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked | The breadcrumb above the chart (All channels / Email), or Esc |
-| 2 · Sunburst | Every channel and its parts are always on screen in the rings. Clicking a channel (in the chart or the legend) drills into it: its parts open under it in the legend, as the brief asks, and the other channels grey out so its rings stand out (CORE UI's selectable radial marks the clicked segment but keeps the rest in colour; drilling is a bigger change, so this goes further). Hovering a slice highlights its row and shows its value in the tooltip. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $250K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; Multi-level uses all 4, and the card never draws more than 4 | Click the channel again, or Esc |
+| 2 · Sunburst | Every channel and its parts are always on screen in the rings. Clicking a channel (in the chart or the legend) drills into it: its parts open under it in the legend, as the brief asks, and the other channels grey out so its rings stand out (CORE UI's selectable radial marks the clicked segment but keeps the rest in colour; drilling is a bigger change, so this goes further). There's no hover tooltip: hovering a slice highlights its row and shows its value, share and name in the centre, so nothing covers the rings. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $250K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; Multi-level uses all 4, and the card never draws more than 4 | Click the channel again, or Esc |
 
 ## Not moved forward
 
@@ -45,6 +45,7 @@ Display and Search have no breakdown. All five options handle them the same way:
 - There's no › next to them in the legend, and the pointer doesn't change over their slices.
 - Hovering one says "No breakdown for this channel".
 - Clicking one gives the slice a short shake and shows the same message, so the click isn't ignored.
+- The sunburst has no tooltip, so there the centre says it instead ("Display / No breakdown") for 2 seconds.
 
 ## Edge cases
 
