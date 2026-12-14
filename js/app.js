@@ -60,11 +60,11 @@
 
   // Final design: how it works, what I like, things to consider, and next steps
   const FINAL = {
-    "how": "Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the total; every percentage in the card is out of the total, so the legend reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
+    "how": "Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the level above (40% of Total, then 55% of Email); the legend's percentages work the same way, so each level adds up to 100%. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
     "like": "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.",
     "consider": [
       "The track only shows the level directly above. Further up, the legend's open rows show the path.",
-      "Because every percentage is out of the total, a part's share doesn't match how much of the ring it fills: Promotional fills 55% of the ring but reads 22%.",
+      "Because each percentage is out of the level above, numbers from different levels can't be compared directly: Black Friday's 45% is of Promotional, which is only 22% of the total.",
       "CORE UI's data colours run out after six channels, and the lightest parts are dim in the dark theme."
     ],
     "next": [
@@ -263,7 +263,7 @@
   // The drill-down options show a share of the opened parent.
   // Zoom with Context too: its legend lists every channel with the open one's parts inside it, so every
   // percentage is out of the same whole, the total
-  const ofTotal = () => state.option === "sunburst" || state.option === "context";
+  const ofTotal = () => state.option === "sunburst";
   const shareOf = (n) => (n.parent && !ofTotal() ? n.parent.value : total());
   const ofWhat = (n) => (n.parent && !ofTotal() ? n.parent.name : "total");
   const money = (v) => "$" + (Math.round(v * 10) / 10) + "K";
@@ -562,7 +562,7 @@
     if (state.option === "context") box.prepend(lab); else box.querySelector(".centre-line").after(lab);
     // Zoom with Context: "40% of Total" under the name, as data (the way back is the legend's collapse row)
     const of = box.querySelector(".centre-of");
-    of.textContent = state.option === "context" && D ? `${pct(D.value, total())} of Total` : "";
+    of.textContent = state.option === "context" && D ? `${pct(D.value, shareOf(D))} of ${D.parent ? D.parent.name : "Total"}` : "";
     // count the number between values (motion explains the change)
     const el = box.querySelector(".centre-value"), from = centreShown == null ? value : centreShown, t0 = performance.now(), dur = state.reduced ? 0 : MS.medium;
     cancelAnimationFrame(centreAnim);
