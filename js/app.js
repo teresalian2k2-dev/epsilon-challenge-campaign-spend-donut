@@ -414,9 +414,9 @@
         break;
       }
       case "split": {
-        // a split slice is replaced by its parts in place, each level standing a little prouder
+        // a split slice is replaced by its parts in place, at the same size as the ring
         const ang = globalAngles(), open = new Set(lineage(D).map((n) => n.id));
-        const ringAt = (d) => ({ r0: RING.r0 - 2 * d, r1: RING.r1 + 6 * d });
+        const ringAt = () => RING;
         const place = (n) => { if (open.has(n.id) && drillable(n)) n.children.forEach(place); else arcs.push(lift(dim(arc(n, ang[n.id], ringAt(n.depth))))); };
         state.data.channels.forEach(place);
         enter = (k) => { const n = node(k); if (n && n.parent && !engine.cur.has(n.id)) return { col: rgb(n.parent.color), r0: ringAt(n.parent.depth).r0, r1: ringAt(n.parent.depth).r1, op: 1 }; return { op: 1 }; };
