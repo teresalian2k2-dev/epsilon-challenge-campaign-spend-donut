@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/coreui-tokens.css">
-  <link rel="stylesheet" href="css/app.css?v=4col">
+  <link rel="stylesheet" href="css/app.css?v=panel">
 </head>
 <body class="Core-Theme--Light">
   <header class="page-head">
@@ -18,6 +18,17 @@
     <h1>Campaign Spend Donut</h1>
     <p class="page-lede">A drill-down data card for a PeopleCloud dashboard.</p>
   </header>
+
+  <section class="page-approach" aria-labelledby="approach-title">
+    <h2 id="approach-title">How I approached it</h2>
+    <ul>
+      <li><strong>The brief:</strong> a donut of campaign spend where clicking a channel shows what it's made of, with a clear way back. Display and Search have nothing beneath them.</li>
+      <li><strong>Where it lives:</strong> PeopleCloud dashboards are used on a computer with a mouse, next to other cards, so hover can carry detail and the card has to fit a wide or a narrow slot.</li>
+      <li><strong>Six designs:</strong> I built six common ways to drill into a donut, on the same data and the same edge cases, so they can be compared side by side.</li>
+      <li><strong>The pick, Zoom with Context:</strong> the only one that gives every level the full ring while keeping the whole total in view.</li>
+      <li><strong>Built with CORE UI:</strong> its tokens, colours, type, components and motion throughout.</li>
+    </ul>
+  </section>
 
   <main class="page">
     <section class="demo" id="demo-panel">
@@ -44,6 +55,8 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.75 10h2.08A6 6 0 1 0 12 6H8.83l2.58 2.59L10 10 5 5l5-5 1.41 1.41L8.83 4H12Z"/></svg>
           </button>
 
+          <p class="controls-intro">These apply to every design. Try Multi-level, or set Data State to Empty.</p>
+
           <fieldset class="Core-RadioGroup" id="status-group">
             <legend class="Core-RadioGroup-label">Data State</legend>
           </fieldset>
@@ -67,6 +80,6 @@
   </main>
 
   <div class="Core-Tooltip" id="ui-tip" role="tooltip"></div>
-  <script src="js/app.js?v=4col"></script>
+  <script src="js/app.js?v=panel"></script>
 </body>
 </html>

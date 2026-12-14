@@ -1036,8 +1036,8 @@
       </div>`;
     host.innerHTML = list.map((opt, i) => `<section class="dv-option" aria-labelledby="opt-${i}-label">
       <h2 class="dv-option-title" id="opt-${i}-label">${OPTIONS[opt].label}</h2>
-      <div class="dv-box"><article class="Core-DataViz-Card dv-card" aria-labelledby="card-${i}-title"></article></div>
-      ${notes(NOTES[opt])}</section>`).join("");
+      <div class="dv-panel"><div class="dv-box"><article class="Core-DataViz-Card dv-card" aria-labelledby="card-${i}-title"></article></div>
+      ${notes(NOTES[opt])}</div></section>`).join("");
     cards = [...host.querySelectorAll(".dv-card")].map((el, i) => createCard(el, list[i], "card-" + i));
     activeCard = cards[0];
   }

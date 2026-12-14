@@ -22,7 +22,7 @@ body {
   font-family: var(--font);
   font-size: 14px;
   color: var(--coreui-component-primary-text);
-  background: var(--coreui-layer-background-primary);
+  background: var(--coreui-layer-background-secondary);
 }
 
 /* Page header, laid out like a CORE UI component page: breadcrumb, 40px title, 24px light lede */
@@ -50,7 +50,8 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .Core-Tab.is-active { color: var(--coreui-component-primary-text); font-weight: 700; border-bottom-color: var(--coreui-input--selected); }
 
 /* Demo frame, like CORE UI's Demo + Code: preview on the left, controls on the right */
-.demo { background: var(--coreui-layer-background-secondary); border: 1px solid var(--coreui-layer-border); border-radius: var(--radius); padding: 32px; }
+/* the designs and controls sit straight on the page: no frame around them */
+.demo { padding: 0; }
 /* Greys for greyed-out slices and skeletons: CORE UI's crystal greys are light-theme only, so dark uses slate */
 .Core-Theme--Light { --dv-muted: var(--dv-crystal-dark); --dv-muted-light: var(--dv-crystal-light); }
 .Core-Theme--Dark { --dv-muted: var(--slate-30); --dv-muted-light: var(--slate-20); }
@@ -442,14 +443,17 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .demo-frame.is-split { background: none; border: 0; gap: 24px; align-items: start; }
 .is-split .demo-preview { padding: 0; min-height: 0; gap: 24px; }
 .is-split .dv-stack { align-items: stretch; }
-.is-split .dv-option { gap: 16px; }
+.is-split .dv-option { gap: 12px; }
 /* the titles sit on the page, outside the boxes, so they keep the page's text colour whatever the demo's theme */
 body { --page-text: var(--coreui-component-primary-text); }
 .is-split .dv-option-title { color: var(--page-text); }
-.is-split .dv-box, .is-split .dv-why, .is-split .demo-controls {
+/* one white panel per design: the card on top, a thin divider, the notes below */
+.is-split .dv-panel, .is-split .demo-controls {
   background: var(--coreui-card-primary-background); border: 1px solid var(--coreui-card-primary-border); border-radius: var(--radius);
 }
+.is-split .dv-panel { overflow: hidden; }
 .is-split .dv-box { padding: 48px 24px; }
+.is-split .dv-why { border-top: 1px solid var(--coreui-divider-primary); }
 .is-split .demo-controls { position: sticky; top: 24px; border-left: 1px solid var(--coreui-card-primary-border); }
 @media (max-width: 1000px) { .is-split .demo-controls { position: relative; top: 0; } }
 
@@ -459,3 +463,10 @@ body { --page-text: var(--coreui-component-primary-text); }
 @media (max-width: 600px) { .dv-why { grid-template-columns: 1fr; } }
 .dv-why h3 { margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 700; }
 .dv-why ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+
+/* How I approached it: plain text on the page, under the header */
+.page-approach { max-width: 760px; padding: 0 40px 40px; }
+.page-approach h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 700; }
+.page-approach ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 20px; }
+/* intro at the top of the controls, clear of the reset button */
+.controls-intro { margin: 0; padding-right: 32px; font-size: 14px; line-height: 20px; color: var(--coreui-component-secondary-text); }
