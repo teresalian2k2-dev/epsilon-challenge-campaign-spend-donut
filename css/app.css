@@ -105,15 +105,18 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .Core-DataViz-Card {
   position: relative;
   display: flex; flex-direction: column;
-  width: 500px; max-width: 100%; /* the size of CORE UI's single radial demo card */
+  /* Fluid, like CORE UI's card: it fills whatever holds it. The preview stands in for a
+     dashboard slot the size of CORE UI's single radial demo (500px), or a narrow one (320px). */
+  width: 100%; max-width: 500px;
+  container-type: inline-size;
   padding: 24px;
   background: var(--theme_data-surface-1_color-1);
   color: var(--theme_data-surface-1_on-color-1);
   border: 1px solid var(--coreui-component-primary-border);
   border-radius: var(--radius);
-  transition: width var(--timing-medium) var(--easing-standard);
+  transition: max-width var(--timing-medium) var(--easing-standard);
 }
-.Core-DataViz-Card.is-narrow { width: 320px; }
+.Core-DataViz-Card.is-narrow { max-width: 320px; }
 .Core-DataViz-Card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 24px; margin: 0 0 16px; }
 .donut-header { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; }
 .donut-header h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.15; }
@@ -167,9 +170,11 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
    The open space after the chart is where the tooltip goes. */
 .dv-body { --chart: 200px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .dv-body > .dv-legend { max-width: 280px; }
-.is-narrow .dv-body > .dv-legend { max-width: none; }
-.is-narrow .dv-body { --chart: 200px; grid-template-columns: 1fr; justify-items: center; gap: 16px; }
-.is-narrow .dv-legend { width: 100%; }
+/* When the card gets too small for halves, the legend wraps below the chart */
+@container (max-width: 440px) {
+  .dv-body { grid-template-columns: 1fr; justify-items: center; gap: 16px; }
+  .dv-body > .dv-legend { max-width: none; width: 100%; }
+}
 
 /* CORE UI radial: no fixed size (it fills its container; their sunburst demo is ~300px). Ring = 20% of the radius.
    The SVG draws r=100 at half the chart width, so it overflows the box a little for lifted slices and outer arcs. */
