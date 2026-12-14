@@ -188,7 +188,7 @@ For showing what you hover, I went back and forth between a tooltip beside the s
 
 A tooltip sits right next to the pointer, where you're already looking, and it's what most charts use. It also has room for extra detail, like the path to a part. But it covers the slices around it, can run over the legend or past the card's edge, and jumps around as you move across small slices. It also repeats what the legend already shows.
 
-The centre text uses the empty middle of the donut, so nothing covers the chart, and it stays in one place, so it's calm to read while you move between slices. It works the same whether you hover a slice or a legend row, or move with the keyboard. The trade-off is that your eye has to move to the middle, and there's only room for a few short lines. That's enough for a name, a value and its share, which is all the card needs.
+The centre text uses the empty middle of the donut, so nothing covers the chart, and it stays in one place, so it's calm to read while you move between slices. It works the same whether you hover a slice or a legend row, or move with the keyboard. The trade-off is that your eye has to move to the middle, and there's only room for a few short lines.
 
 ## Channels that can't drill down
 
