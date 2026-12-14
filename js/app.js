@@ -15,7 +15,7 @@
     context: { label: "Zoom with Context" },
     zoom: { label: "Breadcrumbs" },
     sunburst: { label: "Sunburst" },
-    popover: { label: "Popover", note: "Not recommended" },
+    popover: { label: "Popover", note: "Not recommended: doesn't scale" },
     split: { label: "Split the Slice" },
     arc: { label: "Outer Arc" },
   };
