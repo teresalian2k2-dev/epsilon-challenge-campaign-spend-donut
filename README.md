@@ -4,6 +4,8 @@ A drill-down data card for a PeopleCloud dashboard. The donut breaks campaign sp
 
 This prototype puts forward two ways to drill down, Zoom in Place and Sunburst, and keeps the three it didn't move forward with, each with the reason. All five run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
 
+The data is the brief's sample: $250K total, with Email $100K (Promotional $55K, Newsletter $30K, Triggered $15K), Paid Social $75K (Meta $35K, TikTok $25K, LinkedIn $15K), Display $50K and Search $25K. The edge cases add to it.
+
 **Live demo:** _add the GitHub Pages link here_
 
 ## How to use it
@@ -25,8 +27,8 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 | | How it drills | How you get back |
 |---|---|---|
-| 1 · Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked. The legend shows names and values; percentages are in the tooltip and the centre | The breadcrumb above the chart (All channels / Email), or Esc |
-| 2 · Sunburst | Every channel and its parts are always on screen in the rings. Clicking a channel (in the chart or the legend) drills into it: its parts open under it in the legend, as the brief asks. Hovering a slice highlights its row and shows its value in the tooltip. The legend shows names and values; the percentage is in the tooltip. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $200K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; Multi-level uses all 4, and the card never draws more than 4 | Click the channel again, or Esc |
+| 1 · Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked | The breadcrumb above the chart (All channels / Email), or Esc |
+| 2 · Sunburst | Every channel and its parts are always on screen in the rings. Clicking a channel (in the chart or the legend) drills into it: its parts open under it in the legend, as the brief asks, and the other channels grey out so its rings stand out (CORE UI's selectable radial marks the clicked segment but keeps the rest in colour; drilling is a bigger change, so this goes further). Hovering a slice highlights its row and shows its value in the tooltip. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $250K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; Multi-level uses all 4, and the card never draws more than 4 | Click the channel again, or Esc |
 
 ## Not moved forward
 
@@ -49,7 +51,7 @@ Display and Search have no breakdown. All five options handle them the same way:
 | Case | What happens |
 |---|---|
 | Single child | Paid Social only has Meta. It still opens, to one full ring, and Meta's tooltip shows 100%. |
-| Multi-level | Breakdowns with their own breakdowns, 4 levels deep, the most CORE UI allows a sunburst (Email › Promotions › Black Friday › Early access). Each option goes one level deeper the same way: the zoom adds to the path, the popover opens the next level inside itself, the sunburst adds a ring, split splits again, and the outer arc grows another arc. |
+| Multi-level | Breakdowns with their own breakdowns, 4 levels deep, the most CORE UI allows a sunburst (Email › Promotional › Black Friday › Early access). Each option goes one level deeper the same way: the zoom adds to the path, the popover opens the next level inside itself, the sunburst adds a ring, split splits again, and the outer arc grows another arc. |
 | Unattributed | Only part of Email is tagged to a type. The rest shows as Unattributed, in the same tint as Email's other parts, instead of stretching the tagged parts to 100%. |
 | Many small | Four tiny channels are grouped into Other (4), which opens like any channel. |
 | Empty | CORE UI's empty chart state: no spend in this period, try a wider date range. |

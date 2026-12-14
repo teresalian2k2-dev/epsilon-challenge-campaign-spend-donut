@@ -34,7 +34,7 @@
   const FLAGS = {
     single: { label: "Single child", hint: "Paid Social has only one platform. It still opens, to one full ring." },
     unattributed: { label: "Unattributed spend", hint: "Part of Email isn't tagged to a type. It shows as its own part instead of stretching the rest to 100%." },
-    multi: { label: "Multi-level", hint: "Breakdowns with their own breakdown, 4 levels deep (the most CORE UI allows a sunburst), e.g. Email › Promotions › Black Friday › Early access." },
+    multi: { label: "Multi-level", hint: "Breakdowns with their own breakdown, 4 levels deep (the most CORE UI allows a sunburst), e.g. Email › Promotional › Black Friday › Early access." },
     many: { label: "Many small channels", hint: "Tiny channels are grouped into Other, which opens like any channel." },
   };
 
@@ -46,21 +46,17 @@
   // node spec: [name, value, children?, unattributed?]
   function makeData(status, f) {
     if (status !== "ok") return { status, channels: [], nodes: new Map() };
+    // The brief's sample data: $250K across Email, Paid Social, Display and Search.
+    // The edge cases only add to it (Multi-level adds deeper levels; Many small adds an Other channel).
+    const promo = ["Promotional", 55, f.multi ? [["Black Friday", 25, [["Early access", 15], ["Doorbusters", 10]]], ["Spring sale", 18], ["Clearance", 12]] : null];
     const email = f.unattributed
-      ? [["Promotions", 30, f.multi ? [["Black Friday", 14, [["Early access", 8], ["Doorbusters", 6]]], ["Spring sale", 10], ["Clearance", 6]] : null],
-         ["Newsletters", 18, f.multi ? [["Weekly digest", 11], ["Monthly roundup", 7]] : null],
-         ["Triggered", 10], ["Unattributed", 12, null, true]]
-      : [["Promotions", 30, f.multi ? [["Black Friday", 14, [["Early access", 8], ["Doorbusters", 6]]], ["Spring sale", 10], ["Clearance", 6]] : null],
-         ["Newsletters", 22, f.multi ? [["Weekly digest", 14], ["Monthly roundup", 8]] : null],
-         ["Triggered", 18]];
+      ? [promo, ["Newsletter", 20, f.multi ? [["Weekly digest", 12], ["Monthly roundup", 8]] : null], ["Triggered", 10], ["Unattributed", 15, null, true]]
+      : [promo, ["Newsletter", 30, f.multi ? [["Weekly digest", 18], ["Monthly roundup", 12]] : null], ["Triggered", 15]];
     const social = f.single
-      ? [["Meta", 50, f.multi ? [["Facebook", 30, [["Feed", 18], ["Stories", 12]]], ["Instagram", 20]] : null]]
-      : [["Meta", 26, f.multi ? [["Facebook", 16, [["Feed", 10], ["Stories", 6]]], ["Instagram", 10]] : null], ["TikTok", 14], ["LinkedIn", 10]];
-    let spec = [["Email", 70, email], ["Paid Social", 50, social], ["Display", 30], ["Search", 30], ["Direct mail", 20, [["Catalog", 12], ["Postcards", 8]]]];
-    if (f.many) {
-      spec[4] = ["Direct mail", 10, [["Catalog", 6], ["Postcards", 4]]];
-      spec.push(["Other (4)", 10, [["SMS", 4], ["Podcast", 3], ["Affiliate", 2], ["Out of home", 1]]]);
-    }
+      ? [["Meta", 75, f.multi ? [["Facebook", 45, [["Feed", 27], ["Stories", 18]]], ["Instagram", 30]] : null]]
+      : [["Meta", 35, f.multi ? [["Facebook", 20, [["Feed", 12], ["Stories", 8]]], ["Instagram", 15]] : null], ["TikTok", 25], ["LinkedIn", 15]];
+    const spec = [["Email", 100, email], ["Paid Social", 75, social], ["Display", 50], ["Search", 25]];
+    if (f.many) spec.push(["Other (4)", 10, [["SMS", 4], ["Podcast", 3], ["Affiliate", 2], ["Out of home", 1]]]);
     const nodes = new Map();
     const build = ([name, value, kids, unattributed], parent, id, color, base = color) => {
       const n = { id, name, value, parent, depth: parent ? parent.depth + 1 : 0, color, unattributed: !!unattributed, children: null };
@@ -256,11 +252,12 @@
   // Split option: which channel is split by hovering it (kept a moment after the pointer leaves)
   let splitHoverId = null, splitTimer = 0;
 
-  // Which channel is "in focus": one you clicked open in split or outer arc. Hover never greys
-  // anything out (like CORE UI's radial, hover just turns the slice you're on a light shade),
-  // and the sunburst never greys out either: every ring stays in colour.
+  // Which channel is "in focus": the one you clicked open (sunburst, split, outer arc); the others grey out
+  // so its rings stand out. CORE UI's selectable radial marks the clicked segment but leaves the rest in
+  // colour; drilling is a bigger change, so this goes further. Hover never greys anything out: like
+  // CORE UI's radial, it just turns the slice you're on a light shade.
   function focusGroup() {
-    if (state.drilled && (state.option === "split" || state.option === "arc")) return top(node(state.drilled));
+    if (state.drilled && (state.option === "sunburst" || state.option === "split" || state.option === "arc")) return top(node(state.drilled));
     return null;
   }
 
@@ -492,7 +489,7 @@
       let note = "";
       if (D && drillable(D) && D.children.some((k) => k.unattributed)) note = `${money(D.children.find((k) => k.unattributed).value)} of ${D.name} isn't tagged to a ${kindWord(D)} yet.`;
       box.innerHTML = `
-        <ul class="Core-DataViz-Legend is-vertical lg-list ${state.option === "sunburst" ? "is-scroll" : ""} ${changedLevel ? "anim-in" : ""} ${state.option === "sunburst" || state.option === "zoom" ? "no-pct" : ""}" role="list">
+        <ul class="Core-DataViz-Legend is-vertical lg-list ${state.option === "sunburst" ? "is-scroll" : ""} ${changedLevel ? "anim-in" : ""}" role="list">
           ${rows.map((r, i) => `<li class="Core-DataViz-Legend-item"><button type="button" class="lg-row ${r.depth ? "is-child" : ""} ${r.drillable ? "is-drillable" : ""} ${r.expanded ? "is-expanded" : ""}"
               data-key="${r.key}" style="animation-delay:${i * 30}ms;${r.depth ? `padding-left:${5 + 12 * r.depth}px` : ""}"
               aria-label="${r.n.name}, ${money(r.n.value)}, ${r.p}${r.drillable ? ", has breakdown" : ""}" ${r.drillable ? `aria-expanded="${r.expanded}"` : ""}>
@@ -540,7 +537,7 @@
     const box = svg.getBoundingClientRect(), cb = card.getBoundingClientRect(), s = box.width / 240;
     return { x: box.left - cb.left + (C + (a.dx || 0) + Math.cos(m) * r) * s, y: box.top - cb.top + (C + (a.dy || 0) + Math.sin(m) * r) * s, m };
   }
-  // CORE UI data-viz tooltip: colour bar, bold value, (percent), then the path ("Email | Promotions | Black Friday").
+  // CORE UI data-viz tooltip: colour bar, bold value, (percent), then the path ("Email | Promotional | Black Friday").
   function tipHTML(key, message) {
     const n = node(key);
     // zoom: the breadcrumb above the chart already shows the trail, so the tooltip names just the slice
