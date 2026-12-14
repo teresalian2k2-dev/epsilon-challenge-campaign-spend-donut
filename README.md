@@ -2,7 +2,9 @@
 
 A drill-down data card for a PeopleCloud dashboard. The donut breaks campaign spend down by channel. Clicking a channel shows what it's made of, and there's always a clear way back to the top level.
 
-This prototype shows six designs for the drill-down, each with how it works, what I like and things to consider. All six run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
+**Live prototype:** https://teresalian2k2-dev.github.io/epsilon-challenge-campaign-spend-donut/
+
+This prototype shows six designs for the drill-down, each with the idea, what works, things to consider and what I'd explore with more time. All six run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
 
 The data is the brief's sample: $250K total, with Email $100K (Promotional $55K, Newsletter $30K, Triggered $15K), Paid Social $75K (Meta $35K, TikTok $25K, LinkedIn $15K), Display $50K and Search $25K. The edge cases add to it.
 
