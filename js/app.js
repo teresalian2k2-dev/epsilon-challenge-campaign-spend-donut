@@ -661,7 +661,7 @@
     if (!message && isTrack(key)) {
       // a neighbour shows its breakdown, like a slice in the ring; the open one is already on the ring
       const hint = n.id === state.drilled ? `<div class="tip-hint">Click to go back to ${n.parent ? n.parent.name : "Total"}</div>` : drillable(n) ? list() : `<div class="tip-hint">${NO_BREAKDOWN}</div>`;
-      return `<span class="tip-bar" style="background:${n.color}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${pct(n.value, shareOf(n))})</span></div><div class="tip-path">${path}</div>${hint}</div>`;
+      return `<span class="tip-bar" style="background:${n.color}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${pct(n.value, shareOf(n))}${state.option === "context" ? " of Total" : ""})</span></div><div class="tip-path">${path}</div>${hint}</div>`;
     }
     if (message) extra = `<div class="tip-hint">${message}</div>`;
     else if (!drillable(n)) extra = `<div class="tip-hint">${NO_BREAKDOWN}</div>`;
@@ -670,7 +670,7 @@
     else if (state.option === "arc") extra = `<div class="tip-hint">${lineage(node(state.drilled)).includes(n) ? "Click to close" : "Click to see breakdown"}</div>`;
     else extra = "";
     if (!message && state.option === "split" && drillable(n) && n.depth > 0 && !lineage(node(state.drilled)).includes(n)) extra += `<div class="tip-hint">Click to split it further</div>`;
-    return `<span class="tip-bar" style="background:${swatch(n)}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${pct(n.value, shareOf(n))})</span></div><div class="tip-path">${path}</div>${extra}</div>`;
+    return `<span class="tip-bar" style="background:${swatch(n)}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${pct(n.value, shareOf(n))}${state.option === "context" ? " of Total" : ""})</span></div><div class="tip-path">${path}</div>${extra}</div>`;
   }
   function showTip(key, message, sticky) {
     if (state.option === "sunburst") return hideTip(); // the centre does this job in the sunburst
