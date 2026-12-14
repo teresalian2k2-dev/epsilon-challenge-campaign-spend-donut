@@ -21,8 +21,8 @@
   const STATUSES = { ok: "Loaded", loading: "Loading", empty: "Empty", error: "Error" };
   // Combinable data flags. "brief" ones answer the design brief; "scale" ones go beyond it.
   const FLAGS = {
-    single: { group: "edge", label: "Single child", hint: "Paid Social has only one platform. It still opens, and says so." },
-    unattributed: { group: "edge", label: "Unattributed spend", hint: "Part of Email isn't tagged to a type. It shows as its own part instead of stretching the rest to 100%." },
+    single: { group: "scale", label: "Single child", hint: "Paid Social has only one platform. It still opens, and says so." },
+    unattributed: { group: "scale", label: "Unattributed spend", hint: "Part of Email isn't tagged to a type. It shows as its own part instead of stretching the rest to 100%." },
     multi: { group: "scale", label: "Multi-level", hint: "Breakdowns with their own breakdown, e.g. Email › Promotions › Black Friday." },
     many: { group: "scale", label: "Many small channels", hint: "Tiny channels are grouped into Other, which opens like any channel." },
   };
@@ -786,8 +786,6 @@
   // Control panel: built once, then kept in sync
   function buildPanel() {
     const item = (id, label, hint, extra = "") => `<div class="Core-FormField" data-item="${id}"><label class="Core-FormField-label"><input type="checkbox" class="Core-Checkbox-input" id="flag-${id}" aria-describedby="hint-${id}" ${extra}><span class="Core-FormField-labelValue">${label}</span></label><p class="Core-FormField-hint" id="hint-${id}">${hint}</p></div>`;
-    document.getElementById("edge-group").insertAdjacentHTML("beforeend",
-      Object.entries(FLAGS).filter(([, f]) => f.group === "edge").map(([k, f]) => item(k, f.label, f.hint)).join(""));
     document.getElementById("scale-group").insertAdjacentHTML("beforeend",
       Object.entries(FLAGS).filter(([, f]) => f.group === "scale").map(([k, f]) => item(k, f.label, f.hint)).join(""));
     Object.keys(FLAGS).forEach((k) => { document.getElementById("flag-" + k).onchange = (e) => { state.flags[k] = e.target.checked; reload(); }; });
