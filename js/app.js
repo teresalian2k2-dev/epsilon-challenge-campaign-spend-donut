@@ -24,7 +24,7 @@
     context: { label: "Final Design", cards: ["context"] },
     other: { label: "Experimentations", cards: ["sunburst", "zoom", "popover", "split", "arc"] },
   };
-  // Experimentations: how each one works, what I like, where I'd use it, and why I didn't move forward with it
+  // Experimentations: how each one works, what I like, why I didn't move forward with it, and where I'd use it
   const WHY_NOT = {
     sunburst: {
       how: "Every level is drawn at once, one ring per level. Clicking a channel opens its parts in the legend and greys out the other channels.",
@@ -979,8 +979,8 @@
     const why = (w) => `<div class="dv-why">
         <h3>How it works</h3><p>${w.how}</p>
         <h3>What I like</h3><p>${w.like}</p>
-        <h3>Where I'd use it</h3><p>${w.use}</p>
         <h3>Why I didn't move forward</h3><p>${w.why}</p>
+        <h3>Where I'd use it</h3><p>${w.use}</p>
       </div>`;
     host.innerHTML = list.map((opt, i) => `<section class="dv-option" aria-labelledby="opt-${i}-label">
       ${stacked ? `<h2 class="dv-option-title" id="opt-${i}-label">${OPTIONS[opt].label}</h2>${why(WHY_NOT[opt])}` : `<span class="sr-only" id="opt-${i}-label">${OPTIONS[opt].label}</span>`}
