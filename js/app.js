@@ -44,7 +44,7 @@
     },
     arc: {
       how: "An arc grows outside the clicked slice, showing its parts. Each level adds another arc.",
-      why: "Each arc only spans its channel's slice, so a small channel's breakdown is a short strip at the edge of the chart. Every level adds another arc outside, so they get thinner the deeper you go.",
+      why: "Each arc only spans its channel's slice, so a small channel's breakdown is a short strip at the edge of the chart. Every level adds another arc outside, so they get thinner the deeper you go. It's also misleading: only the open channel has an arc, so the others look as if they have nothing inside, even when they do.",
     },
   };
 

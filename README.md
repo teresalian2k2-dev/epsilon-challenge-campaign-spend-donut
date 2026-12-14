@@ -37,7 +37,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 | Zoom in Place | The clicked slice grows into the whole ring and its parts split out. A breadcrumb above the chart goes back. | Once you open a channel, the rest of the chart disappears, so you lose the sense of scale. |
 | Popover | Hovering a channel opens a popover beside it, with its parts as bars. | It only works for one level. Anything deeper has to open inside the popover itself, so drilling further means clicking around in a small floating box instead of the chart. |
 | Split the Slice | Hovering a channel splits its slice into its parts in place, and nothing else moves. Clicking keeps it split. | The parts are squeezed into the slice they come from. A big channel like Email splits fine, but a small one with several parts, like Other, ends up as slivers you can't read or tap. |
-| Outer Arc | An arc grows outside the clicked slice, showing its parts. Each level adds another arc. | Each arc only spans its channel's slice, so a small channel's breakdown is a short strip at the edge of the chart. Every level adds another arc outside, so they get thinner the deeper you go. |
+| Outer Arc | An arc grows outside the clicked slice, showing its parts. Each level adds another arc. | Each arc only spans its channel's slice, so a small channel's breakdown is a short strip at the edge of the chart. Every level adds another arc outside, so they get thinner the deeper you go. It's also misleading: only the open channel has an arc, so the others look as if they have nothing inside, even when they do. |
 
 ## Channels that can't drill down
 
