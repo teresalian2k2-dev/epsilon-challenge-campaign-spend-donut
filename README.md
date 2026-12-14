@@ -31,33 +31,171 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 ### Zoom with Context
 
-#### How it works
+**The idea**
 
-Clicking a channel grows its slice into the full ring, split into its parts. A thin track inside the ring always shows the whole total, with the open channel lit up in its real place. The centre names the open channel, its spend, its share of the level above and its share of the total; pointing at a slice or a legend row shows it there instead. Every percentage in the legend is out of the total, so it reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.
+- Clicking a channel grows its slice into the full ring, split into its parts.
+- A thin track inside the ring always shows the whole total, with the open channel lit up in its real place.
+- The centre shows the open channel, its spend, its share of the level above and of the total. Hovering a slice or legend row shows that one instead.
+- The legend opens like a tree, with the open channel's parts underneath. Every percentage is out of the total.
+- Clicking a grey channel on the track jumps to it. Clicking the lit one, the open legend row, or pressing Esc goes back.
 
-#### What I like
+**What works**
 
-It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.
+- It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale.
+- Every level gets the full ring, so even small channels are easy to read and click.
+- You always know where you are and how to get back.
+- The motion shows where each slice goes.
 
-#### Things to consider
+**Things to consider**
 
-- The track only shows the level directly above. Further up, the legend's open rows show the path.
-- The deeper you go, the thinner the open slice gets on the track: a part that's 2% of the total is a sliver that's hard to see and to point at, so the legend is the dependable way in.
+- The track shows where the open channel sits in the total, not the path to it. The legend's open rows show the path.
+- Deep down, the lit slice on the track gets thin: a part that's 2% of the total is a sliver that's hard to see and to point at, so the legend is the dependable way in.
 - CORE UI's data colours run out after six channels, and the lightest parts are dim in the dark theme.
 
-#### Next steps
+**Ideal use case**
 
-- Test with people three or four levels deep, to see whether the track and the legend's open rows are enough for them to keep track of where they are.
+- A dashboard card where people dig a few levels into one channel but still need to see how it compares to the total.
 
-### The other five
+**What I'd explore with more time**
 
-| | How it works | What I like | Things to consider | Ideal use case |
-|---|---|---|---|---|
-| Sunburst | Every level is drawn at once, one ring per level. Hovering a slice opens its channel's parts in the legend and highlights its row; clicking keeps it open. | It shows every level at once, so the whole picture fits in one glance. Hovering a branch greys out the rest, which makes it easy to follow one channel all the way out. | A channel's parts only get the angle of their own slice, so a small channel with a breakdown turns into slivers too thin to read or tap, and every extra ring makes them thinner. | When every channel is big enough to split, and people want an overview to scan rather than a path to click through, like a summary report. |
-| Breadcrumbs | The clicked slice grows into the whole ring and its parts split out. A breadcrumb above the chart goes back. | It's the simplest to understand. Every level gets the full ring, and the breadcrumb is a pattern people already know. | Once you open a channel, the rest of the chart disappears, so you lose the sense of scale. A breadcrumb inside a dashboard card is also unusual. In CORE UI it's page navigation, so here it looks like it would take you to another page, not move the chart. | Deep hierarchies where the detail at each level matters more than how it compares to the rest, like browsing folders. |
-| Popover | Hovering a channel opens a popover beside it, with its parts as bars. | It's a quick peek. You see the breakdown without leaving the chart, and nothing on the chart moves. | It only works for one level. Anything deeper has to open inside the popover itself, so drilling further means clicking around in a small floating box instead of the chart. | Data with a single level of breakdown, on a desktop dashboard where people hover to preview. |
-| Split the Slice | Clicking a channel splits its slice into its parts in place, and nothing else moves. Several channels can be split at once; clicking one of a channel's parts joins it back up. | The parts appear exactly where their channel was, so it's obvious what they belong to, and nothing else moves. | The parts are squeezed into the slice they come from. A big channel like Email splits fine, but a small one with several parts, like Other, ends up as slivers you can't read or tap. | A few large channels, each with only two or three parts. |
-| Outer Arc | An arc grows outside the clicked slice, showing its parts. Each level adds another arc. | The parts sit right next to their channel, so the link between them is clear, and the base ring never changes. | Each arc only spans its channel's slice, so a small channel's breakdown is a short strip at the edge of the chart. Every level adds another arc outside, so they get thinner the deeper you go. It's also misleading: only the open channel has an arc, so the others look as if they have nothing inside, even when they do. | One level of breakdown on big channels, where there's room around the chart. |
+- Test with people three or four levels deep, to see whether the track and the legend's open rows are enough to keep track of where they are.
+- A second track ring for each level above, to see if it shows the path without crowding the chart.
+- More data colours, or patterns, for more than six channels.
+
+### Sunburst
+
+**The idea**
+
+- Every level is drawn at once, one ring per level.
+- Hovering a slice opens its channel's parts in the legend and highlights its row.
+- Clicking keeps it open.
+
+**What works**
+
+- The whole picture fits in one glance.
+- Hovering a branch greys out the rest, so it's easy to follow one channel all the way out.
+
+**Things to consider**
+
+- A channel's parts only get the angle of their own slice, so a small channel's parts become slivers too thin to read or click.
+- Every extra ring makes them thinner.
+
+**Ideal use case**
+
+- Every channel is big enough to split.
+- People want an overview to scan, not a path to click through, like a summary report.
+
+**What I'd explore with more time**
+
+- Folding tiny parts into an "Other" slice that opens on click.
+- Letting a clicked ring zoom to fill the chart, so deep levels get room.
+
+### Breadcrumbs
+
+**The idea**
+
+- The clicked slice grows into the whole ring and its parts split out.
+- A breadcrumb above the chart goes back.
+
+**What works**
+
+- It's the simplest to understand.
+- Every level gets the full ring.
+- People already know breadcrumbs.
+
+**Things to consider**
+
+- Once a channel is open, the rest of the chart disappears, so the sense of scale is lost.
+- In CORE UI a breadcrumb is page navigation, so inside a card it looks like it would go to another page, not move the chart.
+
+**Ideal use case**
+
+- Deep hierarchies where the detail at each level matters more than how it compares to the rest, like browsing folders.
+
+**What I'd explore with more time**
+
+- A back button in the card header instead of the breadcrumb.
+- Keeping a small preview of the level above, so scale isn't lost.
+
+### Popover
+
+**The idea**
+
+- Hovering a channel opens a popover beside it, with its parts as bars.
+
+**What works**
+
+- It's a quick peek: the breakdown shows without leaving the chart.
+- Nothing on the chart moves.
+
+**Things to consider**
+
+- It only works for one level.
+- Going deeper means clicking around inside a small floating box instead of the chart.
+
+**Ideal use case**
+
+- Data with one level of breakdown.
+- A desktop dashboard where people hover to preview.
+
+**What I'd explore with more time**
+
+- Clicking a bar in the popover to drill down a level inside it.
+- A click or keyboard way to open it, since hover alone doesn't work on touch.
+
+### Split the Slice
+
+**The idea**
+
+- Clicking a channel splits its slice into its parts in place.
+- Several channels can be split at once.
+- Clicking a channel again, or one of its parts, joins it back up.
+
+**What works**
+
+- The parts appear exactly where their channel was, so it's obvious what they belong to.
+- Nothing else moves.
+
+**Things to consider**
+
+- The parts are squeezed into their channel's slice.
+- A big channel like Email splits fine, but a small one with several parts ends up as slivers you can't read or click.
+
+**Ideal use case**
+
+- A few large channels, each with only two or three parts.
+
+**What I'd explore with more time**
+
+- A minimum slice size, so small channels' parts stay readable.
+- A gap or outline around a split channel's parts, so it's clear which belong together.
+
+### Outer Arc
+
+**The idea**
+
+- An arc grows outside the clicked slice, showing its parts.
+- Each level adds another arc.
+
+**What works**
+
+- The parts sit right next to their channel, so the link is clear.
+- The base ring never changes.
+
+**Things to consider**
+
+- Each arc only spans its channel's slice, so a small channel's breakdown is a short strip at the edge.
+- Every level adds another arc outside, each thinner than the last.
+- Only the open channel has an arc, so the others look as if they have nothing inside, even when they do.
+
+**Ideal use case**
+
+- One level of breakdown on big channels, where there's room around the chart.
+
+**What I'd explore with more time**
+
+- Hinting on the ring which channels have parts, so they don't look empty.
+- Letting the arc spread wider than its slice when the channel is small.
 
 ## Channels that can't drill down
 

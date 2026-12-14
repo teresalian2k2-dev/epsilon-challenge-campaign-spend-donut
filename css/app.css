@@ -454,8 +454,8 @@ body { --page-text: var(--coreui-component-primary-text); }
 @media (max-width: 1000px) { .is-split .demo-controls { position: relative; top: 0; } }
 
 /* the explanation card: CORE UI type, h4-size headings (14px bold), 14px body */
-.dv-why { padding: 24px; font-size: 14px; line-height: 20px; color: var(--coreui-component-primary-text); }
-.dv-why h3 { margin: 16px 0 4px; font-size: 14px; line-height: 20px; font-weight: 700; }
-.dv-why h3:first-child { margin-top: 0; }
-.dv-why p { margin: 0; }
-.dv-why ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.dv-why { padding: 24px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; font-size: 14px; line-height: 20px; color: var(--coreui-component-primary-text); }
+@media (max-width: 1200px) { .dv-why { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .dv-why { grid-template-columns: 1fr; } }
+.dv-why h3 { margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 700; }
+.dv-why ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
