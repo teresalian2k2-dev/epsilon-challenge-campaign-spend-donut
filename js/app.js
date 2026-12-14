@@ -60,7 +60,7 @@
 
   // Final design: how it works, what I like, things to consider, and next steps
   const FINAL = {
-    "how": "Clicking a channel grows its slice into the full ring, split into its parts. A thin track inside the ring always shows the whole total, with the open channel lit up in its real place. The centre names the open channel, its spend, its share of the level above and its share of the total; pointing at a slice or a legend row shows it there instead. Every percentage in the legend is out of the total, so it reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
+    "how": "Clicking a channel grows its slice into the full ring, split into its parts. A thin track inside the ring always shows the whole total, with the open channel lit up in its real place. The centre names the open channel, its spend, its share of the level above and its share of the total; pointing at a slice or a legend row shows it there instead, so the card needs no tooltip. Every percentage in the legend is out of the total, so it reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
     "like": "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.",
     "consider": [
       "The track only shows the level directly above. Further up, the legend's open rows show the path.",
@@ -546,7 +546,7 @@
   function centreNode() {
     if (state.option === "popover") return null;
     if (state.option === "sunburst" && state.hover) return node(state.hover);
-    // Zoom with Context: pointing at a slice or a legend row shows it in the centre (slices keep their tooltip too)
+    // Zoom with Context: no tooltip; pointing at a slice or a legend row shows it in the centre
     if (state.option === "context" && state.hover) return node(state.hover);
     if (state.drilled) return node(state.drilled);
     if (state.option === "split" && splitHoverId) return node(splitHoverId);
@@ -554,6 +554,7 @@
   }
 
   let centreAnim = 0, centreShown = null;
+  let centreMsg = null, centreMsgTimer = 0; // Zoom with Context: "No further breakdown available", shown in the centre
   function renderCentre() {
     const box = card.querySelector(".centre"); if (!box) return;
     const D = centreNode(), T = total();
@@ -571,7 +572,8 @@
     // a channel's level above is the total, so it gets the one line
     const of = box.querySelector(".centre-of");
     of.innerHTML = state.option === "context" && D
-      ? (D.parent ? `<span>${pct(D.value, D.parent.value)} of ${D.parent.name}</span>` : "") + `<span>${pct(D.value, total())} of Total</span>` : "";
+      ? (D.parent ? `<span>${pct(D.value, D.parent.value)} of ${D.parent.name}</span>` : "") + `<span>${pct(D.value, total())} of Total</span>`
+        + (centreMsg && centreMsg.id === D.id ? `<span class="centre-msg">${centreMsg.msg}</span>` : "") : "";
     // count the number between values (motion explains the change)
     const el = box.querySelector(".centre-value"), from = centreShown == null ? value : centreShown, t0 = performance.now(), dur = state.reduced ? 0 : MS.medium;
     cancelAnimationFrame(centreAnim);
@@ -656,7 +658,6 @@
     return { x: box.left - cb.left + (C + (a.dx || 0) + Math.cos(m) * r) * s, y: box.top - cb.top + (C + (a.dy || 0) + Math.sin(m) * r) * s, m };
   }
   // CORE UI data-viz tooltip: colour bar, bold value, (percent), then the path ("Email | Promotional | Black Friday").
-  // Zoom with Context: no percent (the centre shows the shares) and its parts list their spend
   function tipHTML(key, message) {
     const n = node(key);
     // Breadcrumbs: the breadcrumb above the chart already shows the trail, so the tooltip names just the slice
@@ -678,7 +679,7 @@
     return `<span class="tip-bar" style="background:${swatch(n)}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b>${state.option === "context" ? "" : ` <span>(${pct(n.value, shareOf(n))})</span>`}</div><div class="tip-path">${path}</div>${extra}</div>`;
   }
   function showTip(key, message, sticky) {
-    if (state.option === "sunburst") return hideTip(); // the centre does this job in the sunburst
+    if (state.option === "sunburst" || state.option === "context") return hideTip(); // the centre does this job here
     const tip = card.querySelector(".dv-tip"); if (!tip || !key || !engine.cur.has(key)) return hideTip();
     if (state.option === "popover" && state.drilled === key && !message) return hideTip();
     tip.innerHTML = tipHTML(key, message);
@@ -913,6 +914,14 @@
   // The sunburst has no tooltip; there the centre already shows the slice you clicked.
   function reject(key, msg) {
     if (state.option === "sunburst") return;
+    if (state.option === "context") {
+      // no tooltip: the message shows under the numbers in the centre for a moment
+      clearTimeout(centreMsgTimer); centreMsg = { id: node(key).id, msg };
+      if (state.hover !== key) { state.hover = key; renderArcs(MS.superFast); }
+      renderCentre();
+      centreMsgTimer = setTimeout(() => { centreMsg = null; renderCentre(); }, 1800);
+      return;
+    }
     // Zoom with Context: a channel that's only on the track (Search, while Email is open) shows it there
     if (!engine.cur.has(key) && engine.cur.has(TRACK_KEY + key)) key = TRACK_KEY + key;
     showTip(key, msg, true);

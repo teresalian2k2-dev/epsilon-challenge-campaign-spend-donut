@@ -201,6 +201,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .centre-of { font-size: 12px; line-height: 16px; color: var(--coreui-component-secondary-text); max-width: 120px; margin-top: 4px; animation: fade-up var(--timing-fast) var(--easing-out) both; }
 .centre-of:empty { display: none; }
 .centre-of span { display: block; white-space: nowrap; }
+.centre-of .centre-msg { white-space: normal; max-width: 112px; margin: 4px auto 0; color: var(--coreui-component-primary-text); }
 
 /* ---------- Legend: CORE UI Data Viz Legend (vertical) ----------
    Items 24px tall, padding 3px 8px 3px 4px, 8px apart, 4px radius; a 16px dot with a 4px halo;
