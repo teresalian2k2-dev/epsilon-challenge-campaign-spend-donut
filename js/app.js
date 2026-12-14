@@ -524,7 +524,8 @@
   // CORE UI data-viz tooltip: colour bar, bold value, (percent), then the path ("Email | Promotions | Black Friday").
   function tipHTML(key, message) {
     const n = node(key);
-    const path = lineage(n).map((x) => x.name).join(" | ");
+    // zoom: the breadcrumb above the chart already shows the trail, so the tooltip names just the slice
+    const path = state.option === "zoom" ? n.name : lineage(n).map((x) => x.name).join(" | ");
     const list = () => `<ul>${n.children.map((k) => `<li><span>${k.name}</span><span>${pct(k.value, n.value)}</span></li>`).join("")}</ul>`;
     let extra = "";
     if (message) extra = `<div class="tip-hint">${message}</div>`;
