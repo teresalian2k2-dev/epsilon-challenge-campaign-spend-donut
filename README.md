@@ -116,4 +116,4 @@ Then go to http://localhost:5173.
 - `index.html`: the page.
 - `css/coreui-tokens.css`: CORE UI tokens.
 - `css/app.css`: card and page styles, built on those tokens.
-- `js/app.js`: data, the arc animation engine, and the five interactions, as a card factory so several cards can run on one tab.
+- `js/app.js`: data, the arc animation engine, and the six interactions, as a card factory so several cards can run on one tab.
