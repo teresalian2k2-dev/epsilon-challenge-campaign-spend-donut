@@ -499,6 +499,7 @@
   }
 
   function renderAll(force) {
+    card.classList.toggle("is-sunburst", state.option === "sunburst");
     renderPath(); renderCentre(); renderLegend(force); renderArcs(); renderPopover(); syncPanel();
   }
 
