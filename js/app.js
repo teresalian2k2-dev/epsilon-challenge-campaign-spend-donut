@@ -24,7 +24,7 @@
   // The other designs: how each one works, what I like, things to consider, and its ideal use case
   const WHY_NOT = {
     sunburst: {
-      how: "Every level is drawn at once, one ring per level. Clicking a channel opens its parts in the legend and greys out the other channels.",
+      how: "Every level is drawn at once, one ring per level. Hovering a slice opens its channel's parts in the legend and highlights its row; clicking keeps it open and greys out the other channels.",
       like: "It shows every level at once, so the whole picture fits in one glance. Hovering a branch greys out the rest, which makes it easy to follow one channel all the way out.",
       use: "When every channel is big enough to split, and people want an overview to scan rather than a path to click through, like a summary report.",
       why: "A channel's parts only get the angle of their own slice, so a small channel with a breakdown turns into slivers too thin to read or tap, and every extra ring makes them thinner.",
@@ -585,7 +585,9 @@
     // other options (Zoom with Context and the sunburst included): channels, with the one you clicked open underneath.
     // In Zoom with Context the legend is the way back: clicking an open row's caret again closes it, a level up.
     // The brief drills on click, so in the sunburst a click opens a channel's parts in the legend.
-    const open = new Set(state.option === "popover" ? [] : lineage(D).map((n) => n.id));
+    // sunburst: hovering a channel (or one of its parts) opens it in the legend; otherwise the clicked one stays open
+    const openNode = state.option === "sunburst" ? node(sunOpen) || D : D;
+    const open = new Set(state.option === "popover" ? [] : lineage(openNode).map((n) => n.id));
     const add = (list, depth) => list.forEach((n) => { const r = row(n, depth); rows.push(r); if (open.has(n.id) && drillable(n) && !(state.option === "sunburst" && depth + 1 >= SUN_MAX)) { r.expanded = true; add(n.children, depth + 1); } });
     add(state.data.channels, 0);
     return { rows };
@@ -595,7 +597,7 @@
   function renderLegend(force) {
     const box = card.querySelector(".dv-legend"); if (!box) return;
     const { rows } = legendRows();
-    const sig = state.option + "|" + state.drilled + "|" + JSON.stringify(state.flags) + "|" + state.narrow;
+    const sig = state.option + "|" + state.drilled + "|" + JSON.stringify(state.flags) + "|" + state.narrow + "|" + (state.option === "sunburst" ? sunOpen : "");
     if (sig !== legendSig || force) {
       const changedLevel = legendSig.split("|")[1] !== String(state.drilled) && isZoom();
       legendSig = sig;
@@ -619,7 +621,7 @@
         b.onblur = () => leaveHover();
       });
       if (focused) { const f = box.querySelector(`[data-key="${focused}"]`); if (f) f.focus({ preventScroll: true }); }
-      alignSunburst(box, !state.drilled);
+      alignSunburst(box, !(node(sunOpen) || node(state.drilled)));
     }
     // highlight only (no rebuild)
     const G = focusGroup();
@@ -816,6 +818,9 @@
   // Popover option: hovering a channel that has a breakdown opens its popover (no click needed).
   let popCloseTimer = 0, popHovered = false, suppressKey = null; // suppressKey: closed with Esc, stays closed until you move on
   let hoverFromLegend = false;
+  // sunburst: what the legend shows open. It follows the hover, but waits a moment before closing,
+  // so you can move from a slice across to its parts in the legend.
+  let sunOpen = null, sunTimer = 0;
   // Leaving a slice or legend row clears the hover a moment later ($timingSuperFast), so crossing
   // the gap between two rows or slices goes straight from one to the next without flashing back.
   let leaveTimer = 0;
@@ -824,6 +829,14 @@
     if (key) clearTimeout(leaveTimer);
     if (state.hover === key) return;
     state.hover = key; hoverFromLegend = !!anchorEl;
+    if (state.option === "sunburst") {
+      clearTimeout(sunTimer);
+      const hn = node(key);
+      // a channel or part with a breakdown opens; a part without one keeps its parent open
+      // only the chart opens it: pointing at legend rows keeps it as it is, so rows never shift under the pointer
+      if (hn && !anchorEl) sunOpen = drillable(hn) ? hn.id : hn.parent ? hn.parent.id : null;
+      else sunTimer = setTimeout(() => { if (!state.hover) { sunOpen = null; renderLegend(); } }, MS.medium);
+    }
     if (state.option === "sunburst" && key && !anchorEl) {
       // hovering a slice brings its row into view in the scrolling legend (without scrolling the page)
       const list = card.querySelector(".lg-list.is-scroll"), r = list && list.querySelector(`[data-key="${key}"]`);
@@ -940,7 +953,7 @@
   }, on);
   window.addEventListener("resize", () => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, on);
 
-  const resetState = () => { state.drilled = null; state.prevDrilled = null; state.hover = null; legendSig = ""; };
+  const resetState = () => { sunOpen = null; clearTimeout(sunTimer); state.drilled = null; state.prevDrilled = null; state.hover = null; legendSig = ""; };
   const api = {
     el: card, back, closeTable,
     reload() { state.data = makeData(settings.status, settings.flags); resetState(); state.table = false; openRows.clear(); renderContent(); },
@@ -949,7 +962,7 @@
       card.classList.toggle("is-narrow", settings.narrow); legendSig = ""; renderAll(true);
       setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, MS.medium + 20);
     },
-    destroy() { ac.abort(); cancelAnimationFrame(engine.raf); cancelAnimationFrame(centreAnim); clearTimeout(popCloseTimer); clearTimeout(tipTimer); clearTimeout(leaveTimer); closeTable(); },
+    destroy() { ac.abort(); cancelAnimationFrame(engine.raf); cancelAnimationFrame(centreAnim); clearTimeout(popCloseTimer); clearTimeout(sunTimer); clearTimeout(tipTimer); clearTimeout(leaveTimer); closeTable(); },
   };
   ["pointerenter", "focusin"].forEach((ev) => card.addEventListener(ev, () => (activeCard = api)));
   renderCard();
