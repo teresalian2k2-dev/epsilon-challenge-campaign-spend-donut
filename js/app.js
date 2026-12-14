@@ -60,7 +60,7 @@
 
   // Final design: how it works, what I like, things to consider, and next steps
   const FINAL = {
-    "how": "Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the level above, and that level is a link back. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
+    "how": "Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the level above. Pointing at that share turns it into “‹ Back to Total” and lights up the track, so it's clear it moves the chart, not the page. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
     "like": "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.",
     "consider": [
       "The track only shows the level directly above. Further up, you rely on the link in the centre.",
@@ -367,7 +367,7 @@
           const track = D ? levelItems(D.parent) : [], tAng = D ? levelAngles(D.parent) : {};
           track.forEach((n) => {
             const a = arc(n, tAng[n.id], TRACK); a.key = TRACK_KEY + n.id; a.drillable = n === D || drillable(n);
-            if (n !== D && H !== a.key) grey(a);
+            if (n !== D && H !== a.key && !state.upPreview) grey(a); // pointing at the way back lights the track up
             arcs.push(a);
           });
           const zEnter = enter, zExit = exit, goingIn = D && P === D.parent, comingBack = P && P.parent === D;
@@ -562,12 +562,22 @@
     // Zoom with Context reads top-down, name first: Email, $100K, 40% of Total (the page order
     // matches what's on screen, so a screen reader reads it the same way)
     if (state.option === "context") box.prepend(lab); else box.querySelector(".centre-line").after(lab);
-    // Zoom with Context: "40% of Total" under the name, and the level above is a link back to it
+    // Zoom with Context: "40% of Total" under the name, and the level above is a way back to it.
+    // So it can't be mistaken for a link to another page, pointing at it (or focusing it) shows what it does:
+    // the line turns into "‹ Back to Total" and the track lights up, the level it goes back to.
     const of = box.querySelector(".centre-of");
     if (state.option === "context" && D) {
-      of.innerHTML = `${pct(D.value, shareOf(D))} of <button type="button" class="centre-up">${D.parent ? D.parent.name : "Total"}</button>`;
-      of.querySelector(".centre-up").onclick = () => back();
-    } else of.innerHTML = "";
+      const up = D.parent ? D.parent.name : "Total";
+      of.innerHTML = `<button type="button" class="centre-up" aria-label="Back to ${up}">
+          <span class="up-read" aria-hidden="true">${pct(D.value, shareOf(D))} of <span class="up-link">${up}</span></span>
+          <span class="up-act" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M7.7 2.3 4 6l3.7 3.7 1-1L6 6l2.7-2.7-1-1Z"/></svg>Back to ${up}</span>
+        </button>`;
+      const b = of.querySelector(".centre-up");
+      const preview = (on) => { if (state.upPreview === on) return; state.upPreview = on; renderArcs(MS.fast); };
+      b.onclick = () => { state.upPreview = false; back(); };
+      b.onmouseenter = b.onfocus = () => preview(true);
+      b.onmouseleave = b.onblur = () => preview(false);
+    } else { of.innerHTML = ""; state.upPreview = false; }
     // count the number between values (motion explains the change)
     const el = box.querySelector(".centre-value"), from = centreShown == null ? value : centreShown, t0 = performance.now(), dur = state.reduced ? 0 : MS.medium;
     cancelAnimationFrame(centreAnim);

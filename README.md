@@ -27,7 +27,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 ### How it works
 
-Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the level above, and that level is a link back. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.
+Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the level above. Pointing at that share turns it into “‹ Back to Total” and lights up the track, so it's clear it moves the chart, not the page. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.
 
 ### What I like
 
