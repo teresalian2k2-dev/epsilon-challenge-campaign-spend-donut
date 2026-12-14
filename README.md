@@ -13,7 +13,7 @@ The data is the brief's sample: $250K total, with Email $100K (Promotional $55K,
 The page is laid out like a CORE UI component page: tabs, then demo boxes, each with a theme select, the card on the left and its own controls on the right.
 
 - **Theme** (the select above each demo box) switches that box's card and controls between CORE UI's Light and Dark themes. Chart colours fade to the dark data-viz sequence.
-- **Tabs** (top): **Final Design** (Zoom with Context) and **Experimentations**, which gives each of the other five its own demo box, under a card saying how it works, what it breaks, the edge cases it breaks, and why the final design does it better. The arrow keys move between tabs.
+- **Tabs** (top): **Final Design** (Zoom with Context) and **Experimentations**, which gives each of the other five its own demo box, under a card saying how it works and why I didn't move forward with it. The arrow keys move between tabs.
 - **Each demo box has its own controls**, so one experiment can be set up without changing the others.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
@@ -31,13 +31,13 @@ The URL updates as you click (for the first box on the tab), so a state can be s
 
 ## Experimentations (not moved forward)
 
-| | How it drills | Why it wasn't moved forward |
+| | How it works | Why I didn't move forward |
 |---|---|---|
-| Sunburst | Every channel and its parts are always on screen in the rings. Clicking a channel (in the chart or the legend) opens it: its parts open under it in the legend, and the other channels grey out so its rings stand out (CORE UI's selectable radial marks the clicked segment but keeps the rest in colour; drilling is a bigger change, so this goes further). There's no hover tooltip: hovering a slice keeps it and its own parts in colour, greys out everything else in the rings (its parents included) while the legend keeps its colours, highlights its row, and shows its value, share and name in the centre, so nothing covers the rings. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $250K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; Multi-level uses all 4, and the card never draws more than 4 | Clicking a channel doesn't take you anywhere: the rings already show every level, so the click only opens the legend, which reads more like a highlight than the drill-down the brief asks for. With four levels the outer rings get thin, and small slices are hard to point at, especially on touch. |
-| Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked. The breadcrumb or Esc goes back | Once a channel opens, the other channels leave the chart. Nothing on the card shows how big the open channel is next to the rest, so people lose the whole picture. Zoom with Context keeps the rest as a thin track inside the ring. |
-| Popover | Hovering the slice opens a popover beside it with the breakdown, no click needed | It opens on hover, so it pops up as people move across the chart and covers the legend. Touch screens have no hover, so it needs a second way in. |
-| Split the Slice | Hovering the slice divides it into its parts in place, and nothing else moves. Click to keep it split | The parts have to fit inside the slice's own angle, so a small channel splits into slivers too thin to read or point at. |
-| Outer Arc | An arc grows out of the slice showing its parts | Each level adds another arc outside the ring, so the chart needs empty space around it, and by the third level the arcs are thin and hard to point at. The sunburst shows the same layers more clearly. |
+| Sunburst | Every level is drawn at once, one ring per level. Clicking a channel opens its parts in the legend and greys out the other channels. | A channel's parts only get the angle of their own slice, so a small channel with a breakdown turns into slivers too thin to read or tap, and every extra ring makes them thinner. Clicking also just opens the legend, so it never feels like you went anywhere. |
+| Zoom in Place | The clicked slice grows into the whole ring and its parts split out. A breadcrumb above the chart goes back. | Once you open a channel, the rest of the chart disappears, so you lose how big it is next to the others. Getting to another channel means going back to the top first. Zoom with Context fixes both with the track inside the ring. |
+| Popover | Hovering a channel opens a popover beside it, with its parts as bars. | It opens on hover, so popovers keep popping up as you move across the chart, and they cover the legend. Touch screens have no hover, so it needs a second way in. |
+| Split the Slice | Hovering a channel splits its slice into its parts in place, and nothing else moves. Clicking keeps it split. | The parts are squeezed into the slice they come from. A big channel like Email splits fine, but a small one with several parts, like Other, ends up as slivers you can't read or tap. |
+| Outer Arc | An arc grows outside the clicked slice, showing its parts. Each level adds another arc. | Each arc only spans its channel's slice, so a small channel's breakdown is a short strip at the edge of the chart. Every level adds another arc outside, so they get thinner the deeper you go. |
 
 ## Channels that can't drill down
 

@@ -24,78 +24,27 @@
     context: { label: "Final Design", cards: ["context"] },
     other: { label: "Experimentations", cards: ["sunburst", "zoom", "popover", "split", "arc"] },
   };
-  // Experimentations: for each one, how it works, what it breaks, the edge cases it breaks,
-  // and why the final design (Zoom with Context) handles it better
+  // Experimentations: how each one works, and why I didn't move forward with it
   const WHY_NOT = {
     sunburst: {
       how: "Every level is drawn at once, one ring per level. Clicking a channel opens its parts in the legend and greys out the other channels.",
-      breaks: [
-        "The click doesn't drill down. Nothing on the chart changes level; only the legend opens, so it reads as a highlight rather than the drill-down the brief asks for.",
-        "Every percentage is of the total, so Promotional reads 22% of $250K, not 55% of Email. The share people usually want, of the channel they opened, isn't shown.",
-        "Hovering takes over the centre, so the total disappears whenever the pointer is on the chart.",
-      ],
-      edges: [
-        ["Multi-level", "Four rings share the space, so the outer rings are thin. CORE UI allows four levels at most, so a fifth can't be drawn at all."],
-        ["Many small channels", "Out of home ($1K) is a sliver of Other's sliver, too small to point at."],
-        ["Touch", "Thin outer rings are hard targets for a finger."],
-        ["Narrow width", "With a channel open, the legend grows long and has to scroll."],
-      ],
-      better: "Zoom with Context shows one level at a time across the full ring, so every slice stays easy to read and hit at any depth. The level above stays on screen as the track, instead of as more rings.",
+      why: "A channel's parts only get the angle of their own slice, so a small channel with a breakdown turns into slivers too thin to read or tap, and every extra ring makes them thinner. Clicking also just opens the legend, so it never feels like you went anywhere.",
     },
     zoom: {
       how: "The clicked slice grows into the whole ring and its parts split out. A breadcrumb above the chart goes back.",
-      breaks: [
-        "Once a channel opens, the other channels leave the chart. Nothing shows how big the open channel is next to the rest, so people lose the whole picture.",
-        "Moving from Email to Paid Social takes two clicks: back to the top, then in again.",
-        "The breadcrumb row comes and goes above the chart, so the card has a blank strip at the top level.",
-      ],
-      edges: [
-        ["Multi-level", "Three levels down, only the breadcrumb says where you are. Nothing on the chart shows how Black Friday fits into Email or the total."],
-        ["Single child", "Paid Social opens to one full ring of Meta, and the chart gives no sense of how big Paid Social itself is."],
-      ],
-      better: "Zoom with Context zooms the same way, but keeps the level above as a track inside the ring. You can see the open channel's share at a glance and jump straight to a neighbour. The centre's link back replaces the breadcrumb, so the card's height never changes.",
+      why: "Once you open a channel, the rest of the chart disappears, so you lose how big it is next to the others. Getting to another channel means going back to the top first. Zoom with Context fixes both with the track inside the ring.",
     },
     popover: {
       how: "Hovering a channel opens a popover beside it, with its parts as bars.",
-      breaks: [
-        "It opens on hover, so popovers flash open and shut as the pointer crosses the chart.",
-        "The popover covers the legend or whatever sits next to the chart.",
-        "The chart itself never changes. The breakdown lives in a second piece of UI beside it.",
-      ],
-      edges: [
-        ["Touch", "There's no hover on touch screens, so it needs a second way in."],
-        ["Multi-level", "Deeper levels open inside the popover with their own breadcrumb, like a small app inside a tooltip."],
-        ["Narrow width", "There's little room beside the chart, so the popover covers the card."],
-        ["Keyboard", "Focus has to move into a floating layer and back out again."],
-      ],
-      better: "Zoom with Context opens on click, puts the breakdown in the chart and legend themselves, and covers nothing.",
+      why: "It opens on hover, so popovers keep popping up as you move across the chart, and they cover the legend. Touch screens have no hover, so it needs a second way in.",
     },
     split: {
       how: "Hovering a channel splits its slice into its parts in place, and nothing else moves. Clicking keeps it split.",
-      breaks: [
-        "The parts have to fit inside the slice's own angle, so they're only ever as big as their channel allows.",
-        "The slice changes shape under the pointer as you hover.",
-      ],
-      edges: [
-        ["Many small channels", "Other (4% of the ring) splits into four slivers, the smallest 0.4% of the circle, too thin to read or point at."],
-        ["Multi-level", "Each level splits an already thin part again, into thinner slivers still."],
-        ["Single child", "Paid Social splits into just Meta, so nothing visibly changes."],
-        ["Touch", "There's no hover on touch screens."],
-      ],
-      better: "In Zoom with Context the parts get the whole ring, so even the smallest one is readable and easy to hit.",
+      why: "The parts are squeezed into the slice they come from. A big channel like Email splits fine, but a small one with several parts, like Other, ends up as slivers you can't read or tap.",
     },
     arc: {
       how: "An arc grows outside the clicked slice, showing its parts. Each level adds another arc.",
-      breaks: [
-        "Every new level squeezes the rings thinner, because the arcs and the ring have to share the chart's width.",
-        "The arcs sit at the slice's own angle, so a small channel gets small arcs.",
-      ],
-      edges: [
-        ["Multi-level", "By the third level the arcs are thin and hard to point at."],
-        ["Many small channels", "Other's arc is a short strip outside a 4% slice."],
-        ["Touch", "Thin arcs are hard targets for a finger."],
-      ],
-      better: "Zoom with Context keeps the chart and its ring the same size at every level, with the level above tucked inside as a track.",
+      why: "Each arc only spans its channel's slice, so a small channel's breakdown is a short strip at the edge of the chart. Every level adds another arc outside, so they get thinner the deeper you go.",
     },
   };
 
@@ -1096,12 +1045,10 @@
     if (!l.closest(".Core-Select").contains(e.target)) { l.hidden = true; l.parentElement.querySelector(".theme-btn").setAttribute("aria-expanded", false); }
   }));
 
-  // Experimentations: what each one is, what it breaks, the edge cases it breaks, and why the final design does better
+  // Experimentations: how each one works, and why I didn't move forward with it
   const why = (w) => `<div class="dv-why">
-      <p class="dv-why-how">${w.how}</p>
-      <h3>What it breaks</h3><ul>${w.breaks.map((b) => `<li>${b}</li>`).join("")}</ul>
-      <h3>Edge cases it breaks</h3><ul>${w.edges.map(([k, b]) => `<li><b>${k}:</b> ${b}</li>`).join("")}</ul>
-      <h3>Why the final design does it better</h3><p>${w.better}</p>
+      <h3>How it works</h3><p>${w.how}</p>
+      <h3>Why I didn't move forward</h3><p>${w.why}</p>
     </div>`;
 
   // Build the tab: Final Design is one demo box; Experimentations stacks one per experiment, each under its card

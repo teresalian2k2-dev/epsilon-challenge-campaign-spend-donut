@@ -433,15 +433,13 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 
 /* ---------------------------------------------------------------- Experimentations tab
    Each experiment in its own demo box (own theme and controls), under its name (CORE UI h2) and a card
-   saying how it works, what it breaks, the edge cases it breaks, and why the final design does it better. */
+   saying how it works and why I didn't move forward with it. */
 .demos { display: grid; gap: 64px; }
 .exp { display: grid; gap: 16px; }
 .dv-stack { display: flex; flex-direction: column; align-items: center; width: 100%; }
 .dv-option-title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: var(--coreui-component-primary-text); }
 /* the explanation card: CORE UI type, h4-size headings (14px bold), 14px body */
 .dv-why { padding: 24px; background: var(--coreui-card-primary-background); border: 1px solid var(--coreui-card-primary-border); border-radius: var(--radius); font-size: 14px; line-height: 20px; color: var(--coreui-component-primary-text); }
-.dv-why-how { margin: 0 0 16px; color: var(--coreui-component-secondary-text); }
 .dv-why h3 { margin: 16px 0 4px; font-size: 14px; line-height: 20px; font-weight: 700; }
-.dv-why ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 .dv-why p { margin: 0; }
-.dv-why b { font-weight: 700; }
+.dv-why h3:first-child { margin-top: 0; }
