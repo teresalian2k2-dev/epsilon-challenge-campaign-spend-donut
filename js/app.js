@@ -628,7 +628,7 @@
     // highlight only (no rebuild)
     const G = focusGroup();
     box.querySelectorAll(".lg-row").forEach((b) => {
-      const n = node(b.dataset.key), inG = G && top(n) === G, isHover = state.hover === b.dataset.key;
+      const n = node(b.dataset.key), inG = G && top(n) === G, isHover = state.hover === b.dataset.key || state.hover === TRACK_KEY + b.dataset.key; // a track slice lights its row too
       if (isZoom()) {
         b.classList.toggle("is-active", isHover);
         b.classList.toggle("is-dim", false);
