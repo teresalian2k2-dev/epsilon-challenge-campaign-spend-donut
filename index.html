@@ -23,7 +23,19 @@
     <div class="Core-Tabs" role="tablist" aria-label="Interaction" id="option-tabs"></div>
 
     <section class="demo" role="tabpanel" id="demo-panel">
-      <div class="demo-frame">
+      <!-- CORE UI Select (single): theme for the demo frame, like the CORE UI component pages -->
+      <div class="Core-Select demo-theme" id="theme-select">
+        <button type="button" class="Core-Select-button" id="theme-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-list" aria-label="Theme">
+          <span class="Core-Select-buttonText">Light Theme</span>
+          <svg class="Core-Select-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 13.1H6.4a.8.8 0 0 0-.6 1.4l5.6 5.6a.8.8 0 0 0 1.2 0l5.6-5.6a.8.8 0 0 0-.6-1.4Z"/><path d="M17.6 10.9H6.4a.8.8 0 0 1-.6-1.4l5.6-5.6a.8.8 0 0 1 1.2 0l5.6 5.6a.8.8 0 0 1-.6 1.4Z"/></svg>
+        </button>
+        <ul class="Core-Select-panel" id="theme-list" role="listbox" aria-label="Theme" hidden>
+          <li class="Core-Option" role="option" data-theme="light" tabindex="-1">Light Theme</li>
+          <li class="Core-Option" role="option" data-theme="dark" tabindex="-1">Dark Theme</li>
+        </ul>
+      </div>
+
+      <div class="demo-frame Core-Theme--Light" id="demo-frame">
         <div class="demo-preview">
           <article class="dv-card" id="card" aria-labelledby="card-title">
             <!-- filled by js/app.js -->

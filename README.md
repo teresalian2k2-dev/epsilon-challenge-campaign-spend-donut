@@ -10,6 +10,7 @@ This prototype compares five ways to drill down, each tested against the same ed
 
 The page is laid out like a CORE UI component page: a tab for each interaction, then a demo frame with the card on the left and the controls on the right.
 
+- **Theme** (the select above the demo) switches the card and controls between CORE UI's Light and Dark themes. Chart colours fade to the dark data-viz sequence.
 - **Tabs** (top) switch between the five ideas. The arrow keys move between tabs.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases and checks only apply to loaded data, so they're disabled otherwise, with a note saying why.
@@ -18,7 +19,7 @@ The page is laid out like a CORE UI component page: a tab for each interaction, 
   - **Card Width:** a wide slot (legend on the right) or a narrow slot (legend below).
   - **Modifiers › Reduced motion:** shortens every animation to a fade.
 
-The URL updates as you click, so any state can be shared as a link, for example `#option=sunburst&cases=multi,many`.
+The URL updates as you click, so any state can be shared as a link, for example `#option=sunburst&cases=multi,many&theme=dark`.
 
 ## The five interactions
 
@@ -65,12 +66,12 @@ Display and Search have no breakdown. All five ideas handle them the same way:
 
 ## CORE UI in this prototype
 
-- **Tokens:** `css/coreui-tokens.css`, taken from the CORE UI Storybook stylesheet. The page uses the `Core-Theme--Light` theme.
+- **Tokens:** `css/coreui-tokens.css`, taken from the CORE UI Storybook stylesheet. The demo frame uses `Core-Theme--Light` or `Core-Theme--Dark`.
 - **Colours:** channels use the categorical data-viz sequence (`--theme_data-sequence-1_color-1` to `-6`). Like the CORE UI sunburst, a channel's parts all share one lighter tint of the channel's colour and are separated by white gaps, so they always read as belonging to that channel.
 - **Chart:** the ring is 20% of the radius, which is CORE UI radial's default `barWidth`.
 - **Type:** Source Sans 3 for the UI and Montserrat for the page title.
 - **Motion:** `$easingStandard` (cubic-bezier(0.4, 0, 0.2, 1)), with durations of 100, 200, 300 and 400ms.
-- **Components:** Tab, Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table and Empty State. The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
+- **Components:** Tab, Select, Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table and Empty State. The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
 
 ### Checklist for All Apps
 

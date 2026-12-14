@@ -61,8 +61,8 @@
 
   // ---------------------------------------------------------------- colour helpers (tokens -> rgb, for tweening)
   const probe = document.createElement("span");
-  probe.style.display = "none"; document.body.appendChild(probe);
-  const colourCache = {};
+  probe.style.display = "none"; document.getElementById("demo-frame").appendChild(probe); // resolve inside the themed frame
+  let colourCache = {};
   function rgb(expr) {
     if (!expr.includes("(")) expr = `var(${expr})`; // bare token name
     if (colourCache[expr]) return colourCache[expr];
@@ -92,6 +92,7 @@
     status: STATUSES[params.get("status")] ? params.get("status") : "ok",
     flags: Object.fromEntries(Object.keys(FLAGS).map((k) => [k, (params.get("cases") || "").split(",").includes(k)])),
     narrow: params.get("width") === "narrow",
+    theme: params.get("theme") === "dark" ? "dark" : "light",
     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
     data: null,
     drilled: null,     // id of the node that is open (zoom: the level you're looking at)
@@ -229,7 +230,7 @@
   function layout() {
     const D = node(state.drilled), P = node(state.prevDrilled);
     const H = state.hover, HN = node(H), G = focusGroup();
-    const grey = (a) => { a.col = rgb("--dv-crystal-dark"); a.hatch = false; return a; };
+    const grey = (a) => { a.col = rgb("--dv-muted"); a.hatch = false; return a; };
     const dim = (a) => { if (G && top(a.data) !== G) grey(a); return a; };
     const lift = (a) => { if (H === a.key) a.r1 += 4; return a; };
     const arcs = [];
@@ -370,7 +371,7 @@
         <div class="chart">
           <svg viewBox="0 0 240 240" role="img" aria-label="Donut chart of campaign spend by channel">
             <defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="5" height="5" fill="var(--dv-crystal-light)"/><rect width="2" height="5" fill="var(--dv-crystal-dark)"/></pattern></defs>
+              <rect width="5" height="5" fill="var(--dv-muted-light)"/><rect width="2" height="5" fill="var(--dv-muted)"/></pattern></defs>
             <g class="arcs"></g>
           </svg>
           <div class="centre" aria-live="polite"><div class="centre-value"></div><div class="centre-label"></div><div class="centre-extra"></div></div>
@@ -743,7 +744,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (state.menu) { toggleMenu(false); card.querySelector("#menu-btn").focus(); return; }
-      if (!e.target.closest || !e.target.closest(".demo-controls, .Core-Tabs")) back();
+      if (!e.target.closest || !e.target.closest(".demo-controls, .Core-Tabs, .Core-Select")) back();
       return;
     }
     if (!card.contains(e.target)) return;
@@ -825,13 +826,40 @@
   }
   const saveHash = () => {
     const on = Object.keys(FLAGS).filter((k) => state.flags[k]);
-    history.replaceState(null, "", `#option=${state.option}${state.status !== "ok" ? "&status=" + state.status : ""}${on.length ? "&cases=" + on.join(",") : ""}${state.narrow ? "&width=narrow" : ""}`);
+    history.replaceState(null, "", `#option=${state.option}${state.status !== "ok" ? "&status=" + state.status : ""}${on.length ? "&cases=" + on.join(",") : ""}${state.narrow ? "&width=narrow" : ""}${state.theme === "dark" ? "&theme=dark" : ""}`);
   };
 
   const rm = document.getElementById("reduced-motion");
   rm.checked = state.reduced;
   rm.onchange = () => { state.reduced = rm.checked; document.body.classList.toggle("reduced", state.reduced); };
   document.body.classList.toggle("reduced", state.reduced);
+
+  // ---------------------------------------------------------------- theme (CORE UI Select)
+  const frame = document.getElementById("demo-frame");
+  const themeBtn = document.getElementById("theme-btn"), themeList = document.getElementById("theme-list");
+  const THEMES = { light: "Light Theme", dark: "Dark Theme" };
+  function setTheme(t, first) {
+    state.theme = t;
+    frame.classList.toggle("Core-Theme--Light", t === "light"); frame.classList.toggle("Core-Theme--Dark", t === "dark");
+    themeBtn.querySelector(".Core-Select-buttonText").textContent = THEMES[t];
+    themeList.querySelectorAll(".Core-Option").forEach((o) => { const on = o.dataset.theme === t; o.classList.toggle("is-selected", on); o.setAttribute("aria-selected", on); });
+    colourCache = {}; // token colours differ per theme; slices fade to the new ones
+    if (!first) { saveHash(); renderAll(true); }
+  }
+  function openThemes(open) {
+    themeList.hidden = !open; themeBtn.setAttribute("aria-expanded", open);
+    if (open) (themeList.querySelector(".is-selected") || themeList.firstElementChild).focus();
+  }
+  themeBtn.onclick = (e) => { e.stopPropagation(); openThemes(themeList.hidden); };
+  themeList.onclick = (e) => { const o = e.target.closest(".Core-Option"); if (!o) return; setTheme(o.dataset.theme); openThemes(false); themeBtn.focus(); };
+  themeList.onkeydown = (e) => {
+    const os = [...themeList.querySelectorAll(".Core-Option")], i = os.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { os[(i + (e.key === "ArrowDown" ? 1 : -1) + os.length) % os.length].focus(); e.preventDefault(); }
+    else if (e.key === "Enter" || e.key === " ") { os[i].click(); e.preventDefault(); }
+    else if (e.key === "Escape" || e.key === "Tab") { openThemes(false); themeBtn.focus(); if (e.key === "Escape") e.preventDefault(); }
+  };
+  document.addEventListener("click", (e) => { if (!themeList.hidden && !e.target.closest("#theme-select")) openThemes(false); });
+  setTheme(state.theme, true);
 
   // CORE UI standard tooltip for icon-only buttons (shown on hover and focus, 100ms delay)
   const uiTip = document.getElementById("ui-tip");
