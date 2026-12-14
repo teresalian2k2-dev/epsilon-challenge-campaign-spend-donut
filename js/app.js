@@ -412,6 +412,20 @@
   }
 
   // ---------------------------------------------------------------- path, centre, legend
+  // The chart and legend are centred on each other (align-items: center). The sunburst's legend grows
+  // when you open a channel, so re-centring then would move the chart you just clicked. Instead it
+  // centres once on the closed legend and holds both in place while the legend opens.
+  let closedLegendH = 0;
+  function alignSunburst(box, closed) {
+    const body = box.parentElement, chart = body.querySelector(".chart");
+    const sun = state.option === "sunburst" && getComputedStyle(body).gridTemplateColumns.split(" ").length > 1;
+    body.classList.toggle("is-held", sun);
+    if (!sun) { chart.style.marginTop = box.style.marginTop = ""; return; }
+    if (closed || !closedLegendH) closedLegendH = box.offsetHeight;
+    const C = chart.offsetHeight;
+    chart.style.marginTop = Math.max(0, (closedLegendH - C) / 2) + "px";
+    box.style.marginTop = Math.max(0, (C - closedLegendH) / 2) + "px";
+  }
   const breadcrumb = (items, attr) => `<nav aria-label="Breadcrumb" class="Core-PageHeader-navigation is-secondary">${items.map((n, i) => i < items.length - 1
     ? `<button type="button" class="Core-PageHeader-navigationLink crumb" ${attr}="${n.id}">${n.name}</button><span class="Core-PageHeader-navigationSlash" role="separator" aria-hidden="true"></span>`
     : `<span class="Core-PageHeader-navigationEnd" aria-current="page">${n.name}</span>`).join("")}</nav>`;
@@ -457,15 +471,10 @@
       levelItems(D).forEach((n) => rows.push(row(n, 0)));
       return { rows };
     }
-    // sunburst: every level is listed at once, like the rings (the legend scrolls if it's long)
-    if (state.option === "sunburst") {
-      const all = (list, depth) => list.forEach((n) => { rows.push({ ...row(n, depth), drillable: false }); if (drillable(n) && depth + 1 < SUN_MAX) all(n.children, depth + 1); });
-      all(state.data.channels, 0);
-      return { rows };
-    }
-    // other options: channels, with the open path expanded underneath
+    // other options (the sunburst included): channels, with the one you clicked open underneath.
+    // The brief drills on click, so in the sunburst a click opens a channel's parts in the legend.
     const open = new Set(state.option === "popover" ? [] : lineage(D).map((n) => n.id));
-    const add = (list, depth) => list.forEach((n) => { const r = row(n, depth); rows.push(r); if (open.has(n.id) && drillable(n)) { r.expanded = true; add(n.children, depth + 1); } });
+    const add = (list, depth) => list.forEach((n) => { const r = row(n, depth); rows.push(r); if (open.has(n.id) && drillable(n) && !(state.option === "sunburst" && depth + 1 >= SUN_MAX)) { r.expanded = true; add(n.children, depth + 1); } });
     add(state.data.channels, 0);
     return { rows };
   }
@@ -499,6 +508,7 @@
         b.onblur = () => setHover(null);
       });
       if (focused) { const f = box.querySelector(`[data-key="${focused}"]`); if (f) f.focus({ preventScroll: true }); }
+      alignSunburst(box, !state.drilled);
     }
     // highlight only (no rebuild)
     const G = focusGroup();

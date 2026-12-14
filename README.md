@@ -26,7 +26,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 | | How it drills | How you get back |
 |---|---|---|
 | 1 · Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked. The legend shows names and values; percentages are in the tooltip and the centre | The breadcrumb above the chart (All channels / Email), or Esc |
-| 2 · Sunburst | Every channel and its parts are always on screen, in the rings and in the legend, which lists every level at once and runs taller than the chart, showing about 10 rows before it scrolls. Hovering any slice highlights its row (scrolling it into view) and shows its value in the tooltip. The legend shows names and values; the percentage is in the tooltip. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $200K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; Multi-level uses all 4, and the card never draws more than 4 | Click the channel again, or Esc |
+| 2 · Sunburst | Every channel and its parts are always on screen in the rings. Clicking a channel (in the chart or the legend) drills into it: its parts open under it in the legend, as the brief asks. Hovering a slice highlights its row and shows its value in the tooltip. The legend shows names and values; the percentage is in the tooltip. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $200K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; Multi-level uses all 4, and the card never draws more than 4 | Click the channel again, or Esc |
 
 ## Not moved forward
 
