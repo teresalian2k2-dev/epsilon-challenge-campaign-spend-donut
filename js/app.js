@@ -64,7 +64,7 @@
     "like": "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.",
     "consider": [
       "The track only shows the level directly above. Further up, the legend's open rows show the path.",
-      "Because every percentage is out of the total, a part's share doesn't match how much of the ring it fills: Promotional fills 55% of the ring but reads 22%.",
+      "The deeper you go, the thinner the open slice gets on the track: a part that's 2% of the total is a sliver that's hard to see and to point at, so the legend is the dependable way in.",
       "CORE UI's data colours run out after six channels, and the lightest parts are dim in the dark theme."
     ],
     "next": [
