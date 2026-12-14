@@ -589,7 +589,7 @@
     return { rows };
   }
 
-  let legendSig = "", cappedH = 0;
+  let legendSig = "";
   function renderLegend(force) {
     const box = card.querySelector(".dv-legend"); if (!box) return;
     const { rows } = legendRows();
@@ -617,16 +617,6 @@
         b.onblur = () => leaveHover();
       });
       if (focused) { const f = box.querySelector(`[data-key="${focused}"]`); if (f) f.focus({ preventScroll: true }); }
-      // Zoom with Context: the legend keeps the height it has with nothing open, so the card never grows;
-      // opening a channel scrolls inside it, with the open channel at the top
-      if (state.option === "context") {
-        const list = box.querySelector(".lg-list");
-        list.classList.add("is-capped");
-        if (!state.drilled) { list.style.maxHeight = ""; cappedH = list.offsetHeight; }
-        if (cappedH) list.style.maxHeight = cappedH + "px";
-        const r = state.drilled && list.querySelector(`[data-key="${state.drilled}"]`);
-        if (r) list.scrollTop = r.parentElement.offsetTop - list.firstElementChild.offsetTop;
-      }
       alignSunburst(box, !state.drilled);
     }
     // highlight only (no rebuild)
