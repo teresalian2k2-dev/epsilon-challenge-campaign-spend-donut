@@ -167,7 +167,7 @@
     status: STATUSES[params.get("status")] ? params.get("status") : "ok",
     actions: Object.fromEntries(Object.entries(ACTIONS).map(([k, a]) => [k, params.has("actions") ? params.get("actions").split(",").includes(k) : a.on])),
     flags: Object.fromEntries(Object.keys(FLAGS).map((k) => [k, (params.get("cases") || "").split(",").includes(k)])),
-    narrow: params.get("width") === "narrow",
+    narrow: params.get("direction") === "vertical" || params.get("width") === "narrow",
     theme: params.get("theme") === "dark" ? "dark" : "light",
     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
   };
@@ -1056,7 +1056,7 @@
 
   function syncPanel() {
     radios(document.getElementById("status-group"), "status", Object.entries(STATUSES), settings.status, (id) => setStatus(id));
-    radios(document.getElementById("width-group"), "width", [["wide", "Wide"], ["narrow", "Narrow"]], settings.narrow ? "narrow" : "wide", (id) => setWidth(id === "narrow"));
+    radios(document.getElementById("width-group"), "width", [["horizontal", "Horizontal"], ["vertical", "Vertical"]], settings.narrow ? "vertical" : "horizontal", (id) => setWidth(id === "vertical"));
     // data flags only apply when there's data to show: disabled, and the hint says why
     const live = settings.status === "ok";
     Object.keys(FLAGS).forEach((k) => {
@@ -1069,7 +1069,7 @@
   }
   const saveHash = () => {
     const on = Object.keys(FLAGS).filter((k) => settings.flags[k]);
-    history.replaceState(null, "", "#" + [settings.status !== "ok" && "status=" + settings.status, on.length && "cases=" + on.join(","), settings.narrow && "width=narrow", Object.entries(ACTIONS).some(([k, a]) => settings.actions[k] !== a.on) && "actions=" + Object.keys(ACTIONS).filter((k) => settings.actions[k]).join(","), settings.theme === "dark" && "theme=dark"].filter(Boolean).join("&"));
+    history.replaceState(null, "", "#" + [settings.status !== "ok" && "status=" + settings.status, on.length && "cases=" + on.join(","), settings.narrow && "direction=vertical", Object.entries(ACTIONS).some(([k, a]) => settings.actions[k] !== a.on) && "actions=" + Object.keys(ACTIONS).filter((k) => settings.actions[k]).join(","), settings.theme === "dark" && "theme=dark"].filter(Boolean).join("&"));
   };
 
   const rm = document.getElementById("reduced-motion");

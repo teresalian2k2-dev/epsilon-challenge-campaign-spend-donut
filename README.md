@@ -8,7 +8,7 @@ The data is the brief's sample: $250K total, with Email $100K (Promotional $55K,
 
 ## Where the card lives
 
-I looked at PeopleCloud's product pages to understand where the card lives: a desktop dashboard, used with a mouse, next to other cards. That's why hover does real work here, why the track can be thin, and why the card comes in two widths.
+I looked at PeopleCloud's product pages to understand where the card lives: a desktop dashboard, used with a mouse, next to other cards. That's why hover does real work here, why the track can be thin, and why the card comes in two directions, for wide and narrow slots.
 
 **Live demo:** _add the GitHub Pages link here_
 
@@ -23,7 +23,7 @@ The page is laid out like a CORE UI component page: a demo with the cards on the
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
   - **Card Actions:** Move handle (⠿, CORE UI's drag handle) and More menu (⋮), the PeopleCloud dashboard's actions, are on by default; Chart info (ⓘ), CORE UI's optional badge, is off. With More off, CORE UI's own View Data Table button shows instead. The card itself is CORE UI's Data Viz Card either way.
   - **Beyond the Sample:** Multi-level, Single child and Many small channels. Any of them can be turned on together. Multi-level and Many small go beyond the brief, to check the card holds up with deeper and bigger data. Display and Search (no breakdown, from the brief) are always in the data, so they have no checkbox.
-  - **Card Width:** a wide slot (legend on the right) or a narrow slot (legend below).
+  - **Direction:** Horizontal (legend on the right, for a wide slot) or Vertical (legend below, for a narrow slot).
   - **Modifiers › Reduced motion:** shortens every animation to a fade.
 
 The URL updates as you click, so any state can be shared as a link, for example `#cases=multi,many&theme=dark`.
