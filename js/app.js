@@ -515,11 +515,12 @@
   let closedLegendH = 0;
   function alignSunburst(box, closed) {
     const body = box.parentElement, chart = body.querySelector(".chart");
-    const sun = (state.option === "sunburst" || state.option === "context") && getComputedStyle(body).gridTemplateColumns.split(" ").length > 1;
+    // Zoom with Context: chart and legend both sit at the top, so the legend grows downward and nothing moves
+    body.classList.toggle("is-top", state.option === "context");
+    const sun = state.option === "sunburst" && getComputedStyle(body).gridTemplateColumns.split(" ").length > 1;
     body.classList.toggle("is-held", sun);
     if (!sun) { chart.style.marginTop = box.style.marginTop = ""; return; }
-    // Zoom with Context: the chart stays centred on the legend as it grows, gliding into place
-    if (closed || !closedLegendH || state.option === "context") closedLegendH = box.offsetHeight;
+    if (closed || !closedLegendH) closedLegendH = box.offsetHeight;
     const C = chart.offsetHeight;
     chart.style.marginTop = Math.max(0, (closedLegendH - C) / 2) + "px";
     box.style.marginTop = Math.max(0, (C - closedLegendH) / 2) + "px";
