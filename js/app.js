@@ -60,7 +60,7 @@
 
   // Final design: how it works, what I like, things to consider, and next steps
   const FINAL = {
-    "how": "Clicking a channel grows its slice into the full ring, split into its parts. A thin track inside the ring always shows the whole total, with the open channel lit up in its real place. The centre names the open channel, its spend and its share of the total; every percentage in the card is out of the total, so the legend reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
+    "how": "Clicking a channel grows its slice into the full ring, split into its parts. A thin track inside the ring always shows the whole total, with the open channel lit up in its real place. The centre names the open channel, its spend, its share of the level above and its share of the total; pointing at a legend row shows that row there instead. Every percentage in the legend is out of the total, so it reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
     "like": "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.",
     "consider": [
       "The track only shows the level directly above. Further up, the legend's open rows show the path.",
@@ -546,6 +546,8 @@
   function centreNode() {
     if (state.option === "popover") return null;
     if (state.option === "sunburst" && state.hover) return node(state.hover);
+    // Zoom with Context: pointing at a legend row shows that row in the centre, in place of a tooltip
+    if (state.option === "context" && state.hover && hoverFromLegend) return node(state.hover);
     if (state.drilled) return node(state.drilled);
     if (state.option === "split" && splitHoverId) return node(splitHoverId);
     return null;
@@ -565,9 +567,11 @@
     // Zoom with Context reads top-down, name first: Email, $100K, 40% of Total (the page order
     // matches what's on screen, so a screen reader reads it the same way)
     if (state.option === "context") box.prepend(lab); else box.querySelector(".centre-line").after(lab);
-    // Zoom with Context: "40% of Total" under the name, as data (the way back is the legend's collapse row)
+    // Zoom with Context: its share of the level above, then of the total ("47% of Paid Social", "14% of Total");
+    // a channel's level above is the total, so it gets the one line
     const of = box.querySelector(".centre-of");
-    of.textContent = state.option === "context" && D ? `${pct(D.value, total())} of Total` : "";
+    of.innerHTML = state.option === "context" && D
+      ? (D.parent ? `<span>${pct(D.value, D.parent.value)} of ${D.parent.name}</span>` : "") + `<span>${pct(D.value, total())} of Total</span>` : "";
     // count the number between values (motion explains the change)
     const el = box.querySelector(".centre-value"), from = centreShown == null ? value : centreShown, t0 = performance.now(), dur = state.reduced ? 0 : MS.medium;
     cancelAnimationFrame(centreAnim);
@@ -847,7 +851,7 @@
         if (n) leave(); else splitTimer = setTimeout(leave, MS.fast);
       }
     }
-    if (state.option === "sunburst") renderCentre();
+    if (state.option === "sunburst" || state.option === "context") renderCentre();
     renderLegend(); renderArcs(MS.superFast); // CORE UI: small changes like hover take $timingSuperFast
     // Zoom with Context: a legend row already shows its name, spend and share, and the tree shows its place,
     // so pointing at a row only lights its slice; the tooltip is for the chart, which has no labels
