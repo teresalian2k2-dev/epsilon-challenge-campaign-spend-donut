@@ -80,7 +80,6 @@ The URL updates as you click, so any state can be shared as a link, for example 
 **What I'd explore with more time**
 
 - Opening the legend on hover vs only on click, since rows shifting under the pointer can be jarring.
-- Marking the branch that's held open on the chart, not just in the legend.
 - Names on the outer ring on hover vs only in the centre.
 
 ### 3. Split the Slice

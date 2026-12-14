@@ -64,7 +64,6 @@
       ],
       "explore": [
         "Opening the legend on hover vs only on click, since rows shifting under the pointer can be jarring.",
-        "Marking the branch that's held open on the chart, not just in the legend.",
         "Names on the outer ring on hover vs only in the centre."
       ]
     },
