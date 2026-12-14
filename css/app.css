@@ -105,7 +105,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .Core-DataViz-Card {
   position: relative;
   display: flex; flex-direction: column;
-  width: 560px;
+  width: 760px; max-width: 100%;
   padding: 24px;
   background: var(--theme_data-surface-1_color-1);
   color: var(--theme_data-surface-1_on-color-1);
@@ -162,8 +162,8 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .Core-PageHeader-navigationSlash::before { content: "/"; padding: 0 2px; }
 
 /* ---------- Body: CORE UI Data Viz Portal: chart then legend in a row, 24px apart; legend top-aligned ---------- */
-.dv-body { --chart: 240px; display: grid; grid-template-columns: var(--chart) minmax(0, 1fr); gap: 24px; align-items: start; }
-.is-narrow .dv-body { grid-template-columns: 1fr; justify-items: center; gap: 16px; }
+.dv-body { --chart: 280px; display: grid; grid-template-columns: var(--chart) minmax(0, 1fr); gap: 24px; align-items: start; }
+.is-narrow .dv-body { --chart: 240px; grid-template-columns: 1fr; justify-items: center; gap: 16px; }
 .is-narrow .dv-legend { width: 100%; }
 
 /* CORE UI radial: no fixed size (it fills its container; their sunburst demo is ~300px). Ring = 20% of the radius.
@@ -187,7 +187,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
    Items 24px tall, padding 3px 8px 3px 4px, 8px apart, 4px radius; a 16px dot with a 4px halo;
    names and values 12px semibold in the data-viz text colour. */
 .dv-legend { min-width: 0; }
-.Core-DataViz-Legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.Core-DataViz-Legend { list-style: none; margin: 12px 0 0; max-width: 360px; padding: 0; display: grid; gap: 8px; }
 .Core-DataViz-Legend-item { display: block; }
 .lg-row {
   width: 100%; min-height: 24px;
