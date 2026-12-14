@@ -63,14 +63,12 @@
     "how": "Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the level above, and that level is a link back. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
     "like": "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.",
     "consider": [
-      "The track is thin, so it's fiddly on touch screens. The link in the centre is the dependable way back.",
-      "Nothing says the track can be clicked until you point at it.",
       "The track only shows the level directly above. Further up, you rely on the link in the centre.",
       "The legend's percentages are of the open channel, while the centre's is of the level above, so there are two bases on screen.",
       "CORE UI's data colours run out after six channels, and the lightest parts are dim in the dark theme."
     ],
     "next": [
-      "Test with people to see whether they notice the track and use it to jump between channels.",
+      "Test with people three or four levels deep, to see whether the track and the link in the centre are enough for them to keep track of where they are.",
       "Give the track a bigger touch target without making it look heavier.",
       "Let the keyboard move along the track, for example with the arrow keys.",
       "Try it with real data: more than six channels, long names, and very small values.",
