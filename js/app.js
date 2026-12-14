@@ -448,10 +448,8 @@
 
   // the node whose number the centre shows
   // Sunburst has no hover tooltip: the centre shows the slice you're on instead, then what you clicked.
-  let centreMsg = null, centreMsgTimer = 0; // sunburst: "No breakdown" for Display and Search, for a moment
   function centreNode() {
     if (state.option === "popover") return null;
-    if (state.option === "sunburst" && centreMsg) return node(centreMsg);
     if (state.option === "sunburst" && state.hover) return node(state.hover);
     if (state.drilled) return node(state.drilled);
     if (state.option === "split" && splitHoverId) return node(splitHoverId);
@@ -464,7 +462,7 @@
     const D = centreNode(), T = total();
     const value = D ? D.value : T;
     // zoom reads like the tooltip: "$70K (35%)" over the name; the breadcrumb says what the 35% is of
-    const label = D ? D.name + (state.option === "sunburst" && centreMsg ? "\nNo breakdown" : "") : "All channels";
+    const label = D ? D.name : "All channels";
     box.querySelector(".centre-pct").textContent = D && (state.option === "zoom" || state.option === "sunburst") ? `(${pct(D.value, shareOf(D))})` : "";
     box.querySelector(".centre-label").textContent = label;
     // count the number between values (motion explains the change)
@@ -736,7 +734,7 @@
         if (n) leave(); else splitTimer = setTimeout(leave, MS.fast);
       }
     }
-    if (state.option === "sunburst") { if (key !== centreMsg) { clearTimeout(centreMsgTimer); centreMsg = null; } renderCentre(); }
+    if (state.option === "sunburst") renderCentre();
     renderLegend(); renderArcs(MS.superFast * 1.5);
     if (key) showTip(key); else hideTip();
   }
@@ -786,12 +784,7 @@
   function reject(key, msg) {
     const el = engine.els.get(key);
     if (el) { el.classList.remove("shake"); void el.getBoundingClientRect(); el.classList.add("shake"); }
-    if (state.option === "sunburst") {
-      // the message goes in the centre for a moment, then it goes back to what it showed
-      clearTimeout(centreMsgTimer); centreMsg = key; renderCentre();
-      centreMsgTimer = setTimeout(() => { centreMsg = null; renderCentre(); }, 2000);
-      return;
-    }
+    if (state.option === "sunburst") return; // the shake says it; the centre already shows the slice
     showTip(key, msg, true);
   }
 
@@ -836,7 +829,7 @@
       card.classList.toggle("is-narrow", settings.narrow); legendSig = ""; renderAll(true);
       setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, MS.medium + 20);
     },
-    destroy() { ac.abort(); cancelAnimationFrame(engine.raf); cancelAnimationFrame(centreAnim); clearTimeout(splitTimer); clearTimeout(popCloseTimer); clearTimeout(tipTimer); clearTimeout(centreMsgTimer); closeTable(); },
+    destroy() { ac.abort(); cancelAnimationFrame(engine.raf); cancelAnimationFrame(centreAnim); clearTimeout(splitTimer); clearTimeout(popCloseTimer); clearTimeout(tipTimer); closeTable(); },
   };
   ["pointerenter", "focusin"].forEach((ev) => card.addEventListener(ev, () => (activeCard = api)));
   renderCard();

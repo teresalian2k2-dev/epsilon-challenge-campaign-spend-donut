@@ -45,7 +45,7 @@ Display and Search have no breakdown. All five options handle them the same way:
 - There's no › next to them in the legend, and the pointer doesn't change over their slices.
 - Hovering one says "No breakdown for this channel".
 - Clicking one gives the slice a short shake and shows the same message, so the click isn't ignored.
-- The sunburst has no tooltip, so there the centre says it instead ("Display / No breakdown") for 2 seconds.
+- The sunburst has no tooltip, so there the shake alone answers the click, and the centre shows the channel's value.
 
 ## Edge cases
 
