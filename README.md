@@ -4,7 +4,7 @@ A drill-down data card for a PeopleCloud dashboard. The donut breaks campaign sp
 
 **Live prototype:** https://teresalian2k2-dev.github.io/epsilon-challenge-campaign-spend-donut/
 
-This prototype shows six designs for the drill-down, each with the idea, what works, things to consider and what I'd explore with more time. All six run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
+This prototype shows six designs for the drill-down, each with how it works, the problems it solves, things to consider and what I'd explore with more time. All six run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
 
 The data is the brief's sample: $250K total, with Email $100K (Promotional $55K, Newsletter $30K, Triggered $15K), Paid Social $75K (Meta $35K, TikTok $25K, LinkedIn $15K), Display $50K and Search $25K. The edge cases add to it.
 
@@ -33,14 +33,14 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 ### 1. Zoom with Context
 
-**The idea**
+**How it works**
 
 - Clicking a channel grows it into the full ring, split into its parts.
 - A caret in the legend marks the channels that open, and turns down once one is open.
 - Once a channel is open, a thin inner track shows the level you came from, with that channel lit.
 - Click the lit slice on the track, or press Esc, to go back.
 
-**What works**
+**Problems it solves**
 
 - You go deeper without losing sight of the total.
 - Every level gets the full ring, so small channels stay readable.
@@ -58,12 +58,12 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 ### 2. Sunburst
 
-**The idea**
+**How it works**
 
 - Every level is drawn at once, one ring per level.
 - Hovering a slice opens its parts in the legend.
 
-**What works**
+**Problems it solves**
 
 - The whole picture fits in one glance.
 - Hovering greys out the rest, so one channel is easy to follow.
@@ -80,12 +80,12 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 ### 3. Split the Slice
 
-**The idea**
+**How it works**
 
 - Clicking a channel splits its slice into its parts in place.
 - Several channels can be split at once.
 
-**What works**
+**Problems it solves**
 
 - It's obvious what the parts belong to.
 - Nothing else moves.
@@ -102,12 +102,12 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 ### 4. Breadcrumbs
 
-**The idea**
+**How it works**
 
 - The clicked slice grows into the whole ring.
 - A breadcrumb above the chart goes back.
 
-**What works**
+**Problems it solves**
 
 - It's the simplest to understand.
 - Every level gets the full ring.
@@ -124,11 +124,11 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 ### 5. Popover
 
-**The idea**
+**How it works**
 
 - Hovering a channel opens a popover with its parts as bars.
 
-**What works**
+**Problems it solves**
 
 - A quick peek without leaving the chart.
 - Nothing on the chart moves.
@@ -145,12 +145,12 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 ### 6. Outer Arc
 
-**The idea**
+**How it works**
 
 - An arc grows outside the clicked slice, showing its parts.
 - Each level adds another arc.
 
-**What works**
+**Problems it solves**
 
 - The parts sit right next to their channel.
 - The base ring never changes.

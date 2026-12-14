@@ -21,7 +21,7 @@
   };
   // One page: every design in its own box, above a card describing it
   const DESIGNS = ["context", "sunburst", "split", "zoom", "popover", "arc"];
-  // Each design's notes, as bullets in four columns: the idea, what works, things to consider,
+  // Each design's notes, as bullets in four columns: how it works, problems it solves, things to consider,
   // and what I'd explore with more time
   const NOTES = {
     "context": {
@@ -1050,7 +1050,7 @@
     const ul = (items) => `<ul>${items.map((t) => `<li>${t}</li>`).join("")}</ul>`;
     const col = (title, items) => `<div class="dv-why-col"><h3>${title}</h3>${ul(items)}</div>`;
     const notes = (n) => `<div class="dv-why">
-        ${col("The idea", n.idea)}${col("What works", n.works)}${col("Things to consider", n.consider)}${col("What I'd explore with more time", n.explore)}
+        ${col("How it works", n.idea)}${col("Problems it solves", n.works)}${col("Things to consider", n.consider)}${col("What I'd explore with more time", n.explore)}
       </div>`;
     host.innerHTML = list.map((opt, i) => `<section class="dv-option" aria-labelledby="opt-${i}-label">
       <h2 class="dv-option-title" id="opt-${i}-label">${i + 1}. ${OPTIONS[opt].label}</h2>
