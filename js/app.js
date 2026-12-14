@@ -32,7 +32,7 @@
     },
     zoom: {
       how: "The clicked slice grows into the whole ring and its parts split out. A breadcrumb above the chart goes back.",
-      why: "Once you open a channel, the rest of the chart disappears, so you lose how big it is next to the others. Getting to another channel means going back to the top first. Zoom with Context fixes both with the track inside the ring.",
+      why: "Once you open a channel, the rest of the chart disappears, so you lose the sense of scale. Getting to another channel means going back to the top first. Zoom with Context fixes both with the track inside the ring.",
     },
     popover: {
       how: "Hovering a channel opens a popover beside it, with its parts as bars.",
