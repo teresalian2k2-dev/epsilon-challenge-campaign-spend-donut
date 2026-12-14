@@ -74,29 +74,26 @@
       list.push(ch("Other (4)", 10, [["SMS", 4], ["Podcast", 3], ["Affiliate", 2], ["Out of home", 1]]));
     }
     list.forEach((c, i) => {
-      c.id = "c" + i; c.hue = HUES[i % HUES.length]; c.color = `--theme_data-sequence-1_color-${(i % 6) + 1}`;
-      if (c.children) c.children.forEach((k, j) => { k.id = c.id + "k" + j; k.parent = c; k.color = shadeVar(c.hue, j, c.children.length); });
+      c.id = "c" + i; c.hue = HUES[i % HUES.length]; c.color = `var(--theme_data-sequence-1_color-${(i % 6) + 1})`;
+      if (c.children) c.children.forEach((k, j) => { k.id = c.id + "k" + j; k.parent = c; k.color = childTint(c.color); });
     });
     return { status: "ok", channels: list };
   }
 
-  // Children are shaded from their parent's hue (CORE UI data-viz shades), dark to light.
-  function shadeVar(hue, j, n) {
-    const base = hue === "amber" ? "amber-base" : hue;
-    const shades = [`--dv-${hue}-extra-dark`, `--dv-${base}-dark`, `--dv-${base}-light`, `--dv-${hue}-extra-light`];
-    const pick = n <= 2 ? [0, 2] : n === 3 ? [0, 1, 2] : [0, 1, 2, 3];
-    return shades[pick[j % pick.length]];
-  }
+  // Like the CORE UI sunburst: every child is the same lighter tint of its parent's colour, split by white gaps.
+  const childTint = (parentColour) => `color-mix(in srgb, ${parentColour} 55%, var(--coreui-card-primary-background))`;
 
   // ---------------------------------------------------------------- colour helpers (tokens -> rgb, for tweening)
   const probe = document.createElement("span");
   probe.style.display = "none"; document.body.appendChild(probe);
   const colourCache = {};
-  function rgb(varName) {
-    if (colourCache[varName]) return colourCache[varName];
-    probe.style.color = `var(${varName})`;
-    const m = getComputedStyle(probe).color.match(/[\d.]+/g).map(Number);
-    return (colourCache[varName] = m.slice(0, 3));
+  function rgb(expr) {
+    if (!expr.includes("(")) expr = `var(${expr})`; // bare token name
+    if (colourCache[expr]) return colourCache[expr];
+    probe.style.color = expr;
+    const c = getComputedStyle(probe).color, m = c.match(/[\d.]+/g).map(Number);
+    const out = c.startsWith("color(") ? m.slice(0, 3).map((v) => v * 255) : m.slice(0, 3); // color-mix() computes to color(srgb r g b)
+    return (colourCache[expr] = out);
   }
   const css = (c) => `rgb(${c.map((v) => Math.round(v)).join(",")})`;
 
@@ -452,7 +449,7 @@
           ${rows.map((r, i) => `<li><button class="lg-row ${r.child ? "is-child" : ""} ${r.drillable ? "is-drillable" : ""} ${r.expanded ? "is-expanded" : ""}"
               data-key="${r.key}" style="animation-delay:${i * 30}ms"
               aria-label="${r.name}, ${money(r.value)}, ${r.p}${r.drillable ? ", has breakdown" : ""}" ${r.drillable ? `aria-expanded="${!!r.expanded || (state.drilled === r.key)}"` : ""}>
-              <span class="lg-swatch ${r.hatch ? "is-hatched" : ""}" style="background:var(${r.color})"></span>
+              <span class="lg-swatch ${r.hatch ? "is-hatched" : ""}" style="background:${r.color}"></span>
               <span class="lg-name">${r.name}</span><span class="lg-val">${money(r.value)}</span><span class="lg-pct">${r.p}</span>
               <span>${r.drillable ? ICON.chev : ""}</span></button></li>`).join("")}
         </ul>${note ? `<p class="lg-note">${note}</p>` : ""}`;
@@ -490,13 +487,13 @@
   // CORE UI data-viz tooltip: colour bar, bold value, (percent), then the path ("Email | Promotions").
   function tipHTML(key, message) {
     const n = findKey(key), T = total();
-    const bar = n.unattributed ? "repeating-linear-gradient(45deg,var(--dv-crystal-dark) 0 2px,var(--dv-crystal-light) 2px 4px)" : `var(${n.color})`;
+    const bar = n.unattributed ? "repeating-linear-gradient(45deg,var(--dv-crystal-dark) 0 2px,var(--dv-crystal-light) 2px 4px)" : `${n.color}`;
     const path = n.parent ? `${n.parent.name} | ${n.name}` : n.name;
     const share = n.parent ? pct(n.value, n.parent.value) : pct(n.value, T);
     let extra = "";
     if (message) extra = `<div class="tip-hint">${message}</div>`;
     else if (!n.parent && !drillable(n)) extra = `<div class="tip-hint">No breakdown for this channel</div>`;
-    else if (!n.parent && state.option === "sunburst") extra = `<ul>${n.children.map((k) => `<li><i style="background:var(${k.color})"></i><span>${k.name}</span><span>${pct(k.value, n.value)}</span></li>`).join("")}</ul>`;
+    else if (!n.parent && state.option === "sunburst") extra = `<ul>${n.children.map((k) => `<li><i style="background:${k.color}"></i><span>${k.name}</span><span>${pct(k.value, n.value)}</span></li>`).join("")}</ul>`;
     else if (!n.parent) extra = `<div class="tip-hint">${state.drilled === n.id && state.option !== "zoom" ? "Click to close" : "Click to see breakdown"}</div>`;
     return `<span class="tip-bar" style="background:${bar}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${share})</span></div><div class="tip-path">${path}</div>${extra}</div>`;
   }
@@ -528,7 +525,7 @@
     pop.className = "dv-pop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", `${D.name} breakdown`);
     pop.innerHTML = `<div class="pop-head"><b>${D.name}</b><span>${money(D.value)} · ${pct(D.value, total())} of total</span></div>
       ${D.children.map((k, i) => `<div class="pop-row" style="animation-delay:${60 + i * 40}ms"><span class="lg-name">${k.name}</span><span class="lg-val">${money(k.value)}</span><span class="lg-pct">${pct(k.value, D.value)}</span>
-        <div class="pop-bar"><i style="width:${(k.value / D.value) * 100}%;background:${k.unattributed ? "repeating-linear-gradient(45deg,var(--dv-crystal-dark) 0 2px,var(--dv-crystal-light) 2px 4px)" : `var(${k.color})`};animation-delay:${80 + i * 40}ms"></i></div></div>`).join("")}
+        <div class="pop-bar"><i style="width:${(k.value / D.value) * 100}%;background:${k.unattributed ? "repeating-linear-gradient(45deg,var(--dv-crystal-dark) 0 2px,var(--dv-crystal-light) 2px 4px)" : `${k.color}`};animation-delay:${80 + i * 40}ms"></i></div></div>`).join("")}
       ${D.children.length === 1 ? `<p class="lg-note" style="margin:6px 0 0">The only ${D.name === "Paid Social" ? "platform" : "type"} with spend.</p>` : ""}`;
     card.appendChild(pop);
     // anchor next to the slice

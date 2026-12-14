@@ -59,7 +59,7 @@ Display and Search have no breakdown. All five ideas handle them the same way:
 ## CORE UI in this prototype
 
 - **Tokens:** `css/coreui-tokens.css`, taken from the CORE UI Storybook stylesheet. The page uses the `Core-Theme--Light` theme.
-- **Colours:** channels use the categorical data-viz sequence (`--theme_data-sequence-1_color-1` to `-6`). Each channel's parts are shaded from its own hue (`--dv-<hue>-extra-dark`, `-dark`, `-light`, `-extra-light`), so a part always reads as belonging to its channel.
+- **Colours:** channels use the categorical data-viz sequence (`--theme_data-sequence-1_color-1` to `-6`). Like the CORE UI sunburst, a channel's parts all share one lighter tint of the channel's colour and are separated by white gaps, so they always read as belonging to that channel.
 - **Chart:** the ring is 20% of the radius, which is CORE UI radial's default `barWidth`.
 - **Type:** Source Sans 3 for the UI and Montserrat for the page title.
 - **Motion:** `$easingStandard` (cubic-bezier(0.4, 0, 0.2, 1)), with durations of 100, 200, 300 and 400ms.
