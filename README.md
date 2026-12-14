@@ -2,9 +2,13 @@
 
 A drill-down data card for a PeopleCloud dashboard. The donut breaks campaign spend down by channel. Clicking a channel shows what it's made of, and there's always a clear way back to the top level.
 
-This prototype puts forward one design, Zoom with Context, and keeps the five experiments that led to it, each with the reason it wasn't moved forward. All six run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
+This prototype shows six designs for the drill-down, each with how it works, what I like and things to consider. All six run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
 
 The data is the brief's sample: $250K total, with Email $100K (Promotional $55K, Newsletter $30K, Triggered $15K), Paid Social $75K (Meta $35K, TikTok $25K, LinkedIn $15K), Display $50K and Search $25K. The edge cases add to it.
+
+## Where the card lives
+
+I looked at PeopleCloud's product pages to understand where the card lives: a desktop dashboard, used with a mouse, next to other cards. That's why hover does real work here, why the track can be thin, and why the card comes in two widths.
 
 **Live demo:** _add the GitHub Pages link here_
 
