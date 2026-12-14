@@ -19,13 +19,13 @@
     split: { label: "Split the Slice" },
     arc: { label: "Outer Arc" },
   };
-  // The page's tabs: option 1, option 2, and the options not moved forward, stacked with the reason for each
+  // The page's tabs: the final design, and the experiments that weren't moved forward, stacked with the reason for each
   const PAGES = {
-    context: { label: "Zoom with Context", cards: ["context"] },
-    sunburst: { label: "Sunburst", cards: ["sunburst"] },
-    other: { label: "Not Moved Forward", cards: ["zoom", "popover", "split", "arc"] },
+    context: { label: "Final Design", cards: ["context"] },
+    other: { label: "Experimentations", cards: ["sunburst", "zoom", "popover", "split", "arc"] },
   };
   const WHY_NOT = {
+    sunburst: "Clicking a channel doesn't take you anywhere: the rings already show every level, so the click only opens the legend, which reads more like a highlight than the drill-down the brief asks for. With four levels the outer rings get thin, and small slices are hard to point at, especially on touch.",
     zoom: "Once a channel opens, the other channels leave the chart. Nothing on the card shows how big the open channel is next to the rest, so people lose the whole picture. Zoom with Context keeps the rest as a thin track inside the ring.",
     popover: "It opens on hover, so it pops up as people move across the chart and covers the legend. Touch screens have no hover, so it needs a second way in.",
     split: "The parts have to fit inside the slice's own angle, so a small channel splits into slivers too thin to read or point at.",

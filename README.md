@@ -2,7 +2,7 @@
 
 A drill-down data card for a PeopleCloud dashboard. The donut breaks campaign spend down by channel. Clicking a channel shows what it's made of, and there's always a clear way back to the top level.
 
-This prototype puts forward two ways to drill down, Zoom with Context and Sunburst, and keeps the four it didn't move forward with, each with the reason. All six run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
+This prototype puts forward one design, Zoom with Context, and keeps the five experiments that led to it, each with the reason it wasn't moved forward. All six run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
 
 The data is the brief's sample: $250K total, with Email $100K (Promotional $55K, Newsletter $30K, Triggered $15K), Paid Social $75K (Meta $35K, TikTok $25K, LinkedIn $15K), Display $50K and Search $25K. The edge cases add to it.
 
@@ -13,7 +13,7 @@ The data is the brief's sample: $250K total, with Email $100K (Promotional $55K,
 The page is laid out like a CORE UI component page: tabs, then a demo frame with the cards on the left and the controls on the right.
 
 - **Theme** (the select above the demo) switches the card and controls between CORE UI's Light and Dark themes. Chart colours fade to the dark data-viz sequence.
-- **Tabs** (top): **Zoom with Context** (option 1), **Sunburst** (option 2) and **Not Moved Forward**, which stacks the other four cards, each under a CORE UI Page Notification saying why it wasn't taken forward. The arrow keys move between tabs.
+- **Tabs** (top): **Final Design** (Zoom with Context) and **Experimentations**, which stacks the other five cards, each under a CORE UI Page Notification saying why it wasn't moved forward. The arrow keys move between tabs.
 - **Controls** apply to every card on the tab.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
@@ -21,19 +21,19 @@ The page is laid out like a CORE UI component page: tabs, then a demo frame with
   - **Card Width:** a wide slot (legend on the right) or a narrow slot (legend below).
   - **Modifiers › Reduced motion:** shortens every animation to a fade.
 
-The URL updates as you click, so any state can be shared as a link, for example `#option=sunburst&cases=multi,many&theme=dark` (`#option=other` opens Not Moved Forward).
+The URL updates as you click, so any state can be shared as a link, for example `#option=context&cases=multi,many&theme=dark` (`#option=other` opens Experimentations).
 
-## The two options
+## Final design: Zoom with Context
 
-| | How it drills | How you get back |
-|---|---|---|
-| 1 · Zoom with Context | The slice grows into the whole ring and its parts split out where you clicked. The other channels don't leave: they thin into a track just inside the ring, at their real sizes (inside, so the chart stays the same size as the other options), with the open channel in its colour and the rest grey, so you can still see Email is 40% of all spend. Pointing at a grey part of the track brings back its colour, and its tooltip lists its breakdown (or says there's none); clicking it opens that channel in place, without going back to the top first. Each part gets its own step of the channel's colour, so the legend matches the ring at a glance. The steps start at CORE UI's sunburst strength for the level below (62.5%) and go down to 35%, clearly lighter than the channel, so the open channel on the track stands apart from its parts | The centre reads top-down: the open channel's name, its spend, then its share of the level above, with that level as a link back ("Email, $100K, 40% of Total"). Clicking the open channel on the track, or Esc, also goes back. There's no breadcrumb: the track and the link already show where you are |
-| 2 · Sunburst | Every channel and its parts are always on screen in the rings. Clicking a channel (in the chart or the legend) drills into it: its parts open under it in the legend, as the brief asks, and the other channels grey out so its rings stand out (CORE UI's selectable radial marks the clicked segment but keeps the rest in colour; drilling is a bigger change, so this goes further). There's no hover tooltip: hovering a slice keeps it and its own parts in colour, greys out everything else in the rings (its parents included) while the legend keeps its colours, highlights its row, and shows its value, share and name in the centre, so nothing covers the rings. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $250K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; Multi-level uses all 4, and the card never draws more than 4 | Click the channel again, or Esc |
+| How it drills | How you get back |
+|---|---|
+| The slice grows into the whole ring and its parts split out where you clicked. The other channels don't leave: they thin into a track just inside the ring, at their real sizes (inside, so the chart stays the same size as the other options), with the open channel in its colour and the rest grey, so you can still see Email is 40% of all spend. Pointing at a grey part of the track brings back its colour, and its tooltip lists its breakdown (or says there's none); clicking it opens that channel in place, without going back to the top first. Each part gets its own step of the channel's colour, so the legend matches the ring at a glance. The steps start at CORE UI's sunburst strength for the level below (62.5%) and go down to 35%, clearly lighter than the channel, so the open channel on the track stands apart from its parts | The centre reads top-down: the open channel's name, its spend, then its share of the level above, with that level as a link back ("Email, $100K, 40% of Total"). Clicking the open channel on the track, or Esc, also goes back. There's no breadcrumb: the track and the link already show where you are |
 
-## Not moved forward
+## Experimentations (not moved forward)
 
 | | How it drills | Why it wasn't moved forward |
 |---|---|---|
+| Sunburst | Every channel and its parts are always on screen in the rings. Clicking a channel (in the chart or the legend) opens it: its parts open under it in the legend, and the other channels grey out so its rings stand out (CORE UI's selectable radial marks the clicked segment but keeps the rest in colour; drilling is a bigger change, so this goes further). There's no hover tooltip: hovering a slice keeps it and its own parts in colour, greys out everything else in the rings (its parents included) while the legend keeps its colours, highlights its row, and shows its value, share and name in the centre, so nothing covers the rings. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $250K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; Multi-level uses all 4, and the card never draws more than 4 | Clicking a channel doesn't take you anywhere: the rings already show every level, so the click only opens the legend, which reads more like a highlight than the drill-down the brief asks for. With four levels the outer rings get thin, and small slices are hard to point at, especially on touch. |
 | Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked. The breadcrumb or Esc goes back | Once a channel opens, the other channels leave the chart. Nothing on the card shows how big the open channel is next to the rest, so people lose the whole picture. Zoom with Context keeps the rest as a thin track inside the ring. |
 | Popover | Hovering the slice opens a popover beside it with the breakdown, no click needed | It opens on hover, so it pops up as people move across the chart and covers the legend. Touch screens have no hover, so it needs a second way in. |
 | Split the Slice | Hovering the slice divides it into its parts in place, and nothing else moves. Click to keep it split | The parts have to fit inside the slice's own angle, so a small channel splits into slivers too thin to read or point at. |
