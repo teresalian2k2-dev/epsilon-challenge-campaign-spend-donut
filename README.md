@@ -10,18 +10,18 @@ The data is the brief's sample: $250K total, with Email $100K (Promotional $55K,
 
 ## How to use it
 
-The page is laid out like a CORE UI component page: tabs, then a demo frame with the cards on the left and the controls on the right.
+The page is laid out like a CORE UI component page: tabs, then demo boxes, each with a theme select, the card on the left and its own controls on the right.
 
-- **Theme** (the select above the demo) switches the card and controls between CORE UI's Light and Dark themes. Chart colours fade to the dark data-viz sequence.
-- **Tabs** (top): **Final Design** (Zoom with Context) and **Experimentations**, which stacks the other five cards, each under a CORE UI Page Notification saying why it wasn't moved forward. The arrow keys move between tabs.
-- **Controls** apply to every card on the tab.
+- **Theme** (the select above each demo box) switches that box's card and controls between CORE UI's Light and Dark themes. Chart colours fade to the dark data-viz sequence.
+- **Tabs** (top): **Final Design** (Zoom with Context) and **Experimentations**, which gives each of the other five its own demo box, under a card saying how it works, what it breaks, the edge cases it breaks, and why the final design does it better. The arrow keys move between tabs.
+- **Each demo box has its own controls**, so one experiment can be set up without changing the others.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
   - **Edge Cases:** Single child, Multi-level and Many small channels. Any of them can be turned on together. Multi-level and Many small go beyond the brief, to check the card holds up with deeper and bigger data. Display and Search (no breakdown, from the brief) are always in the data, so they have no checkbox.
   - **Card Width:** a wide slot (legend on the right) or a narrow slot (legend below).
   - **Modifiers › Reduced motion:** shortens every animation to a fade.
 
-The URL updates as you click, so any state can be shared as a link, for example `#option=context&cases=multi,many&theme=dark` (`#option=other` opens Experimentations).
+The URL updates as you click (for the first box on the tab), so a state can be shared as a link, for example `#option=context&cases=multi,many&theme=dark` (`#option=other` opens Experimentations).
 
 ## Final design: Zoom with Context
 

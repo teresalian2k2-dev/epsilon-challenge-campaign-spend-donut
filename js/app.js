@@ -24,12 +24,79 @@
     context: { label: "Final Design", cards: ["context"] },
     other: { label: "Experimentations", cards: ["sunburst", "zoom", "popover", "split", "arc"] },
   };
+  // Experimentations: for each one, how it works, what it breaks, the edge cases it breaks,
+  // and why the final design (Zoom with Context) handles it better
   const WHY_NOT = {
-    sunburst: "Clicking a channel doesn't take you anywhere: the rings already show every level, so the click only opens the legend, which reads more like a highlight than the drill-down the brief asks for. With four levels the outer rings get thin, and small slices are hard to point at, especially on touch.",
-    zoom: "Once a channel opens, the other channels leave the chart. Nothing on the card shows how big the open channel is next to the rest, so people lose the whole picture. Zoom with Context keeps the rest as a thin track inside the ring.",
-    popover: "It opens on hover, so it pops up as people move across the chart and covers the legend. Touch screens have no hover, so it needs a second way in.",
-    split: "The parts have to fit inside the slice's own angle, so a small channel splits into slivers too thin to read or point at.",
-    arc: "Each level adds another arc outside the ring, so the chart needs empty space around it, and by the third level the arcs are thin and hard to point at. The sunburst shows the same layers more clearly.",
+    sunburst: {
+      how: "Every level is drawn at once, one ring per level. Clicking a channel opens its parts in the legend and greys out the other channels.",
+      breaks: [
+        "The click doesn't drill down. Nothing on the chart changes level; only the legend opens, so it reads as a highlight rather than the drill-down the brief asks for.",
+        "Every percentage is of the total, so Promotional reads 22% of $250K, not 55% of Email. The share people usually want, of the channel they opened, isn't shown.",
+        "Hovering takes over the centre, so the total disappears whenever the pointer is on the chart.",
+      ],
+      edges: [
+        ["Multi-level", "Four rings share the space, so the outer rings are thin. CORE UI allows four levels at most, so a fifth can't be drawn at all."],
+        ["Many small channels", "Out of home ($1K) is a sliver of Other's sliver, too small to point at."],
+        ["Touch", "Thin outer rings are hard targets for a finger."],
+        ["Narrow width", "With a channel open, the legend grows long and has to scroll."],
+      ],
+      better: "Zoom with Context shows one level at a time across the full ring, so every slice stays easy to read and hit at any depth. The level above stays on screen as the track, instead of as more rings.",
+    },
+    zoom: {
+      how: "The clicked slice grows into the whole ring and its parts split out. A breadcrumb above the chart goes back.",
+      breaks: [
+        "Once a channel opens, the other channels leave the chart. Nothing shows how big the open channel is next to the rest, so people lose the whole picture.",
+        "Moving from Email to Paid Social takes two clicks: back to the top, then in again.",
+        "The breadcrumb row comes and goes above the chart, so the card has a blank strip at the top level.",
+      ],
+      edges: [
+        ["Multi-level", "Three levels down, only the breadcrumb says where you are. Nothing on the chart shows how Black Friday fits into Email or the total."],
+        ["Single child", "Paid Social opens to one full ring of Meta, and the chart gives no sense of how big Paid Social itself is."],
+      ],
+      better: "Zoom with Context zooms the same way, but keeps the level above as a track inside the ring. You can see the open channel's share at a glance and jump straight to a neighbour. The centre's link back replaces the breadcrumb, so the card's height never changes.",
+    },
+    popover: {
+      how: "Hovering a channel opens a popover beside it, with its parts as bars.",
+      breaks: [
+        "It opens on hover, so popovers flash open and shut as the pointer crosses the chart.",
+        "The popover covers the legend or whatever sits next to the chart.",
+        "The chart itself never changes. The breakdown lives in a second piece of UI beside it.",
+      ],
+      edges: [
+        ["Touch", "There's no hover on touch screens, so it needs a second way in."],
+        ["Multi-level", "Deeper levels open inside the popover with their own breadcrumb, like a small app inside a tooltip."],
+        ["Narrow width", "There's little room beside the chart, so the popover covers the card."],
+        ["Keyboard", "Focus has to move into a floating layer and back out again."],
+      ],
+      better: "Zoom with Context opens on click, puts the breakdown in the chart and legend themselves, and covers nothing.",
+    },
+    split: {
+      how: "Hovering a channel splits its slice into its parts in place, and nothing else moves. Clicking keeps it split.",
+      breaks: [
+        "The parts have to fit inside the slice's own angle, so they're only ever as big as their channel allows.",
+        "The slice changes shape under the pointer as you hover.",
+      ],
+      edges: [
+        ["Many small channels", "Other (4% of the ring) splits into four slivers, the smallest 0.4% of the circle, too thin to read or point at."],
+        ["Multi-level", "Each level splits an already thin part again, into thinner slivers still."],
+        ["Single child", "Paid Social splits into just Meta, so nothing visibly changes."],
+        ["Touch", "There's no hover on touch screens."],
+      ],
+      better: "In Zoom with Context the parts get the whole ring, so even the smallest one is readable and easy to hit.",
+    },
+    arc: {
+      how: "An arc grows outside the clicked slice, showing its parts. Each level adds another arc.",
+      breaks: [
+        "Every new level squeezes the rings thinner, because the arcs and the ring have to share the chart's width.",
+        "The arcs sit at the slice's own angle, so a small channel gets small arcs.",
+      ],
+      edges: [
+        ["Multi-level", "By the third level the arcs are thin and hard to point at."],
+        ["Many small channels", "Other's arc is a short strip outside a 4% slice."],
+        ["Touch", "Thin arcs are hard targets for a finger."],
+      ],
+      better: "Zoom with Context keeps the chart and its ring the same size at every level, with the level above tucked inside as a track.",
+    },
   };
 
   const STATUSES = { ok: "Loaded", loading: "Loading", empty: "Empty", error: "Error" };
@@ -77,16 +144,19 @@
   }
 
   // ---------------------------------------------------------------- colour helpers (tokens -> rgb, for tweening)
-  const probe = document.createElement("span");
-  probe.style.display = "none"; document.getElementById("demo-frame").appendChild(probe); // resolve inside the themed frame
-  let colourCache = {};
-  function rgb(expr) {
+  // Each demo has its own theme, so a colour resolves inside the frame the card sits in
+  const colourCache = {};
+  function rgbIn(el, expr) {
     if (!expr.includes("(")) expr = `var(${expr})`; // bare token name
-    if (colourCache[expr]) return colourCache[expr];
+    const frame = el.closest(".demo-frame") || document.body;
+    const key = (frame.classList.contains("Core-Theme--Dark") ? "dark|" : "light|") + expr;
+    if (colourCache[key]) return colourCache[key];
+    let probe = frame.querySelector(":scope > .dv-probe");
+    if (!probe) { probe = document.createElement("span"); probe.className = "dv-probe"; probe.style.display = "none"; frame.appendChild(probe); }
     probe.style.color = expr;
     const c = getComputedStyle(probe).color, m = c.match(/[\d.]+/g).map(Number);
     const out = c.startsWith("color(") ? m.slice(0, 3).map((v) => v * 255) : m.slice(0, 3); // color-mix() computes to color(srgb r g b)
-    return (colourCache[expr] = out);
+    return (colourCache[key] = out);
   }
   const css = (c) => `rgb(${c.map((v) => Math.round(v)).join(",")})`;
 
@@ -115,21 +185,24 @@
   };
 
   // ---------------------------------------------------------------- state
-  // settings: what the control panel sets, shared by every card on the page
+  // Each demo box has its own control panel and settings; they all start from the link
   const params = new URLSearchParams(location.hash.slice(1));
   const asked = params.get("option");
-  const settings = {
-    page: PAGES[asked] ? asked : OPTIONS[asked] ? "other" : "context",
+  let page = PAGES[asked] ? asked : OPTIONS[asked] ? "other" : "context";
+  const initial = {
     status: STATUSES[params.get("status")] ? params.get("status") : "ok",
     flags: Object.fromEntries(Object.keys(FLAGS).map((k) => [k, (params.get("cases") || "").split(",").includes(k)])),
     narrow: params.get("width") === "narrow",
     theme: params.get("theme") === "dark" ? "dark" : "light",
     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
   };
-  let cards = [], activeCard = null; // activeCard: the one Esc acts on (the last one pointed at or focused)
+  const freshSettings = () => Object.assign({}, initial, { flags: Object.assign({}, initial.flags) });
+  let demos = [], cards = [], activeCard = null; // activeCard: the one Esc acts on (the last one pointed at or focused)
 
-  // One live card. Its state reads the shared settings (status, flags, width, theme, motion) through its prototype.
-  function createCard(card, option, uid) {
+  // One live card. Its state reads its demo's settings (status, flags, width, theme, motion) through its prototype;
+  // onRender keeps that demo's control panel in step.
+  function createCard(card, option, uid, settings, onRender) {
+  const rgb = (expr) => rgbIn(card, expr);
   const state = Object.assign(Object.create(settings), {
     option,
     data: makeData(settings.status, settings.flags),
@@ -595,7 +668,7 @@
   }
 
   function renderAll(force) {
-    renderPath(); renderCentre(); renderLegend(force); renderArcs(); renderPopover(); syncPanel();
+    renderPath(); renderCentre(); renderLegend(force); renderArcs(); renderPopover(); onRender();
   }
 
   // ---------------------------------------------------------------- tooltip
@@ -746,7 +819,7 @@
           <div class="Core-Modal-titleCloseButton"><button type="button" class="Core-Button Core-Button--icon-large" aria-label="Close" id="tbl-close">${ICON.close}</button></div></div>
         <div class="Core-Modal-contentWrapper"><div class="Core-Modal-content">${tableHTML()}</div></div>
       </div>`;
-    document.getElementById("demo-frame").appendChild(m); // inside the frame, so it takes the theme
+    card.closest(".demo-frame").appendChild(m); // inside the frame, so it takes the theme
     const wire = () => m.querySelectorAll(".tbl-toggle").forEach((b) => (b.onclick = () => {
       const id = b.dataset.row; openRows.has(id) ? openRows.delete(id) : openRows.add(id);
       m.querySelector(".Core-Modal-content").innerHTML = tableHTML(); wire(); m.querySelector(`[data-row="${id}"]`).focus();
@@ -938,95 +1011,125 @@
     el.querySelectorAll("input").forEach((inp) => (inp.onchange = () => onPick(inp.value)));
   }
 
-  const reload = () => { cards.forEach((c) => c.reload()); saveHash(); syncPanel(); };
-  function setStatus(id) { settings.status = id; reload(); }
+  // ---------------------------------------------------------------- demo boxes
+  // A demo box, like a CORE UI component page's Demo + Code: theme select, then the card on the left and
+  // its own controls on the right. Final Design has one; Experimentations has one per experiment.
+  const THEMES = { light: "Light Theme", dark: "Dark Theme" };
+  const demoHTML = (i) => `<div class="demo">
+      <div class="Core-Select demo-theme">
+        <button type="button" class="Core-Select-button theme-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-list-${i}" aria-label="Theme">
+          <span class="Core-Select-buttonText">Light Theme</span>
+          <svg class="Core-Select-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 13.1H6.4a.8.8 0 0 0-.6 1.4l5.6 5.6a.8.8 0 0 0 1.2 0l5.6-5.6a.8.8 0 0 0-.6-1.4Z"/><path d="M17.6 10.9H6.4a.8.8 0 0 1-.6-1.4l5.6-5.6a.8.8 0 0 1 1.2 0l5.6 5.6a.8.8 0 0 1-.6 1.4Z"/></svg>
+        </button>
+        <ul class="Core-Select-panel theme-list" id="theme-list-${i}" role="listbox" aria-label="Theme" hidden>
+          ${Object.entries(THEMES).map(([k, l]) => `<li class="Core-Option" role="option" data-theme="${k}" tabindex="-1">${l}</li>`).join("")}
+        </ul>
+      </div>
+      <div class="demo-frame Core-Theme--Light">
+        <div class="demo-preview">
+          <div class="dv-stack"><article class="Core-DataViz-Card dv-card" aria-labelledby="card-${i}-title"></article></div>
+          <p class="text-style-muted-2 demo-note">Keyboard: Tab to the legend, arrows to move, Enter to open, Esc to go back.</p>
+        </div>
+        <aside class="demo-controls" aria-label="Controls">
+          <button type="button" class="Core-Button Core-Button--icon demo-reset" aria-label="Reset Controls" data-tooltip="Reset Controls">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.75 10h2.08A6 6 0 1 0 12 6H8.83l2.58 2.59L10 10 5 5l5-5 1.41 1.41L8.83 4H12Z"/></svg>
+          </button>
+          <fieldset class="Core-RadioGroup status-group"><legend class="Core-RadioGroup-label">Data State</legend></fieldset>
+          <fieldset class="Core-RadioGroup width-group"><legend class="Core-RadioGroup-label">Card Width</legend></fieldset>
+          <fieldset class="Core-CheckboxGroup">
+            <legend class="Core-CheckboxGroup-label">Modifiers</legend>
+            <div class="Core-FormField"><label class="Core-FormField-label"><input type="checkbox" class="Core-Checkbox-input reduced-motion"><span class="Core-FormField-labelValue">Reduced motion</span></label></div>
+          </fieldset>
+          <fieldset class="Core-CheckboxGroup case-group">
+            <legend class="Core-CheckboxGroup-label">Edge Cases</legend>
+            <p class="Core-FormField-hint group-hint">Unusual or bigger data the card has to handle.</p>
+            <p class="Core-FormField-hint group-hint flags-why" hidden>These need data, so they're off unless Data State is Loaded.</p>
+            ${Object.entries(FLAGS).map(([k, f]) => `<div class="Core-FormField"><label class="Core-FormField-label"><input type="checkbox" class="Core-Checkbox-input" data-flag="${k}" aria-describedby="hint-${k}-${i}"><span class="Core-FormField-labelValue">${f.label}</span></label><p class="Core-FormField-hint" id="hint-${k}-${i}">${f.hint}</p></div>`).join("")}
+          </fieldset>
+        </aside>
+      </div>
+    </div>`;
 
-  // Build the cards for the current tab. "Not Moved Forward" stacks each option under a CORE UI
-  // Page Notification (information) saying why it wasn't taken forward.
-  function buildCards() {
-    cards.forEach((c) => c.destroy()); cards = []; activeCard = null;
-    const host = document.getElementById("cards"), list = PAGES[settings.page].cards, stacked = list.length > 1;
-    host.classList.toggle("is-narrow", settings.narrow);
-    host.innerHTML = list.map((opt, i) => `<section class="dv-option" aria-labelledby="opt-${i}-label">
-      ${stacked ? `<h2 class="dv-option-title" id="opt-${i}-label">${OPTIONS[opt].label}</h2>
-      <div role="note" class="Core-PageNotification Core-PageNotification--information">
-        <div class="Core-PageNotification-icon">${ICON.information}</div>
-        <div class="Core-PageNotification-content"><div class="Core-PageNotification-header">Why it wasn't moved forward</div>${WHY_NOT[opt]}</div>
-      </div>` : `<span class="sr-only" id="opt-${i}-label">${OPTIONS[opt].label}</span>`}
-      <article class="Core-DataViz-Card dv-card" aria-labelledby="card-${i}-title"></article></section>`).join("");
-    cards = [...host.querySelectorAll(".dv-card")].map((el, i) => createCard(el, list[i], "card-" + i));
-    activeCard = cards[0];
-  }
-
-  // Control panel: built once, then kept in sync
-  function buildPanel() {
-    const item = (id, label, hint, extra = "") => `<div class="Core-FormField" data-item="${id}"><label class="Core-FormField-label"><input type="checkbox" class="Core-Checkbox-input" id="flag-${id}" aria-describedby="hint-${id}" ${extra}><span class="Core-FormField-labelValue">${label}</span></label><p class="Core-FormField-hint" id="hint-${id}">${hint}</p></div>`;
-    document.getElementById("case-group").insertAdjacentHTML("beforeend",
-      Object.entries(FLAGS).map(([k, f]) => item(k, f.label, f.hint)).join(""));
-    Object.keys(FLAGS).forEach((k) => { document.getElementById("flag-" + k).onchange = (e) => { settings.flags[k] = e.target.checked; reload(); }; });
-    document.getElementById("reset-controls").onclick = () => {
-      Object.keys(FLAGS).forEach((k) => (settings.flags[k] = false));
-      settings.status = "ok"; setWidth(false); reload();
+  function createDemo(root, option, s, i) {
+    const q = (sel) => root.querySelector(sel);
+    const frame = q(".demo-frame"), themeBtn = q(".theme-btn"), themeList = q(".theme-list"), rm = q(".reduced-motion");
+    const demo = { settings: s, cards: [] };
+    const sync = () => {
+      radios(q(".status-group"), `status-${i}`, Object.entries(STATUSES), s.status, (id) => { s.status = id; reload(); });
+      radios(q(".width-group"), `width-${i}`, [["wide", "Wide"], ["narrow", "Narrow"]], s.narrow ? "narrow" : "wide", (id) => setWidth(id === "narrow"));
+      // data flags only apply when there's data to show: disabled, and the hint says why
+      const live = s.status === "ok";
+      root.querySelectorAll("[data-flag]").forEach((inp) => { inp.checked = s.flags[inp.dataset.flag]; inp.disabled = !live; inp.closest(".Core-FormField").classList.toggle("is-disabled", !live); });
+      q(".flags-why").hidden = live;
+      rm.checked = s.reduced;
     };
+    const reload = () => { demo.cards.forEach((c) => c.reload()); if (i === 0) saveHash(); sync(); };
+    const setWidth = (narrow) => { s.narrow = narrow; if (i === 0) saveHash(); demo.cards.forEach((c) => c.setWidth()); };
+    root.querySelectorAll("[data-flag]").forEach((inp) => (inp.onchange = () => { s.flags[inp.dataset.flag] = inp.checked; reload(); }));
+    q(".demo-reset").onclick = () => { Object.keys(FLAGS).forEach((k) => (s.flags[k] = false)); s.status = "ok"; setWidth(false); reload(); };
+    rm.onchange = () => { s.reduced = rm.checked; root.classList.toggle("reduced", s.reduced); };
+    root.classList.toggle("reduced", s.reduced);
+    // CORE UI Select: the theme for this demo's frame
+    const setTheme = (t, first) => {
+      s.theme = t;
+      frame.classList.toggle("Core-Theme--Light", t === "light"); frame.classList.toggle("Core-Theme--Dark", t === "dark");
+      themeBtn.querySelector(".Core-Select-buttonText").textContent = THEMES[t];
+      themeList.querySelectorAll(".Core-Option").forEach((o) => { const on = o.dataset.theme === t; o.classList.toggle("is-selected", on); o.setAttribute("aria-selected", on); });
+      if (!first) { if (i === 0) saveHash(); demo.cards.forEach((c) => c.redraw()); } // slices fade to the new theme's colours
+    };
+    const openThemes = (open) => { themeList.hidden = !open; themeBtn.setAttribute("aria-expanded", open); if (open) (themeList.querySelector(".is-selected") || themeList.firstElementChild).focus(); };
+    themeBtn.onclick = (e) => { e.stopPropagation(); openThemes(themeList.hidden); };
+    themeList.onclick = (e) => { const o = e.target.closest(".Core-Option"); if (!o) return; setTheme(o.dataset.theme); openThemes(false); themeBtn.focus(); };
+    themeList.onkeydown = (e) => {
+      const os = [...themeList.querySelectorAll(".Core-Option")], k = os.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { os[(k + (e.key === "ArrowDown" ? 1 : -1) + os.length) % os.length].focus(); e.preventDefault(); }
+      else if (e.key === "Enter" || e.key === " ") { os[k].click(); e.preventDefault(); }
+      else if (e.key === "Escape" || e.key === "Tab") { openThemes(false); themeBtn.focus(); if (e.key === "Escape") e.preventDefault(); }
+    };
+    setTheme(s.theme, true);
+    demo.cards = [createCard(q(".dv-card"), option, `card-${i}`, s, sync)];
+    sync();
+    return demo;
   }
+  // a click outside an open theme menu closes it
+  document.addEventListener("click", (e) => document.querySelectorAll(".theme-list:not([hidden])").forEach((l) => {
+    if (!l.closest(".Core-Select").contains(e.target)) { l.hidden = true; l.parentElement.querySelector(".theme-btn").setAttribute("aria-expanded", false); }
+  }));
 
-  function setWidth(narrow) { settings.narrow = narrow; saveHash(); document.getElementById("cards").classList.toggle("is-narrow", narrow); cards.forEach((c) => c.setWidth()); }
+  // Experimentations: what each one is, what it breaks, the edge cases it breaks, and why the final design does better
+  const why = (w) => `<div class="dv-why">
+      <p class="dv-why-how">${w.how}</p>
+      <h3>What it breaks</h3><ul>${w.breaks.map((b) => `<li>${b}</li>`).join("")}</ul>
+      <h3>Edge cases it breaks</h3><ul>${w.edges.map(([k, b]) => `<li><b>${k}:</b> ${b}</li>`).join("")}</ul>
+      <h3>Why the final design does it better</h3><p>${w.better}</p>
+    </div>`;
 
-  function syncPanel() {
-    tabs(document.getElementById("option-tabs"), Object.entries(PAGES).map(([k, o]) => [k, o.label]), settings.page, (id) => {
-      settings.page = id;
-      saveHash(); buildCards(); syncPanel(); document.getElementById("tab-" + id).focus();
+  // Build the tab: Final Design is one demo box; Experimentations stacks one per experiment, each under its card
+  function buildPage() {
+    cards.forEach((c) => c.destroy()); demos = []; cards = []; activeCard = null;
+    const host = document.getElementById("demos"), list = PAGES[page].cards, stacked = list.length > 1;
+    host.innerHTML = list.map((opt, i) => stacked
+      ? `<section class="exp" aria-labelledby="exp-${i}"><h2 class="dv-option-title" id="exp-${i}">${OPTIONS[opt].label}</h2>${why(WHY_NOT[opt])}${demoHTML(i)}</section>`
+      : demoHTML(i)).join("");
+    const roots = host.querySelectorAll(".demo");
+    demos = list.map((opt, i) => createDemo(roots[i], opt, i === 0 ? demoSettings0 : freshSettings(), i));
+    cards = demos.flatMap((d) => d.cards); activeCard = cards[0];
+    syncTabs();
+  }
+  let demoSettings0 = freshSettings(); // the first demo's settings are the ones the link keeps
+
+  function syncTabs() {
+    tabs(document.getElementById("option-tabs"), Object.entries(PAGES).map(([k, o]) => [k, o.label]), page, (id) => {
+      page = id; demoSettings0 = freshSettings();
+      saveHash(); buildPage(); document.getElementById("tab-" + id).focus();
     });
     // CORE UI browser tab title: page | section (the active tab) | app
-    document.title = `Campaign Spend Donut | ${PAGES[settings.page].label} | Prototype`;
-    radios(document.getElementById("status-group"), "status", Object.entries(STATUSES), settings.status, (id) => setStatus(id));
-    radios(document.getElementById("width-group"), "width", [["wide", "Wide"], ["narrow", "Narrow"]], settings.narrow ? "narrow" : "wide", (id) => setWidth(id === "narrow"));
-    // data flags only apply when there's data to show: disabled, and the hint says why
-    const live = settings.status === "ok";
-    Object.keys(FLAGS).forEach((k) => {
-      const inp = document.getElementById("flag-" + k); if (!inp) return;
-      inp.checked = settings.flags[k]; inp.disabled = !live;
-      inp.closest(".Core-FormField").classList.toggle("is-disabled", !live);
-    });
-    const why = document.getElementById("flags-why");
-    if (why) why.hidden = live;
+    document.title = `Campaign Spend Donut | ${PAGES[page].label} | Prototype`;
   }
   const saveHash = () => {
-    const on = Object.keys(FLAGS).filter((k) => settings.flags[k]);
-    history.replaceState(null, "", `#option=${settings.page}${settings.status !== "ok" ? "&status=" + settings.status : ""}${on.length ? "&cases=" + on.join(",") : ""}${settings.narrow ? "&width=narrow" : ""}${settings.theme === "dark" ? "&theme=dark" : ""}`);
+    const s = demoSettings0, on = Object.keys(FLAGS).filter((k) => s.flags[k]);
+    history.replaceState(null, "", `#option=${page}${s.status !== "ok" ? "&status=" + s.status : ""}${on.length ? "&cases=" + on.join(",") : ""}${s.narrow ? "&width=narrow" : ""}${s.theme === "dark" ? "&theme=dark" : ""}`);
   };
-
-  const rm = document.getElementById("reduced-motion");
-  rm.checked = settings.reduced;
-  rm.onchange = () => { settings.reduced = rm.checked; document.body.classList.toggle("reduced", settings.reduced); };
-  document.body.classList.toggle("reduced", settings.reduced);
-
-  // ---------------------------------------------------------------- theme (CORE UI Select)
-  const frame = document.getElementById("demo-frame");
-  const themeBtn = document.getElementById("theme-btn"), themeList = document.getElementById("theme-list");
-  const THEMES = { light: "Light Theme", dark: "Dark Theme" };
-  function setTheme(t, first) {
-    settings.theme = t;
-    frame.classList.toggle("Core-Theme--Light", t === "light"); frame.classList.toggle("Core-Theme--Dark", t === "dark");
-    themeBtn.querySelector(".Core-Select-buttonText").textContent = THEMES[t];
-    themeList.querySelectorAll(".Core-Option").forEach((o) => { const on = o.dataset.theme === t; o.classList.toggle("is-selected", on); o.setAttribute("aria-selected", on); });
-    colourCache = {}; // token colours differ per theme; slices fade to the new ones
-    if (!first) { saveHash(); cards.forEach((c) => c.redraw()); }
-  }
-  function openThemes(open) {
-    themeList.hidden = !open; themeBtn.setAttribute("aria-expanded", open);
-    if (open) (themeList.querySelector(".is-selected") || themeList.firstElementChild).focus();
-  }
-  themeBtn.onclick = (e) => { e.stopPropagation(); openThemes(themeList.hidden); };
-  themeList.onclick = (e) => { const o = e.target.closest(".Core-Option"); if (!o) return; setTheme(o.dataset.theme); openThemes(false); themeBtn.focus(); };
-  themeList.onkeydown = (e) => {
-    const os = [...themeList.querySelectorAll(".Core-Option")], i = os.indexOf(document.activeElement);
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { os[(i + (e.key === "ArrowDown" ? 1 : -1) + os.length) % os.length].focus(); e.preventDefault(); }
-    else if (e.key === "Enter" || e.key === " ") { os[i].click(); e.preventDefault(); }
-    else if (e.key === "Escape" || e.key === "Tab") { openThemes(false); themeBtn.focus(); if (e.key === "Escape") e.preventDefault(); }
-  };
-  document.addEventListener("click", (e) => { if (!themeList.hidden && !e.target.closest("#theme-select")) openThemes(false); });
-  setTheme(settings.theme, true);
 
   // CORE UI standard tooltip for icon-only buttons (shown on hover and focus, 100ms delay)
   const uiTip = document.getElementById("ui-tip");
@@ -1045,10 +1148,6 @@
   ["pointerout", "focusout", "click"].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest("[data-tooltip]")) hideUiTip(); }));
 
   // ---------------------------------------------------------------- start
-  function start() {
-    buildPanel();
-    buildCards();
-    syncPanel();
-  }
+  function start() { buildPage(); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
 })();

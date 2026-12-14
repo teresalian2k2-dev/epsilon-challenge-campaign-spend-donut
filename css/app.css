@@ -431,23 +431,17 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 }
 [hidden] { display: none !important; }
 
-/* ---------------------------------------------------------------- Not Moved Forward tab
-   Each option stacked: its name (CORE UI h2), a CORE UI Page Notification (information) saying why it
-   wasn't taken forward, then the live card. Each block is as wide as the card. */
-.dv-stack { display: flex; flex-direction: column; align-items: center; gap: 48px; width: 100%; }
-.dv-option { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 500px; transition: max-width var(--timing-medium) var(--easing-standard); }
-.dv-stack.is-narrow .dv-option { max-width: 320px; }
-.dv-option > .Core-DataViz-Card { max-width: none; }
+/* ---------------------------------------------------------------- Experimentations tab
+   Each experiment in its own demo box (own theme and controls), under its name (CORE UI h2) and a card
+   saying how it works, what it breaks, the edge cases it breaks, and why the final design does it better. */
+.demos { display: grid; gap: 64px; }
+.exp { display: grid; gap: 16px; }
+.dv-stack { display: flex; flex-direction: column; align-items: center; width: 100%; }
 .dv-option-title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: var(--coreui-component-primary-text); }
-.Core-PageNotification {
-  display: flex; flex-direction: row; justify-content: flex-start;
-  min-height: 32px; padding: 8px 16px 8px 8px;
-  font-size: 13px; font-weight: 400; line-height: 18px;
-  background-color: var(--coreui-status-neutral-background);
-  border-left: 2px solid var(--coreui-status-neutral-border); border-radius: 2px 4px 4px 2px;
-}
-.Core-PageNotification--information { background-color: var(--coreui-status-info-background); border-left-color: var(--coreui-status-info-border); color: var(--coreui-component-primary-text); }
-.Core-PageNotification-icon { display: flex; align-items: center; align-self: flex-start; height: 18px; fill: var(--coreui-status-info-fill); }
-.Core-PageNotification-icon svg { flex-shrink: 0; width: 16px; height: 16px; }
-.Core-PageNotification-content { flex: 1 1 auto; margin-left: 8px; }
-.Core-PageNotification-header { font-size: 15px; line-height: 20px; font-weight: 700; margin-bottom: 2px; }
+/* the explanation card: CORE UI type, h4-size headings (14px bold), 14px body */
+.dv-why { padding: 24px; background: var(--coreui-card-primary-background); border: 1px solid var(--coreui-card-primary-border); border-radius: var(--radius); font-size: 14px; line-height: 20px; color: var(--coreui-component-primary-text); }
+.dv-why-how { margin: 0 0 16px; color: var(--coreui-component-secondary-text); }
+.dv-why h3 { margin: 16px 0 4px; font-size: 14px; line-height: 20px; font-weight: 700; }
+.dv-why ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.dv-why p { margin: 0; }
+.dv-why b { font-weight: 700; }
