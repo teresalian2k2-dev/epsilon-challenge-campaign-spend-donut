@@ -58,6 +58,26 @@
     },
   };
 
+  // Final design: how it works, what I like, things to consider, and next steps
+  const FINAL = {
+    "how": "Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the level above, and that level is a link back. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
+    "like": "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.",
+    "consider": [
+      "The track is thin, so it's fiddly on touch screens. The link in the centre is the dependable way back.",
+      "Nothing says the track can be clicked until you point at it.",
+      "The track only shows the level directly above. Further up, you rely on the link in the centre.",
+      "The legend's percentages are of the open channel, while the centre's is of the level above, so there are two bases on screen.",
+      "CORE UI's data colours run out after six channels, and the lightest parts are dim in the dark theme."
+    ],
+    "next": [
+      "Test with people to see whether they notice the track and use it to jump between channels.",
+      "Give the track a bigger touch target without making it look heavier.",
+      "Let the keyboard move along the track, for example with the arrow keys.",
+      "Try it with real data: more than six channels, long names, and very small values.",
+      "Share the track with the CORE UI team as a possible addition to the radial chart."
+    ]
+  };
+
   const STATUSES = { ok: "Loaded", loading: "Loading", empty: "Empty", error: "Error" };
   // Combinable edge-case flags. Multi-level and Many small go beyond the brief.
   const FLAGS = {
@@ -975,15 +995,22 @@
     host.classList.toggle("is-narrow", settings.narrow);
     // Experimentations: each one in its own box, under a card on how it works and why I didn't move forward;
     // one set of controls on the right applies to them all
-    document.getElementById("demo-frame").classList.toggle("is-split", stacked);
+    document.getElementById("demo-frame").classList.add("is-split");
     const why = (w) => `<div class="dv-why">
         <h3>How it works</h3><p>${w.how}</p>
         <h3>What I like</h3><p>${w.like}</p>
         <h3>Why I didn't move forward</h3><p>${w.why}</p>
         <h3>Ideal use case</h3><p>${w.use}</p>
       </div>`;
+    const ul = (items) => `<ul>${items.map((t) => `<li>${t}</li>`).join("")}</ul>`;
+    const final = (f) => `<div class="dv-why">
+        <h3>How it works</h3><p>${f.how}</p>
+        <h3>What I like</h3><p>${f.like}</p>
+        <h3>Things to consider</h3>${ul(f.consider)}
+        <h3>Next steps</h3>${ul(f.next)}
+      </div>`;
     host.innerHTML = list.map((opt, i) => `<section class="dv-option" aria-labelledby="opt-${i}-label">
-      ${stacked ? `<h2 class="dv-option-title" id="opt-${i}-label">${OPTIONS[opt].label}</h2>${why(WHY_NOT[opt])}` : `<span class="sr-only" id="opt-${i}-label">${OPTIONS[opt].label}</span>`}
+      <h2 class="dv-option-title" id="opt-${i}-label">${OPTIONS[opt].label}</h2>${stacked ? why(WHY_NOT[opt]) : final(FINAL)}
       <div class="dv-box"><article class="Core-DataViz-Card dv-card" aria-labelledby="card-${i}-title"></article></div></section>`).join("");
     cards = [...host.querySelectorAll(".dv-card")].map((el, i) => createCard(el, list[i], "card-" + i));
     activeCard = cards[0];

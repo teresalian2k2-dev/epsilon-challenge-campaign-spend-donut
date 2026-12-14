@@ -25,9 +25,29 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 ## Final design: Zoom with Context
 
-| How it drills | How you get back |
-|---|---|
-| The slice grows into the whole ring and its parts split out where you clicked. The other channels don't leave: they thin into a track just inside the ring, at their real sizes (inside, so the chart stays the same size as the other options), with the open channel in its colour and the rest grey, so you can still see Email is 40% of all spend. Pointing at a grey part of the track brings back its colour, and its tooltip lists its breakdown (or says there's none); clicking it opens that channel in place, without going back to the top first. Each part gets its own step of the channel's colour, so the legend matches the ring at a glance. The steps start at CORE UI's sunburst strength for the level below (62.5%) and go down to 35%, clearly lighter than the channel, so the open channel on the track stands apart from its parts | The centre reads top-down: the open channel's name, its spend, then its share of the level above, with that level as a link back ("Email, $100K, 40% of Total"). Clicking the open channel on the track, or Esc, also goes back. There's no breadcrumb: the track and the link already show where you are |
+### How it works
+
+Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the level above, and that level is a link back. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.
+
+### What I like
+
+It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.
+
+### Things to consider
+
+- The track is thin, so it's fiddly on touch screens. The link in the centre is the dependable way back.
+- Nothing says the track can be clicked until you point at it.
+- The track only shows the level directly above. Further up, you rely on the link in the centre.
+- The legend's percentages are of the open channel, while the centre's is of the level above, so there are two bases on screen.
+- CORE UI's data colours run out after six channels, and the lightest parts are dim in the dark theme.
+
+### Next steps
+
+- Test with people to see whether they notice the track and use it to jump between channels.
+- Give the track a bigger touch target without making it look heavier.
+- Let the keyboard move along the track, for example with the arrow keys.
+- Try it with real data: more than six channels, long names, and very small values.
+- Share the track with the CORE UI team as a possible addition to the radial chart.
 
 ## Experimentations (not moved forward)
 
