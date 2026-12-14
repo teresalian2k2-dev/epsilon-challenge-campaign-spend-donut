@@ -60,15 +60,15 @@
 
   // Final design: how it works, what I like, things to consider, and next steps
   const FINAL = {
-    "how": "Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the level above, and that level is a link back. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
+    "how": "Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the level above. In the legend, the open channel heads its parts with a collapse button (the same − as the data table's rows); collapsing it goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
     "like": "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.",
     "consider": [
-      "The track only shows the level directly above. Further up, you rely on the link in the centre.",
+      "The track only shows the level directly above. Further up, you rely on the legend's collapse row.",
       "The legend's percentages are of the open channel, while the centre's is of the level above, so there are two bases on screen.",
       "CORE UI's data colours run out after six channels, and the lightest parts are dim in the dark theme."
     ],
     "next": [
-      "Test with people three or four levels deep, to see whether the track and the link in the centre are enough for them to keep track of where they are.",
+      "Test with people three or four levels deep, to see whether the track and the legend's collapse row are enough for them to keep track of where they are.",
       "Give the track a bigger touch target without making it look heavier.",
       "Let the keyboard move along the track, for example with the arrow keys.",
       "Try it with real data: more than six channels, long names, and very small values.",
@@ -562,12 +562,9 @@
     // Zoom with Context reads top-down, name first: Email, $100K, 40% of Total (the page order
     // matches what's on screen, so a screen reader reads it the same way)
     if (state.option === "context") box.prepend(lab); else box.querySelector(".centre-line").after(lab);
-    // Zoom with Context: "40% of Total" under the name, and the level above is a link back to it
+    // Zoom with Context: "40% of Total" under the name, as data (the way back is the legend's collapse row)
     const of = box.querySelector(".centre-of");
-    if (state.option === "context" && D) {
-      of.innerHTML = `${pct(D.value, shareOf(D))} of <button type="button" class="centre-up">${D.parent ? D.parent.name : "Total"}</button>`;
-      of.querySelector(".centre-up").onclick = () => back();
-    } else of.innerHTML = "";
+    of.textContent = state.option === "context" && D ? `${pct(D.value, shareOf(D))} of ${D.parent ? D.parent.name : "Total"}` : "";
     // count the number between values (motion explains the change)
     const el = box.querySelector(".centre-value"), from = centreShown == null ? value : centreShown, t0 = performance.now(), dur = state.reduced ? 0 : MS.medium;
     cancelAnimationFrame(centreAnim);
@@ -599,10 +596,16 @@
       const changedLevel = legendSig.split("|")[1] !== String(state.drilled) && isZoom();
       legendSig = sig;
       const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
+      // Zoom with Context: the open channel heads the legend with a collapse toggle (the CORE UI table's −),
+      // and its parts sit indented under it. Collapsing it is the way back, one level up.
+      const O = state.option === "context" ? node(state.drilled) : null, up = O && (O.parent ? O.parent.name : "Total");
+      const head = O ? `<li class="Core-DataViz-Legend-item"><button type="button" class="lg-row lg-head" aria-expanded="true" aria-label="${O.name}, ${money(O.value)}, ${pct(O.value, shareOf(O))} of ${up}. Collapse, back to ${up}" data-tooltip="Back to ${up}">
+              <span class="lg-toggle">${ICON.minus}</span><span class="lg-name" title="${O.name}">${O.name}</span><span class="lg-val">${money(O.value)}</span><span class="lg-pct">${pct(O.value, shareOf(O))}</span><span></span></button></li>` : "";
+      const indent = (r) => r.depth + (O ? 1 : 0);
       box.innerHTML = `
         <ul class="Core-DataViz-Legend is-vertical lg-list ${state.option === "sunburst" ? "is-scroll" : ""} ${changedLevel ? "anim-in" : ""}" role="list">
-          ${rows.map((r, i) => `<li class="Core-DataViz-Legend-item"><button type="button" class="lg-row ${r.depth ? "is-child" : ""} ${r.drillable ? "is-drillable" : ""} ${r.expanded ? "is-expanded" : ""}"
-              data-key="${r.key}" style="animation-delay:${i * 30}ms;${r.depth ? `padding-left:${5 + 12 * r.depth}px` : ""}"
+          ${head}${rows.map((r, i) => `<li class="Core-DataViz-Legend-item"><button type="button" class="lg-row ${indent(r) ? "is-child" : ""} ${r.drillable ? "is-drillable" : ""} ${r.expanded ? "is-expanded" : ""}"
+              data-key="${r.key}" style="animation-delay:${(i + (O ? 1 : 0)) * 30}ms;${indent(r) ? `padding-left:${5 + 12 * indent(r)}px` : ""}"
               aria-label="${r.n.name}, ${money(r.n.value)}, ${r.p}${r.drillable ? ", has breakdown" : ""}" ${r.drillable ? `aria-expanded="${r.expanded}"` : ""}>
               <span class="Core-DataViz-Legend-item-color lg-swatch" style="background-color:${colorOf(r.n)}"></span>
               <span class="lg-name" title="${r.n.name}">${r.n.name}</span><span class="lg-val">${money(r.n.value)}</span><span class="lg-pct">${r.p}</span>
@@ -617,6 +620,8 @@
         b.onfocus = () => { pointer = null; setHover(b.dataset.key, b); };
         b.onblur = () => leaveHover();
       });
+      const h = box.querySelector(".lg-head");
+      if (h) { h.onclick = () => back(); h.onmouseenter = h.onfocus = () => setHover(null); }
       if (focused) { const f = box.querySelector(`[data-key="${focused}"]`); if (f) f.focus({ preventScroll: true }); }
       alignSunburst(box, !state.drilled);
     }
@@ -881,7 +886,7 @@
     if (isZoom()) state.hover = null;
     hideTip();
     renderAll();
-    if (isZoom()) { const f = card.querySelector(".lg-row"); if (f && card.contains(document.activeElement)) f.focus({ preventScroll: true }); }
+    if (isZoom()) { const f = card.querySelector(".lg-row:not(.lg-head)"); if (f && card.contains(document.activeElement)) f.focus({ preventScroll: true }); }
   }
   const goTo = (id) => { const was = state.drilled; setDrilled(id); const r = card.querySelector(`.lg-row[data-key="${was}"]`); if (r) r.focus({ preventScroll: true }); };
 

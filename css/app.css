@@ -196,11 +196,9 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .centre-pct:empty { display: none; }
 .centre-value { font-size: 18px; font-weight: 700; line-height: 24px; /* CORE UI h2 */ font-variant-numeric: tabular-nums; }
 .centre-label { font-size: 12px; line-height: 16px; color: var(--coreui-component-secondary-text); max-width: 150px; white-space: pre-line; }
-/* Zoom with Context: "40% of All channels", the level above as a link back (CORE UI link: action text, underline on hover) */
+/* Zoom with Context: "40% of Total" under the name, as data */
 .centre-of { font-size: 12px; line-height: 16px; color: var(--coreui-component-secondary-text); max-width: 120px; margin-top: 4px; animation: fade-up var(--timing-fast) var(--easing-out) both; }
 .centre-of:empty { display: none; }
-.centre-up { font: inherit; padding: 0; border: 0; background: none; color: var(--coreui-component-action-text); cursor: pointer; pointer-events: auto; border-radius: var(--radius); }
-.centre-up:hover { text-decoration: underline; }
 
 /* ---------- Legend: CORE UI Data Viz Legend (vertical) ----------
    Items 24px tall, padding 3px 8px 3px 4px, 8px apart, 4px radius; a 16px dot with a 4px halo;
@@ -229,6 +227,12 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .lg-row.is-dim .lg-swatch { background-color: var(--dv-muted) !important; background-image: none !important; }
 .lg-row.is-dim .lg-chev { fill: var(--coreui-component-text--disabled); }
 .lg-row.is-child { font-weight: 400; }
+/* Zoom with Context: the open channel heads the legend with a collapse toggle, CORE UI's table − */
+.lg-row.lg-head { cursor: pointer; }
+.lg-row.lg-head:hover { background: var(--coreui-component-primary-background--hover); }
+.lg-toggle { display: grid; place-items: center; width: 16px; height: 16px; color: var(--coreui-table-icon); }
+.lg-row.lg-head:hover .lg-toggle { color: var(--coreui-table-icon--hover); }
+.lg-toggle svg { width: 12px; height: 12px; fill: currentColor; }
 .lg-swatch.is-hatched { background-image: repeating-linear-gradient(45deg, var(--dv-muted) 0 2px, var(--dv-muted-light) 2px 4px) !important; }
 .lg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lg-val, .lg-pct { font-variant-numeric: tabular-nums; text-align: right; }

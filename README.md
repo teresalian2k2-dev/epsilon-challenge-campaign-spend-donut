@@ -27,7 +27,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 ### How it works
 
-Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the level above, and that level is a link back. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.
+Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the level above. In the legend, the open channel heads its parts with a collapse button (the same − as the data table's rows); collapsing it goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.
 
 ### What I like
 
@@ -35,13 +35,13 @@ It drills down the way the brief asks without losing the whole picture: the trac
 
 ### Things to consider
 
-- The track only shows the level directly above. Further up, you rely on the link in the centre.
+- The track only shows the level directly above. Further up, you rely on the legend's collapse row.
 - The legend's percentages are of the open channel, while the centre's is of the level above, so there are two bases on screen.
 - CORE UI's data colours run out after six channels, and the lightest parts are dim in the dark theme.
 
 ### Next steps
 
-- Test with people three or four levels deep, to see whether the track and the link in the centre are enough for them to keep track of where they are.
+- Test with people three or four levels deep, to see whether the track and the legend's collapse row are enough for them to keep track of where they are.
 - Give the track a bigger touch target without making it look heavier.
 - Let the keyboard move along the track, for example with the arrow keys.
 - Try it with real data: more than six channels, long names, and very small values.
