@@ -748,7 +748,8 @@
   function activate(key) {
     const n = node(key); if (!n) return;
     if (!drillable(n)) {
-      if (state.option === "sunburst" && n.parent) return setDrilled(state.drilled === n.parent.id ? n.parent.parent && n.parent.parent.id : n.parent.id);
+      // sunburst: clicking a part with no breakdown of its own does what hovering it does; nothing closes
+      if (state.option === "sunburst" && n.parent) return;
       return reject(key, n.depth === 0 ? "No breakdown for this channel" : "This is the most detailed level");
     }
     if (state.option === "zoom" || state.option === "popover") return setDrilled(n.id);
