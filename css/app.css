@@ -235,6 +235,8 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .lg-val, .lg-pct { font-variant-numeric: tabular-nums; text-align: right; }
 .lg-val { margin-left: 8px; }
 .lg-pct { color: var(--coreui-component-secondary-text); }
+/* the chevron sits in a flex cell so it doesn't add a line box: rows with and without one are the same height */
+.lg-chev-cell { display: flex; }
 .lg-chev { width: 12px; height: 12px; fill: var(--coreui-component-icon); transition: transform var(--timing-fast) var(--easing-standard); }
 .lg-row.is-expanded .lg-chev { transform: rotate(90deg); }
 .lg-list.anim-in .lg-row { animation: fade-up var(--timing-fast) var(--easing-out) both; }
@@ -339,9 +341,10 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 /* Loading: CORE UI's skeleton (its Loading Indicator, Table Data variant): 24px bars with 4px corners that shimmer
    between its secondary background and border greys every second. The ring shimmers the same way. Rows are spaced
    like the legend's, so nothing jumps when the data arrives. */
-.skeleton { height: 24px; background: var(--coreui-component-secondary-background); border-radius: var(--radius); animation: shimmer 1s linear infinite; }
-.skel-ring { width: var(--chart); height: var(--chart); border-radius: 50%; border: calc(var(--chart) * 0.1) solid var(--coreui-component-secondary-background); animation: shimmer-ring 1s linear infinite; }
-.skel-rows { display: grid; gap: 8px; width: 100%; }
+.skeleton { background: var(--coreui-component-secondary-background); border-radius: var(--radius); animation: shimmer 1s linear infinite; }
+.lg-row.skeleton { display: block; border-color: transparent; }
+/* the ring fills the chart like the real one; its thickness comes from the layout (--hole: inner radius / outer radius) */
+.skel-ring { position: absolute; inset: 0; border-radius: 50%; border: calc(var(--chart) / 2 * (1 - var(--hole))) solid var(--coreui-component-secondary-background); animation: shimmer-ring 1s linear infinite; }
 @keyframes shimmer { 50% { background-color: var(--coreui-component-primary-border); } }
 @keyframes shimmer-ring { 50% { border-color: var(--coreui-component-primary-border); } }
 

@@ -556,8 +556,11 @@
     // The table button only applies to data: hidden (not disabled) while there's none, per CORE UI Disable vs Hide
     card.classList.toggle("no-data", d.status !== "ok"); // the data table needs data, so View Data Table hides
     if (d.status === "loading") {
-      box.innerHTML = `<div class="dv-body" aria-busy="true"><div class="chart"><div class="skel-ring"></div></div>
-        <div class="dv-legend"><div class="skel-rows">${[70, 55, 60, 45, 50].map((w) => `<div class="skeleton" style="width:${w}%"></div>`).join("")}</div></div></div>`;
+      // the skeleton takes the loaded layout's exact shape: the ring at its real size and thickness,
+      // and one bar per legend row the data will have, built from the legend's own row and list styles
+      const rows = makeData("ok", settings.flags).channels.length;
+      box.innerHTML = `<div class="dv-body is-top" aria-busy="true"><div class="chart"><div class="skel-ring" style="--hole:${RING.r0 / RING.r1}"></div></div>
+        <div class="dv-legend"><ul class="Core-DataViz-Legend is-vertical lg-list" role="list" aria-hidden="true">${`<li class="Core-DataViz-Legend-item"><div class="lg-row skeleton">&nbsp;</div></li>`.repeat(rows)}</ul></div></div>`;
       engine.svg = null; return;
     }
     // Empty and error: CORE UI Empty State (Graphic Message), the Mini size for small spaces like a card,
@@ -687,7 +690,7 @@
               aria-label="${r.n.name}, ${money(r.n.value)}, ${r.p}${r.drillable ? ", has breakdown" : ""}" ${r.drillable ? `aria-expanded="${r.expanded}"` : ""}>
               <span class="Core-DataViz-Legend-item-color lg-swatch" style="background-color:${colorOf(r.n)}"></span>
               <span class="lg-name" title="${r.n.name}">${r.n.name}</span><span class="lg-val">${money(r.n.value)}</span><span class="lg-pct">${r.p}</span>
-              <span>${r.drillable ? ICON.chev : ""}</span></button></li>`).join("")}
+              <span class="lg-chev-cell">${r.drillable ? ICON.chev : ""}</span></button></li>`).join("")}
         </ul>`;
       // the hover clears when the pointer leaves the whole legend, not each row: moving through
       // the gap between two rows keeps the last one until the next one takes over
