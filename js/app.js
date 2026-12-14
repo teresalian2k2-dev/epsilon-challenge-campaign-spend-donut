@@ -24,7 +24,7 @@
   // The other designs: how each one works, what I like, things to consider, and its ideal use case
   const WHY_NOT = {
     sunburst: {
-      how: "Every level is drawn at once, one ring per level. Hovering a slice opens its channel's parts in the legend and highlights its row; clicking keeps it open and greys out the other channels in the chart.",
+      how: "Every level is drawn at once, one ring per level. Hovering a slice opens its channel's parts in the legend and highlights its row; clicking keeps it open.",
       like: "It shows every level at once, so the whole picture fits in one glance. Hovering a branch greys out the rest, which makes it easy to follow one channel all the way out.",
       use: "When every channel is big enough to split, and people want an overview to scan rather than a path to click through, like a summary report.",
       why: "A channel's parts only get the angle of their own slice, so a small channel with a breakdown turns into slivers too thin to read or tap, and every extra ring makes them thinner.",
@@ -309,10 +309,9 @@
   }
 
 
-  // Which channel is "in focus": the one you clicked open (sunburst, split, outer arc); the others grey out
-  // so its rings stand out. CORE UI's selectable radial marks the clicked segment but leaves the rest in
-  // colour; drilling is a bigger change, so this goes further. Hover greys out everything but the
-  // slice you're on, its parts and its channel; the slice itself keeps its colour.
+  // No active state: clicking opens a channel but greys nothing out, so with nothing pointed at every
+  // channel keeps its colour. Hover greys out everything but the slice you're on, its parts and its
+  // channel; the slice itself keeps its colour.
   // sunburst hover: the hovered slice and its parts; everything else, its parents included, greys out
   function sunBranch(key) {
     const n = node(key); if (!n) return null;
@@ -321,8 +320,7 @@
     return ids;
   }
   function focusGroup() {
-    if (state.drilled && (state.option === "sunburst" || state.option === "split" || state.option === "arc")) return top(node(state.drilled));
-    return null;
+    return null; // no active state: with nothing pointed at, every channel keeps its colour
   }
 
   // ---------------------------------------------------------------- per-option target layouts
@@ -624,11 +622,11 @@
         b.classList.toggle("is-dim", false);
       } else if (state.option === "sunburst") {
         // the row you are on gets the highlight; on hover the legend keeps its colours (only the rings grey out)
-        b.classList.toggle("is-active", state.hover ? isHover : state.drilled === b.dataset.key);
+        b.classList.toggle("is-active", isHover); // only what you point at is highlighted
         b.classList.toggle("is-dim", false);
       } else {
         // only the open channel's row is highlighted (its parts stay plain), unless you point at a part
-        b.classList.toggle("is-active", state.hover ? isHover : state.drilled === b.dataset.key);
+        b.classList.toggle("is-active", isHover); // only what you point at is highlighted
         b.classList.toggle("is-dim", false);
       }
     });
