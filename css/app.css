@@ -22,7 +22,7 @@ body {
   font-family: var(--font);
   font-size: 14px;
   color: var(--coreui-component-primary-text);
-  background: var(--coreui-layer-background-secondary);
+  background: var(--coreui-layer-background-primary);
 }
 
 /* Page header, laid out like a CORE UI component page: breadcrumb, 40px title, 24px light lede */
@@ -50,8 +50,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .Core-Tab.is-active { color: var(--coreui-component-primary-text); font-weight: 700; border-bottom-color: var(--coreui-input--selected); }
 
 /* Demo frame, like CORE UI's Demo + Code: preview on the left, controls on the right */
-/* the designs and controls sit straight on the page: no frame around them */
-.demo { padding: 0; }
+.demo { background: var(--coreui-layer-background-secondary); border: 1px solid var(--coreui-layer-border); border-radius: var(--radius); padding: 32px; }
 /* Greys for greyed-out slices and skeletons: CORE UI's crystal greys are light-theme only, so dark uses slate */
 .Core-Theme--Light { --dv-muted: var(--dv-crystal-dark); --dv-muted-light: var(--dv-crystal-light); }
 .Core-Theme--Dark { --dv-muted: var(--slate-30); --dv-muted-light: var(--slate-20); }
