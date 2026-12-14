@@ -199,16 +199,8 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 /* Zoom with Context: "40% of All channels", the level above as a link back (CORE UI link: action text, underline on hover) */
 .centre-of { font-size: 12px; line-height: 16px; color: var(--coreui-component-secondary-text); max-width: 120px; margin-top: 4px; animation: fade-up var(--timing-fast) var(--easing-out) both; }
 .centre-of:empty { display: none; }
-/* The way back reads as data ("40% of Total") until you point at it or focus it; then it says what it does,
-   "‹ Back to Total", crossfading in place ($timingFast, $easingStandard) while the track lights up */
-.centre-up { display: grid; font: inherit; color: inherit; padding: 2px 4px; margin: -2px -4px; border: 0; background: none; cursor: pointer; pointer-events: auto; border-radius: var(--radius); }
-.up-read, .up-act { grid-area: 1 / 1; justify-self: center; white-space: nowrap; transition: opacity var(--timing-fast) var(--easing-standard), transform var(--timing-fast) var(--easing-standard); }
-.up-link { color: var(--coreui-component-action-text); }
-.up-act { display: inline-flex; align-items: center; gap: 2px; color: var(--coreui-component-action-text); opacity: 0; transform: translateY(4px); }
-.chart .up-act svg { position: static; inset: auto; width: 12px; height: 12px; fill: currentColor; overflow: visible; } /* not the chart's own svg rule */
-.centre-up:hover .up-read, .centre-up:focus-visible .up-read { opacity: 0; transform: translateY(-4px); }
-.centre-up:hover .up-act, .centre-up:focus-visible .up-act { opacity: 1; transform: none; }
-.centre-up:focus-visible { outline: 2px solid var(--coreui-focus-secondary-outline); box-shadow: 0 0 0 4px var(--coreui-focus-primary-outline); }
+.centre-up { font: inherit; padding: 0; border: 0; background: none; color: var(--coreui-component-action-text); cursor: pointer; pointer-events: auto; border-radius: var(--radius); }
+.centre-up:hover { text-decoration: underline; }
 
 /* ---------- Legend: CORE UI Data Viz Legend (vertical) ----------
    Items 24px tall, padding 3px 8px 3px 4px, 8px apart, 4px radius; a 16px dot with a 4px halo;
