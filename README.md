@@ -176,9 +176,8 @@ The URL updates as you click, so any state can be shared as a link, for example 
 Display and Search have no breakdown. All six options handle them the same way:
 
 - There's no › next to them in the legend, and the pointer doesn't change over their slices.
-- Hovering one says "No further breakdown available". Any slice with nothing beneath it says the same, at every level.
-- Clicking one shows the same message, so the click isn't ignored.
-- No design has a hover tooltip: pointing at a slice or a legend row shows its value and share in the centre instead.
+- Hovering one shows its spend and share in the centre, like any other slice. The same goes for any slice with nothing beneath it, at every level.
+- Clicking one does nothing, so the chart never moves to a level that doesn't exist.
 
 ## Edge cases
 
