@@ -28,7 +28,7 @@
   const WHY_NOT = {
     sunburst: {
       how: "Every level is drawn at once, one ring per level. Clicking a channel opens its parts in the legend and greys out the other channels.",
-      why: "A channel's parts only get the angle of their own slice, so a small channel with a breakdown turns into slivers too thin to read or tap, and every extra ring makes them thinner. Clicking also just opens the legend, so it never feels like you went anywhere.",
+      why: "A channel's parts only get the angle of their own slice, so a small channel with a breakdown turns into slivers too thin to read or tap, and every extra ring makes them thinner.",
     },
     zoom: {
       how: "The clicked slice grows into the whole ring and its parts split out. A breadcrumb above the chart goes back.",
