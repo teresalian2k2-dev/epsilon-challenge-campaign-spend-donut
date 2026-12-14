@@ -180,7 +180,7 @@ Display and Search have no breakdown. All six options handle them the same way:
 | Single child | Paid Social only has Meta. It still opens, to one full ring, and Meta shows 30% of the total. |
 | Many small | Four tiny channels are grouped into Other (4), which opens like any channel. |
 | Empty | CORE UI's Empty State with its Empty Charts illustration: no spend in this period, try a wider date range. |
-| Loading | The ring and legend keep their shape while data loads. |
+| Loading | CORE UI's skeleton: the ring and legend keep their shape and shimmer while data loads. |
 | Error | CORE UI's Empty State with its No Data illustration, a plain explanation and a Try Again button. |
 
 ## Card actions
@@ -217,7 +217,7 @@ Pointing at a slice or a legend row keeps it (and its parts) in colour and greys
 |---|---|
 | Empty states | Empty and Error use CORE UI's Empty State in its small (Mini) size, with its Empty Charts and No Data illustrations and its fade-in |
 | Error pages / generic API error | The Error data state reads "Something went wrong. Please try again." with a Try Again button (secondary) |
-| Loading indicators | The Loading data state shows a skeleton of the ring and legend |
+| Loading indicators | The Loading data state uses CORE UI's skeleton (its Table Data loading variant): 24px bars with 4px corners, shimmering between its greys every second, shaped like the ring and legend |
 | Overflow indicators | Nothing in the card scrolls, so none are needed |
 | Form rules | Labels are Title Case with no colons; checkbox and radio items are sentence case; disabled items say why |
 | Disable vs. hide | Edge cases are disabled (temporary, with a reason) when there's no data; card actions are hidden (not applicable) |

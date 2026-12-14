@@ -336,10 +336,14 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .Core-Graphic-Message-Header { font-size: 14px; font-weight: 700; color: var(--coreui-component-primary-text); }
 .Core-Graphic-Message-Paragraph { margin: 0; font-size: 13px; color: var(--coreui-component-primary-text); }
 .Core-Graphic-Message-Content .Core-Button { margin-top: 12px; }
-.skeleton { background: var(--dv-muted-light); border-radius: var(--radius); animation: pulse 1.2s var(--easing-standard) infinite; }
-.skel-ring { width: var(--chart); height: var(--chart); border-radius: 50%; border: calc(var(--chart) * 0.1) solid var(--dv-muted-light); animation: pulse 1.2s var(--easing-standard) infinite; }
-.skel-rows { display: grid; gap: 14px; width: 100%; }
-.skel-rows .skeleton { height: 12px; }
+/* Loading: CORE UI's skeleton (its Loading Indicator, Table Data variant): 24px bars with 4px corners that shimmer
+   between its secondary background and border greys every second. The ring shimmers the same way. Rows are spaced
+   like the legend's, so nothing jumps when the data arrives. */
+.skeleton { height: 24px; background: var(--coreui-component-secondary-background); border-radius: var(--radius); animation: shimmer 1s linear infinite; }
+.skel-ring { width: var(--chart); height: var(--chart); border-radius: 50%; border: calc(var(--chart) * 0.1) solid var(--coreui-component-secondary-background); animation: shimmer-ring 1s linear infinite; }
+.skel-rows { display: grid; gap: 8px; width: 100%; }
+@keyframes shimmer { 50% { background-color: var(--coreui-component-primary-border); } }
+@keyframes shimmer-ring { 50% { border-color: var(--coreui-component-primary-border); } }
 
 /* ---------- CORE UI Button (from the component CSS: 36px, 8/16 padding, 600, 1px border, ring + halo focus) ---------- */
 .Core-Button {
@@ -427,7 +431,6 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 @keyframes pop-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
 @keyframes pop-out { to { opacity: 0; transform: scale(0.96); } }
 @keyframes grow-x { from { transform: scaleX(0); } }
-@keyframes pulse { 50% { opacity: 0.5; } }
 
 .reduced *, .reduced *::before, .reduced *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 @media (prefers-reduced-motion: reduce) {
