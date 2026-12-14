@@ -629,7 +629,11 @@
     const G = focusGroup();
     box.querySelectorAll(".lg-row").forEach((b) => {
       const n = node(b.dataset.key), inG = G && top(n) === G, isHover = state.hover === b.dataset.key || state.hover === TRACK_KEY + b.dataset.key; // a track slice lights its row too
-      if (isZoom()) {
+      if (state.option === "context") {
+        // pointing at a slice or a row greys out the other rows, the way the ring greys out the other slices
+        b.classList.toggle("is-active", false);
+        b.classList.toggle("is-dim", !!state.hover && !isHover);
+      } else if (isZoom()) {
         b.classList.toggle("is-active", isHover);
         b.classList.toggle("is-dim", false);
       } else if (state.option === "sunburst") {
