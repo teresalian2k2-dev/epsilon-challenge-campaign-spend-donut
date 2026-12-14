@@ -77,7 +77,29 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - Folding tiny parts into an "Other" slice.
 - Letting a clicked ring zoom to fill the chart.
 
-### 3. Breadcrumbs
+### 3. Split the Slice
+
+**The idea**
+
+- Clicking a channel splits its slice into its parts in place.
+- Several channels can be split at once.
+
+**What works**
+
+- It's obvious what the parts belong to.
+- Nothing else moves.
+
+**Things to consider**
+
+- The parts are squeezed into their channel's slice.
+- Small channels end up as slivers.
+
+**What I'd explore with more time**
+
+- A minimum slice size, so parts stay readable.
+- A gap around each split channel's parts.
+
+### 4. Breadcrumbs
 
 **The idea**
 
@@ -99,7 +121,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - A back button in the card header instead.
 - A small preview of the level above.
 
-### 4. Popover
+### 5. Popover
 
 **The idea**
 
@@ -119,28 +141,6 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 - Drilling down a level inside the popover.
 - A click or keyboard way to open it.
-
-### 5. Split the Slice
-
-**The idea**
-
-- Clicking a channel splits its slice into its parts in place.
-- Several channels can be split at once.
-
-**What works**
-
-- It's obvious what the parts belong to.
-- Nothing else moves.
-
-**Things to consider**
-
-- The parts are squeezed into their channel's slice.
-- Small channels end up as slivers.
-
-**What I'd explore with more time**
-
-- A minimum slice size, so parts stay readable.
-- A gap around each split channel's parts.
 
 ### 6. Outer Arc
 

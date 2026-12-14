@@ -20,7 +20,7 @@
     arc: { label: "Outer Arc" },
   };
   // One page: every design in its own box, above a card describing it
-  const DESIGNS = ["context", "sunburst", "zoom", "popover", "split", "arc"];
+  const DESIGNS = ["context", "sunburst", "split", "zoom", "popover", "arc"];
   // Each design's notes, as bullets in four columns: the idea, what works, things to consider,
   // and what I'd explore with more time
   const NOTES = {
