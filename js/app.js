@@ -506,21 +506,10 @@
   }
 
   // ---------------------------------------------------------------- path, centre, legend
-  // The chart and legend are centred on each other (align-items: center). The sunburst's (and Zoom with Context's) legend grows
-  // when you open a channel, so re-centring then would move the chart you just clicked. Instead it
-  // centres once on the closed legend and holds both in place while the legend opens.
-  let closedLegendH = 0;
-  function alignSunburst(box, closed) {
-    const body = box.parentElement, chart = body.querySelector(".chart");
-    // Zoom with Context: chart and legend both sit at the top, so the legend grows downward and nothing moves
-    body.classList.toggle("is-top", state.option === "context");
-    const sun = state.option === "sunburst" && getComputedStyle(body).gridTemplateColumns.split(" ").length > 1;
-    body.classList.toggle("is-held", sun);
-    if (!sun) { chart.style.marginTop = box.style.marginTop = ""; return; }
-    if (closed || !closedLegendH) closedLegendH = box.offsetHeight;
-    const C = chart.offsetHeight;
-    chart.style.marginTop = Math.max(0, (closedLegendH - C) / 2) + "px";
-    box.style.marginTop = Math.max(0, (C - closedLegendH) / 2) + "px";
+  function alignTop(box) {
+    // every design: chart and legend both sit at the top, so the legend grows downward and nothing bounces
+    const body = box.parentElement;
+    body.classList.add("is-top");
   }
   const breadcrumb = (items, attr) => `<nav aria-label="Breadcrumb" class="Core-PageHeader-navigation is-secondary">${items.map((n, i) => i < items.length - 1
     ? `<button type="button" class="Core-PageHeader-navigationLink crumb" ${attr}="${n.id}">${n.name}</button><span class="Core-PageHeader-navigationSlash" role="separator" aria-hidden="true"></span>`
@@ -621,7 +610,7 @@
         b.onblur = () => leaveHover();
       });
       if (focused) { const f = box.querySelector(`[data-key="${focused}"]`); if (f) f.focus({ preventScroll: true }); }
-      alignSunburst(box, !(node(sunOpen) || node(state.drilled)));
+      alignTop(box);
     }
     // highlight only (no rebuild)
     // legend rows are never greyed out; only the chart greys
