@@ -24,7 +24,7 @@
   // The other designs: how each one works, what I like, things to consider, and its ideal use case
   const WHY_NOT = {
     sunburst: {
-      how: "Every level is drawn at once, one ring per level. Hovering a slice opens its channel's parts in the legend and highlights its row; clicking keeps it open and greys out the other channels.",
+      how: "Every level is drawn at once, one ring per level. Hovering a slice opens its channel's parts in the legend and highlights its row; clicking keeps it open and greys out the other channels in the chart.",
       like: "It shows every level at once, so the whole picture fits in one glance. Hovering a branch greys out the rest, which makes it easy to follow one channel all the way out.",
       use: "When every channel is big enough to split, and people want an overview to scan rather than a path to click through, like a summary report.",
       why: "A channel's parts only get the angle of their own slice, so a small channel with a breakdown turns into slivers too thin to read or tap, and every extra ring makes them thinner.",
@@ -624,20 +624,20 @@
       alignSunburst(box, !(node(sunOpen) || node(state.drilled)));
     }
     // highlight only (no rebuild)
-    const G = focusGroup();
+    // legend rows are never greyed out; only the chart greys
     box.querySelectorAll(".lg-row").forEach((b) => {
-      const n = node(b.dataset.key), inG = G && top(n) === G, isHover = state.hover === b.dataset.key || state.hover === TRACK_KEY + b.dataset.key; // a track slice lights its row too
+      const isHover = state.hover === b.dataset.key || state.hover === TRACK_KEY + b.dataset.key; // a track slice lights its row too
       if (isZoom()) {
         b.classList.toggle("is-active", isHover);
         b.classList.toggle("is-dim", false);
       } else if (state.option === "sunburst") {
         // the row you are on gets the highlight; on hover the legend keeps its colours (only the rings grey out)
         b.classList.toggle("is-active", state.hover ? isHover : state.drilled === b.dataset.key);
-        b.classList.toggle("is-dim", !state.hover && !!(G && !inG));
+        b.classList.toggle("is-dim", false);
       } else {
         // only the open channel's row is highlighted (its parts stay plain), unless you point at a part
         b.classList.toggle("is-active", state.hover ? isHover : state.drilled === b.dataset.key);
-        b.classList.toggle("is-dim", !!(G && !inG));
+        b.classList.toggle("is-dim", false);
       }
     });
   }
