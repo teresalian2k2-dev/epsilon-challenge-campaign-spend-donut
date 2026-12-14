@@ -48,16 +48,18 @@
     },
     "sunburst": {
       "idea": [
-        "Every level is drawn at once, one ring per level.",
-        "Hovering a slice opens its parts in the legend."
+        "Every level is drawn at once, one ring per level, each part sitting just outside its channel.",
+        "Hovering a slice greys out the rest and opens its channel's parts in the legend.",
+        "Clicking a slice keeps its parts open in the legend after the pointer leaves."
       ],
       "works": [
-        "The whole picture fits in one glance.",
-        "Hovering greys out the rest, so one channel is easy to follow."
+        "The whole picture, every level, fits in one glance without clicking.",
+        "Each part sits right outside its channel, so it's clear what belongs to what.",
+        "Hovering one branch greys out the rest, so it's easy to follow one channel all the way out."
       ],
       "consider": [
-        "Small channels' parts become slivers too thin to read.",
-        "Every extra ring makes them thinner."
+        "A part only gets the angle of its channel's slice, so a small channel's parts are slivers too thin to read or point at.",
+        "Every extra level adds a ring further out, so deep data gets thinner and harder to hover."
       ],
       "explore": [
         "Opening the legend on hover vs only on click, since rows shifting under the pointer can be jarring.",
@@ -67,33 +69,39 @@
     },
     "zoom": {
       "idea": [
-        "The clicked slice grows into the whole ring.",
-        "A breadcrumb above the chart goes back."
+        "Clicking a channel grows it into the full ring, split into its parts.",
+        "A breadcrumb above the chart shows the path, and clicking a level in it goes back there.",
+        "Esc goes back one level."
       ],
       "works": [
-        "It's the simplest to understand.",
-        "Every level gets the full ring."
+        "It's the simplest to understand: one ring, one level at a time.",
+        "Every level gets the full ring, so small channels stay readable.",
+        "The breadcrumb can jump back several levels at once."
       ],
       "consider": [
-        "The rest of the chart disappears, so the sense of scale is lost.",
-        "In CORE UI a breadcrumb means page navigation."
+        "Once a channel is open the rest of the chart disappears, so you lose how big it is next to the others.",
+        "In CORE UI a breadcrumb is page navigation, so inside a card it looks like it would take you to another page."
       ],
       "explore": [
         "The breadcrumb in the card header vs above the chart.",
-        "Shortening long breadcrumbs at deep levels."
+        "Shortening long breadcrumbs at deep levels.",
+        "A small hint of the level above, so the sense of scale isn't lost."
       ]
     },
     "popover": {
       "idea": [
-        "Hovering a channel opens a popover with its parts as bars."
+        "Hovering a channel opens a popover beside it, with its parts as bars.",
+        "The chart itself never changes.",
+        "Deeper levels open inside the popover."
       ],
       "works": [
-        "A quick peek without leaving the chart.",
-        "Nothing on the chart moves."
+        "It's a quick peek: the breakdown shows without leaving the chart.",
+        "Nothing on the chart moves, so the whole total stays in view.",
+        "Bars are easy to compare, even for small parts."
       ],
       "consider": [
-        "It only works for one level.",
-        "Going deeper means clicking inside a small floating box."
+        "It works best for one level: going deeper means clicking around inside a small floating box.",
+        "Hover alone doesn't work on touch, and the popover can cover the legend or the next card."
       ],
       "explore": [
         "Placing the popover beside the slice vs in a fixed spot next to the chart.",
@@ -103,16 +111,18 @@
     },
     "split": {
       "idea": [
-        "Clicking a channel splits its slice into its parts in place.",
-        "Several channels can be split at once."
+        "Clicking a channel splits its slice into its parts, in place, at the ring's own size.",
+        "Several channels can be split at once.",
+        "Clicking the channel again, or one of its parts, joins it back up; Esc joins the last one."
       ],
       "works": [
-        "It's obvious what the parts belong to.",
-        "Nothing else moves."
+        "The parts appear exactly where their channel was, so it's obvious what they belong to.",
+        "Nothing else on the ring moves, so the rest of the total stays where you left it.",
+        "Splitting two channels side by side makes them easy to compare."
       ],
       "consider": [
-        "The parts are squeezed into their channel's slice.",
-        "Small channels end up as slivers."
+        "The parts are squeezed into their channel's slice, so a small channel with several parts ends up as slivers.",
+        "It only shows one level well: splitting a part again makes the slivers even thinner."
       ],
       "explore": [
         "A small gap or outline around each split channel's parts, so they read as one group.",
@@ -122,20 +132,23 @@
     },
     "arc": {
       "idea": [
-        "An arc grows outside the clicked slice, showing its parts.",
-        "Each level adds another arc."
+        "Clicking a channel grows an arc just outside its slice, split into its parts.",
+        "Opening a part adds another arc further out.",
+        "Clicking the channel again closes its arcs; Esc closes the outermost one."
       ],
       "works": [
-        "The parts sit right next to their channel.",
-        "The base ring never changes."
+        "The parts sit right next to their channel, so the link between them is clear.",
+        "The base ring never changes, so the whole total stays in view.",
+        "It's easy to scan: the ring for channels, the arc for parts."
       ],
       "consider": [
-        "A small channel's breakdown is a short strip at the edge.",
-        "The others look empty, even when they have parts."
+        "Each arc only spans its channel's slice, so a small channel's breakdown is a short strip at the edge.",
+        "Only the open channel has an arc, so the others look as if they have nothing inside, even when they do."
       ],
       "explore": [
         "A small mark on the ring for channels that have parts, so the others don't look empty.",
-        "Letting a small channel's arc spread wider than its slice, joined by a thin line."
+        "Letting a small channel's arc spread wider than its slice, joined by a thin line.",
+        "How far the arc sits from the ring, so it reads as part of the chart but not as another ring."
       ]
     }
   };
