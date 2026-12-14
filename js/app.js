@@ -42,7 +42,7 @@
       why: "It only works for one level. Anything deeper has to open inside the popover itself, so drilling further means clicking around in a small floating box instead of the chart.",
     },
     split: {
-      how: "Clicking a channel splits its slice into its parts in place, and nothing else moves. Clicking one of the parts joins it back up.",
+      how: "Clicking a channel splits its slice into its parts in place, and nothing else moves. Several channels can be split at once; clicking one of a channel's parts joins it back up.",
       like: "The parts appear exactly where their channel was, so it's obvious what they belong to, and nothing else moves.",
       use: "A few large channels, each with only two or three parts.",
       why: "The parts are squeezed into the slice they come from. A big channel like Email splits fine, but a small one with several parts, like Other, ends up as slivers you can't read or tap.",
@@ -176,6 +176,7 @@
     drilled: null,     // id of the node that is open (zoom: the level you're looking at)
     prevDrilled: null,
     hover: null,       // id under the pointer or keyboard focus
+    splits: [],        // Split the Slice: every slice that's split open, in the order they were opened
     table: false,
   });
   const ac = new AbortController(), on = { signal: ac.signal }; // document listeners, removed with the card
@@ -411,7 +412,8 @@
       }
       case "split": {
         // a split slice is replaced by its parts in place, at the same size as the ring
-        const ang = globalAngles(), open = new Set(lineage(D).map((n) => n.id));
+        // several slices can be split at once
+        const ang = globalAngles(), open = new Set(state.splits);
         const ringAt = () => RING;
         const place = (n) => { if (open.has(n.id) && drillable(n)) n.children.forEach(place); else arcs.push(lift(dim(arc(n, ang[n.id], ringAt(n.depth))))); };
         state.data.channels.forEach(place);
@@ -577,7 +579,7 @@
     // The brief drills on click, so in the sunburst a click opens a channel's parts in the legend.
     // sunburst: hovering a channel (or one of its parts) opens it in the legend; otherwise the clicked one stays open
     const openNode = state.option === "sunburst" ? node(sunOpen) || D : D;
-    const open = new Set(state.option === "popover" ? [] : lineage(openNode).map((n) => n.id));
+    const open = new Set(state.option === "popover" ? [] : state.option === "split" ? state.splits : lineage(openNode).map((n) => n.id));
     const add = (list, depth) => list.forEach((n) => { const r = row(n, depth); rows.push(r); if (open.has(n.id) && drillable(n) && !(state.option === "sunburst" && depth + 1 >= SUN_MAX)) { r.expanded = true; add(n.children, depth + 1); } });
     add(state.data.channels, 0);
     return { rows };
@@ -587,7 +589,7 @@
   function renderLegend(force) {
     const box = card.querySelector(".dv-legend"); if (!box) return;
     const { rows } = legendRows();
-    const sig = state.option + "|" + state.drilled + "|" + JSON.stringify(state.flags) + "|" + state.narrow + "|" + (state.option === "sunburst" ? sunOpen : "");
+    const sig = state.option + "|" + state.drilled + "|" + state.splits.join(",") + "|" + JSON.stringify(state.flags) + "|" + state.narrow + "|" + (state.option === "sunburst" ? sunOpen : "");
     if (sig !== legendSig || force) {
       const changedLevel = legendSig.split("|")[1] !== String(state.drilled) && isZoom();
       legendSig = sig;
@@ -810,15 +812,30 @@
     renderLegend(); renderArcs(); renderPopover(); renderCentre();
   }
 
+  // Split the Slice: open or close one slice without touching the others
+  function setSplits(list) {
+    state.splits = list;
+    state.prevDrilled = state.drilled; state.drilled = list.length ? list[list.length - 1] : null;
+    renderAll();
+  }
+  function toggleSplit(n) {
+    const inside = (id) => lineage(node(id)).includes(n); // n itself and everything split inside it
+    if (state.splits.includes(n.id)) return setSplits(state.splits.filter((id) => !inside(id)));
+    setSplits([...state.splits, n.id]);
+  }
   function activate(key) {
     const n = node(key); if (!n) return;
+    if (state.option === "split") {
+      // clicking a slice with parts splits it (or joins it back up); clicking a part with nothing inside joins its slice back up
+      if (drillable(n)) return toggleSplit(n);
+      if (n.parent && state.splits.includes(n.parent.id)) return toggleSplit(n.parent);
+      return reject(key, NO_BREAKDOWN);
+    }
     // the track: the open slice goes back up a level, a neighbour opens in its place
     if (isTrack(key)) {
       if (n.id === state.drilled) return back();
       return drillable(n) ? setDrilled(n.id) : reject(key, NO_BREAKDOWN);
     }
-    // Split the Slice: clicking a part with nothing inside joins the split back up, a level at a time
-    if (state.option === "split" && !drillable(n) && n.parent && lineage(node(state.drilled)).includes(n.parent)) return setDrilled(n.parent.parent ? n.parent.parent.id : null);
     if (!drillable(n)) {
       // sunburst: clicking a part opens its channel (its parent) in the legend, if it isn't open already;
       // nothing closes, and the part shows in the centre as it does on hover
@@ -844,6 +861,7 @@
 
   // Esc and the path: one level up
   function back() {
+    if (state.option === "split") { if (state.splits.length) toggleSplit(node(state.splits[state.splits.length - 1])); return; }
     if (!state.drilled) return;
     const D = node(state.drilled);
     if (state.option === "popover") {
@@ -894,7 +912,7 @@
   }, on);
   window.addEventListener("resize", () => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, on);
 
-  const resetState = () => { sunOpen = null; clearTimeout(sunTimer); state.drilled = null; state.prevDrilled = null; state.hover = null; legendSig = ""; };
+  const resetState = () => { sunOpen = null; clearTimeout(sunTimer); state.splits = []; state.drilled = null; state.prevDrilled = null; state.hover = null; legendSig = ""; };
   const api = {
     el: card, back, closeTable,
     reload() { state.data = makeData(settings.status, settings.flags); resetState(); state.table = false; openRows.clear(); renderContent(); },
