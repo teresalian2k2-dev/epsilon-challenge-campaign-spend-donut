@@ -1027,10 +1027,27 @@
     const notes = (n) => `<div class="dv-why">
         ${col("The idea", n.idea)}${col("What works", n.works)}${col("Things to consider", n.consider)}${col("What I'd explore with more time", n.explore)}
       </div>`;
-    host.innerHTML = list.map((opt, i) => `<section class="dv-option" aria-labelledby="opt-${i}-label">
-      <h2 class="dv-option-title" id="opt-${i}-label">${i + 1}. ${OPTIONS[opt].label}</h2>
-      <div class="dv-panel"><div class="dv-box"><article class="Core-DataViz-Card dv-card" aria-labelledby="card-${i}-title"></article></div>
-      ${notes(NOTES[opt])}</div></section>`).join("");
+    // CORE UI Standalone Accordion: one pane per design, the first open; any number can be open at once
+    const CHEVRON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16.1c-.2 0-.4 0-.5-.1-.2 0-.3-.2-.4-.3L5.4 10c-.2-.2-.4-.6-.3-.9 0-.3.2-.6.4-.9.3-.2.6-.3.9-.3.3 0 .7.2.9.4l4.7 4.7 4.7-4.7c.2-.2.6-.4.9-.4.3 0 .7.1.9.3.3.2.4.5.4.9 0 .3-.1.6-.3.9l-5.7 5.7c-.1.1-.3.2-.4.3-.2 0-.3.1-.5.1Z"/></svg>`;
+    host.innerHTML = list.map((opt, i) => `<section class="dv-option Core-Standalone-Accordion">
+      <div class="Core-Accordion-pane dv-panel${i === 0 ? " is-active" : ""}">
+        <h2 class="dv-acc-heading"><button type="button" class="Core-Accordion-paneHeader" id="opt-${i}-label" aria-expanded="${i === 0}" aria-controls="opt-${i}-body">
+          <span class="Core-Accordion-paneHeaderIcon">${CHEVRON}</span>
+          <span class="Core-Accordion-paneHeaderText">${i + 1}. ${OPTIONS[opt].label}</span>
+        </button></h2>
+        <div class="Core-Accordion-paneContent ${i === 0 ? "is-expanded" : "is-collapsed"}" id="opt-${i}-body" role="region" aria-labelledby="opt-${i}-label"${i === 0 ? "" : " inert"}>
+          <div class="Core-Accordion-paneContentInner">
+            <div class="dv-box"><article class="Core-DataViz-Card dv-card" aria-labelledby="card-${i}-title"></article></div>
+            ${notes(NOTES[opt])}
+          </div>
+        </div>
+      </div></section>`).join("");
+    host.querySelectorAll(".Core-Accordion-paneHeader").forEach((btn) => (btn.onclick = () => {
+      const pane = btn.closest(".Core-Accordion-pane"), body = pane.querySelector(".Core-Accordion-paneContent");
+      const open = !pane.classList.contains("is-active");
+      pane.classList.toggle("is-active", open); btn.setAttribute("aria-expanded", open);
+      body.classList.toggle("is-expanded", open); body.classList.toggle("is-collapsed", !open); body.inert = !open;
+    }));
     cards = [...host.querySelectorAll(".dv-card")].map((el, i) => createCard(el, list[i], "card-" + i));
     activeCard = cards[0];
   }

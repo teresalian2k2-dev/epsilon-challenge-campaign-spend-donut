@@ -442,7 +442,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .demo-frame.is-split { background: none; border: 0; gap: 24px; align-items: start; }
 .is-split .demo-preview { padding: 0; min-height: 0; gap: 24px; }
 .is-split .dv-stack { align-items: stretch; }
-.is-split .dv-option { gap: 12px; }
+.is-split .dv-stack { gap: 16px; }
 /* the titles sit on the page, outside the boxes, so they keep the page's text colour whatever the demo's theme */
 body { --page-text: var(--coreui-component-primary-text); }
 .is-split .dv-option-title { color: var(--page-text); }
@@ -453,9 +453,8 @@ body { --page-text: var(--coreui-component-primary-text); }
 .is-split .dv-panel { overflow: hidden; }
 .is-split .dv-box { padding: 48px 24px; }
 .is-split .dv-why { border-top: 1px solid var(--coreui-divider-primary); }
-/* the controls' top lines up with the first panel, below its title (24px title + 12px gap) */
-.is-split .demo-controls { position: sticky; top: 24px; margin-top: 36px; border-left: 1px solid var(--coreui-card-primary-border); }
-@media (max-width: 1000px) { .is-split .demo-controls { position: relative; top: 0; margin-top: 0; } }
+.is-split .demo-controls { position: sticky; top: 24px; border-left: 1px solid var(--coreui-card-primary-border); }
+@media (max-width: 1000px) { .is-split .demo-controls { position: relative; top: 0; } }
 
 /* the explanation card: CORE UI type, h4-size headings (14px bold), 14px body */
 .dv-why { padding: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; font-size: 14px; line-height: 20px; color: var(--coreui-component-primary-text); }
@@ -466,3 +465,27 @@ body { --page-text: var(--coreui-component-primary-text); }
 
 /* intro at the top of the controls, clear of the reset button */
 .controls-intro { margin: 0; padding-right: 32px; font-size: 14px; line-height: 20px; color: var(--coreui-component-secondary-text); }
+
+/* CORE UI Standalone Accordion, one pane per design: a 48px header with the chevron in a 24px grey square on the left,
+   pointing down when closed and turning up when open; the content opens in 200ms. Hovering turns the square blue. */
+.dv-acc-heading { margin: 0; }
+.Core-Accordion-paneHeader {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 24px;
+  font: inherit; text-align: left; color: var(--coreui-component-primary-text);
+  background: var(--coreui-component-transparent-background); border: 0; cursor: pointer; outline: none;
+}
+.Core-Accordion-paneHeaderText { flex: 1; font-size: 18px; line-height: 24px; font-weight: 700; user-select: none; }
+.Core-Accordion-paneHeaderIcon {
+  display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: none;
+  background: var(--coreui-component-secondary-background); border-radius: 4px;
+  transition: background var(--timing-fast) var(--easing-standard);
+}
+.Core-Accordion-paneHeaderIcon svg { width: 24px; height: 24px; fill: var(--coreui-component-icon); transform: translateY(1px); transition: transform var(--timing-fast) var(--easing-standard), fill var(--timing-fast) var(--easing-standard); }
+.Core-Accordion-pane.is-active .Core-Accordion-paneHeaderIcon svg { transform: rotate(180deg) translateY(1px); }
+.Core-Accordion-paneHeader:hover .Core-Accordion-paneHeaderIcon { background: var(--coreui-button-primary-background--hover); }
+.Core-Accordion-paneHeader:hover .Core-Accordion-paneHeaderIcon svg { fill: var(--coreui-iconbutton-icon--hover); }
+.Core-Accordion-paneHeader:focus-visible .Core-Accordion-paneHeaderIcon { outline: 2px solid var(--coreui-focus-secondary-outline); box-shadow: 0 0 0 4px var(--coreui-focus-primary-outline); }
+.Core-Accordion-paneContent { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--timing-fast) var(--easing-standard), opacity var(--timing-fast) var(--easing-standard); }
+.Core-Accordion-paneContent.is-expanded { grid-template-rows: 1fr; opacity: 1; }
+.Core-Accordion-paneContentInner { min-height: 0; overflow: hidden; }
+.is-split .Core-Accordion-pane .dv-box { padding: 16px 24px 48px; }
