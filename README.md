@@ -17,7 +17,7 @@ The page is laid out like a CORE UI component page: tabs, then a demo frame with
 - **Controls** apply to every card on the tab.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
-  - **Edge Cases:** Single child, Unattributed spend, Multi-level and Many small channels. Any of them can be turned on together. Multi-level and Many small go beyond the brief, to check the card holds up with deeper and bigger data. Display and Search (no breakdown, from the brief) are always in the data, so they have no checkbox.
+  - **Edge Cases:** Single child, Multi-level and Many small channels. Any of them can be turned on together. Multi-level and Many small go beyond the brief, to check the card holds up with deeper and bigger data. Display and Search (no breakdown, from the brief) are always in the data, so they have no checkbox.
   - **Card Width:** a wide slot (legend on the right) or a narrow slot (legend below).
   - **Modifiers › Reduced motion:** shortens every animation to a fade.
 
@@ -54,7 +54,6 @@ Display and Search have no breakdown. All six options handle them the same way:
 |---|---|
 | Single child | Paid Social only has Meta. It still opens, to one full ring, and Meta's tooltip shows 100%. |
 | Multi-level | Breakdowns with their own breakdowns, 4 levels deep, the most CORE UI allows a sunburst (Email › Promotional › Black Friday › Early access). Each option goes one level deeper the same way: the zooms add to the path (and the track shows the level above), the popover opens the next level inside itself, the sunburst adds a ring, split splits again, and the outer arc grows another arc. |
-| Unattributed | Only part of Email is tagged to a type. The rest shows as Unattributed, in the same tint as Email's other parts, instead of stretching the tagged parts to 100%. |
 | Many small | Four tiny channels are grouped into Other (4), which opens like any channel. |
 | Empty | CORE UI's empty chart state: no spend in this period, try a wider date range. |
 | Loading | The ring and legend keep their shape while data loads. |

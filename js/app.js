@@ -36,7 +36,6 @@
   // Combinable edge-case flags. Multi-level and Many small go beyond the brief.
   const FLAGS = {
     single: { label: "Single child", hint: "Paid Social has only one platform. It still opens, to one full ring." },
-    unattributed: { label: "Unattributed spend", hint: "Part of Email isn't tagged to a type. It shows as its own part instead of stretching the rest to 100%." },
     multi: { label: "Multi-level", hint: "Breakdowns with their own breakdown, 4 levels deep (the most CORE UI allows a sunburst), e.g. Email › Promotional › Black Friday › Early access." },
     many: { label: "Many small channels", hint: "Tiny channels are grouped into Other, which opens like any channel." },
   };
@@ -46,23 +45,21 @@
   // and also works in the dark theme.)
   const levelTint = (channelColour, depth) => `color-mix(in srgb, ${channelColour} ${(125 / (depth + 1)).toFixed(2)}%, var(--coreui-card-primary-background))`;
 
-  // node spec: [name, value, children?, unattributed?]
+  // node spec: [name, value, children?]
   function makeData(status, f) {
     if (status !== "ok") return { status, channels: [], nodes: new Map() };
     // The brief's sample data: $250K across Email, Paid Social, Display and Search.
     // The edge cases only add to it (Multi-level adds deeper levels; Many small adds an Other channel).
     const promo = ["Promotional", 55, f.multi ? [["Black Friday", 25, [["Early access", 15], ["Doorbusters", 10]]], ["Spring sale", 18], ["Clearance", 12]] : null];
-    const email = f.unattributed
-      ? [promo, ["Newsletter", 20, f.multi ? [["Weekly digest", 12], ["Monthly roundup", 8]] : null], ["Triggered", 10], ["Unattributed", 15, null, true]]
-      : [promo, ["Newsletter", 30, f.multi ? [["Weekly digest", 18], ["Monthly roundup", 12]] : null], ["Triggered", 15]];
+    const email = [promo, ["Newsletter", 30, f.multi ? [["Weekly digest", 18], ["Monthly roundup", 12]] : null], ["Triggered", 15]];
     const social = f.single
       ? [["Meta", 75, f.multi ? [["Facebook", 45, [["Feed", 27], ["Stories", 18]]], ["Instagram", 30]] : null]]
       : [["Meta", 35, f.multi ? [["Facebook", 20, [["Feed", 12], ["Stories", 8]]], ["Instagram", 15]] : null], ["TikTok", 25], ["LinkedIn", 15]];
     const spec = [["Email", 100, email], ["Paid Social", 75, social], ["Display", 50], ["Search", 25]];
     if (f.many) spec.push(["Other (4)", 10, [["SMS", 4], ["Podcast", 3], ["Affiliate", 2], ["Out of home", 1]]]);
     const nodes = new Map();
-    const build = ([name, value, kids, unattributed], parent, id, color, base = color) => {
-      const n = { id, name, value, parent, depth: parent ? parent.depth + 1 : 0, color, unattributed: !!unattributed, children: null };
+    const build = ([name, value, kids], parent, id, color, base = color) => {
+      const n = { id, name, value, parent, depth: parent ? parent.depth + 1 : 0, color, children: null };
       nodes.set(id, n);
       if (kids && kids.length) {
         n.children = kids.map((k, j) => build(k, n, `${id}-${j}`, levelTint(base, n.depth + 1), base));
@@ -240,7 +237,7 @@
     list.forEach((n) => { const s = (n.value / sum) * (a1 - a0); out[n.id] = { a0: a, a1: a + s }; a += s; });
     return out;
   }
-  // children are sized against their parent's value (so an unattributed remainder keeps its true share)
+  // children are sized against their parent's value
   function childSpread(p, a0, a1) {
     let a = a0; const out = {};
     p.children.forEach((k) => { const s = (k.value / p.value) * (a1 - a0); out[k.id] = { a0: a, a1: a + s }; a += s; });
@@ -558,9 +555,6 @@
       const changedLevel = legendSig.split("|")[1] !== String(state.drilled) && isZoom();
       legendSig = sig;
       const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
-      const D = state.option === "popover" ? null : node(state.drilled);
-      let note = "";
-      if (D && drillable(D) && D.children.some((k) => k.unattributed)) note = `${money(D.children.find((k) => k.unattributed).value)} of ${D.name} isn't tagged to a ${kindWord(D)} yet.`;
       box.innerHTML = `
         <ul class="Core-DataViz-Legend is-vertical lg-list ${state.option === "sunburst" ? "is-scroll" : ""} ${changedLevel ? "anim-in" : ""}" role="list">
           ${rows.map((r, i) => `<li class="Core-DataViz-Legend-item"><button type="button" class="lg-row ${r.depth ? "is-child" : ""} ${r.drillable ? "is-drillable" : ""} ${r.expanded ? "is-expanded" : ""}"
@@ -569,7 +563,7 @@
               <span class="Core-DataViz-Legend-item-color lg-swatch" style="background-color:${colorOf(r.n)}"></span>
               <span class="lg-name" title="${r.n.name}">${r.n.name}</span><span class="lg-val">${money(r.n.value)}</span><span class="lg-pct">${r.p}</span>
               <span>${r.drillable ? ICON.chev : ""}</span></button></li>`).join("")}
-        </ul>${note ? `<p class="lg-note">${note}</p>` : ""}`;
+        </ul>`;
       // the hover clears when the pointer leaves the whole legend, not each row: moving through
       // the gap between two rows keeps the last one until the next one takes over
       box.querySelector(".lg-list").onmouseleave = () => leaveHover();
