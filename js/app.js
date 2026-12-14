@@ -71,6 +71,12 @@
 
   const STATUSES = { ok: "Loaded", loading: "Loading", empty: "Empty", error: "Error" };
   // Combinable edge-case flags. Multi-level and Many small go beyond the brief.
+  // Card Actions: which header actions the card shows (CORE UI's own, and the PeopleCloud dashboard's)
+  const ACTIONS = {
+    move: { label: "Move handle", hint: "PeopleCloud dashboards let you drag cards into place. Shown here, but not wired up.", on: true },
+    more: { label: "More menu", hint: "PeopleCloud's card menu, holding View Data Table. Turned off, CORE UI's View Data Table button shows instead.", on: true },
+    info: { label: "Chart info", hint: "CORE UI's optional badge that says what the chart shows.", on: false },
+  };
   const FLAGS = {
     multi: { label: "Multi-level", hint: "Breakdowns with their own breakdown, 4 levels deep (the most CORE UI allows a sunburst), e.g. Email › Promotional › Black Friday › Early access." },
     single: { label: "Single child", hint: "Paid Social has only one platform. It still opens, to one full ring." },
@@ -144,6 +150,7 @@
     // CORE UI icons: table (the data viz card's "View data table") and close (modal)
     table: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3.3v17.3c0 1.3 1.1 2.3 2.3 2.3h17.3c1.3 0 2.3-1.1 2.3-2.3V3.3c0-1.3-1.1-2.3-2.3-2.3H3.3C2 1 1 2.1 1 3.3ZM3.3 3.2h7.6v4.4H3.2V3.3l.1-.1ZM10.9 14.2H3.2V9.8h7.7v4.4ZM13.1 9.8h7.7v4.4h-7.7V9.8ZM3.2 20.7v-4.3h7.7v4.4H3.3l-.1-.1ZM20.7 20.8h-7.6v-4.4h7.7v4.3l-.1.1ZM20.7 3.2l.1.1v4.3h-7.7V3.2h7.6Z"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.07 4.93a1 1 0 0 0-1.41 0L12 10.59 6.34 4.93a1 1 0 0 0-1.41 1.41L10.59 12l-5.66 5.66a1 1 0 1 0 1.41 1.41L12 13.41l5.66 5.66a1 1 0 0 0 1.41-1.41L13.41 12l5.66-5.66a1 1 0 0 0 0-1.41Z"/></svg>',
+    infoFilled: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--coreui-status-info-fill)"/><rect x="7.1" y="7" width="1.8" height="4.6" rx=".6" fill="var(--coreui-status-info-icon-background)"/><circle cx="8" cy="4.9" r="1.05" fill="var(--coreui-status-info-icon-background)"/></svg>',
     // PeopleCloud dashboard card actions: move (drag handle) and more (kebab)
     drag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h16a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm0 5a1 1 0 0 1 1-1h16a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm1 4a1 1 0 1 0 0 2h16a1 1 0 1 0 0-2H4Z"/></svg>',
     more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
@@ -158,6 +165,7 @@
   const params = new URLSearchParams(location.hash.slice(1));
   const settings = {
     status: STATUSES[params.get("status")] ? params.get("status") : "ok",
+    actions: Object.fromEntries(Object.entries(ACTIONS).map(([k, a]) => [k, params.has("actions") ? params.get("actions").split(",").includes(k) : a.on])),
     flags: Object.fromEntries(Object.keys(FLAGS).map((k) => [k, (params.get("cases") || "").split(",").includes(k)])),
     narrow: params.get("width") === "narrow",
     theme: params.get("theme") === "dark" ? "dark" : "light",
@@ -452,7 +460,9 @@
       <div class="Core-DataViz-Card-header">
         <!-- PeopleCloud dashboard card: the move handle before the title, More (⋮) at the far right -->
         <button type="button" class="Core-Button Core-Button--icon dv-move-btn" aria-label="Move card" data-tooltip="Move">${ICON.drag}</button>
-        <div class="donut-header"><h3 id="${uid}-title">Campaign Spend by Channel</h3></div>
+        <div class="donut-header"><h3 id="${uid}-title">Campaign Spend by Channel</h3>
+          <button type="button" class="Core-Button Core-Button--icon dv-table-icon" aria-label="View data table" data-tooltip="View Data Table" aria-haspopup="dialog">${ICON.table}</button></div>
+        <div class="Core-DataViz-Card-info"><button type="button" class="chart-info" aria-label="About this chart">${ICON.infoFilled}</button></div>
         <div class="dv-more">
           <button type="button" class="Core-Button Core-Button--icon dv-more-btn" aria-label="More actions" data-tooltip="More" aria-haspopup="menu" aria-expanded="false">${ICON.more}</button>
           <ul class="Core-Select-panel dv-more-menu" role="menu" hidden><li class="Core-Option dv-table-btn" role="menuitem" tabindex="-1">View Data Table</li></ul>
@@ -469,7 +479,7 @@
     closePopover(true);
     const d = state.data;
     // The table button only applies to data: hidden (not disabled) while there's none, per CORE UI Disable vs Hide
-    const tb = card.querySelector(".dv-more"); if (tb) tb.hidden = d.status !== "ok"; // its only action needs data
+    card.classList.toggle("no-data", d.status !== "ok"); // the data table needs data, so More and View Data Table hide
     if (d.status === "loading") {
       box.innerHTML = `<div class="dv-body" aria-busy="true"><div class="chart"><div class="skel-ring"></div></div>
         <div class="dv-legend"><div class="skel-rows">${[70, 55, 60, 45, 50].map((w) => `<div class="skeleton" style="width:${w}%"></div>`).join("")}</div></div></div>`;
@@ -939,6 +949,10 @@
     menu.onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); setMenu(false); moreBtn.focus(); } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } };
     if (!card._menuOutside) { card._menuOutside = true; document.addEventListener("click", (e) => { const m = card.querySelector(".dv-more-menu"); if (m && !m.hidden && !m.contains(e.target)) { m.hidden = true; card.querySelector(".dv-more-btn").setAttribute("aria-expanded", false); } }); }
     card.querySelector(".dv-table-btn").onclick = () => { setMenu(false); openTable(); };
+    card.querySelector(".dv-table-icon").onclick = openTable;
+    const info = card.querySelector(".chart-info");
+    const showInfo = () => { const tip = card.querySelector(".dv-tip"); tip.innerHTML = `<div class="tip-body"><div class="tip-path">How campaign spend splits across channels for the selected dates. Channels with › can be opened to see what they're made of.</div></div>`; tip.classList.add("is-on"); const b = info.getBoundingClientRect(), cb = card.getBoundingClientRect(); tip.style.left = Math.max(8, b.right - cb.left - tip.offsetWidth) + "px"; tip.style.top = (b.bottom - cb.top + 6) + "px"; };
+    info.onmouseenter = showInfo; info.onfocus = showInfo; info.onmouseleave = hideTip; info.onblur = hideTip;
   }
 
   // Keyboard: arrows move through legend rows, Enter/Space opens (Esc is handled for the page, below).
@@ -1021,14 +1035,20 @@
   }
 
   // Control panel: built once, then kept in sync
+  const syncActions = () => { const h = document.getElementById("cards"); Object.keys(ACTIONS).forEach((k) => h.classList.toggle("show-" + k, settings.actions[k])); };
   function buildPanel() {
     const item = (id, label, hint, extra = "") => `<div class="Core-FormField" data-item="${id}"><label class="Core-FormField-label"><input type="checkbox" class="Core-Checkbox-input" id="flag-${id}" aria-describedby="hint-${id}" ${extra}><span class="Core-FormField-labelValue">${label}</span></label><p class="Core-FormField-hint" id="hint-${id}">${hint}</p></div>`;
     document.getElementById("case-group").insertAdjacentHTML("beforeend",
       Object.entries(FLAGS).map(([k, f]) => item(k, f.label, f.hint)).join(""));
     Object.keys(FLAGS).forEach((k) => { document.getElementById("flag-" + k).onchange = (e) => { settings.flags[k] = e.target.checked; reload(); }; });
+    document.getElementById("action-group").insertAdjacentHTML("beforeend", Object.entries(ACTIONS).map(([k, a]) => item("act-" + k, a.label, a.hint)).join(""));
+    Object.keys(ACTIONS).forEach((k) => { const inp = document.getElementById("flag-act-" + k); inp.checked = settings.actions[k]; inp.onchange = () => { settings.actions[k] = inp.checked; syncActions(); saveHash(); }; });
+    syncActions();
     document.getElementById("reset-controls").onclick = () => {
       Object.keys(FLAGS).forEach((k) => (settings.flags[k] = false));
-      settings.status = "ok"; setWidth(false); reload();
+      settings.status = "ok"; setWidth(false);
+      Object.entries(ACTIONS).forEach(([k, a]) => { settings.actions[k] = a.on; document.getElementById("flag-act-" + k).checked = a.on; }); syncActions();
+      reload();
     };
   }
 
@@ -1049,7 +1069,7 @@
   }
   const saveHash = () => {
     const on = Object.keys(FLAGS).filter((k) => settings.flags[k]);
-    history.replaceState(null, "", "#" + [settings.status !== "ok" && "status=" + settings.status, on.length && "cases=" + on.join(","), settings.narrow && "width=narrow", settings.theme === "dark" && "theme=dark"].filter(Boolean).join("&"));
+    history.replaceState(null, "", "#" + [settings.status !== "ok" && "status=" + settings.status, on.length && "cases=" + on.join(","), settings.narrow && "width=narrow", Object.entries(ACTIONS).some(([k, a]) => settings.actions[k] !== a.on) && "actions=" + Object.keys(ACTIONS).filter((k) => settings.actions[k]).join(","), settings.theme === "dark" && "theme=dark"].filter(Boolean).join("&"));
   };
 
   const rm = document.getElementById("reduced-motion");

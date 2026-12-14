@@ -17,6 +17,7 @@ The page is laid out like a CORE UI component page: a demo with the cards on the
 - **Controls** apply to every card on the page, and stay in view on the right as you scroll.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
+  - **Card Actions:** Move handle (≡) and More menu (⋮), the PeopleCloud dashboard's actions, are on by default; Chart info (ⓘ), CORE UI's optional badge, is off. With More off, CORE UI's own View Data Table button shows instead. The card itself is CORE UI's Data Viz Card either way.
   - **Beyond the Sample:** Multi-level, Single child and Many small channels. Any of them can be turned on together. Multi-level and Many small go beyond the brief, to check the card holds up with deeper and bigger data. Display and Search (no breakdown, from the brief) are always in the data, so they have no checkbox.
   - **Card Width:** a wide slot (legend on the right) or a narrow slot (legend below).
   - **Modifiers › Reduced motion:** shortens every animation to a fade.
@@ -77,7 +78,7 @@ Display and Search have no breakdown. All six options handle them the same way:
 
 ## Card actions
 
-The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px padding, a 24px header with the title, PeopleCloud's **Move** (≡) and **More** (⋮) card actions, then the chart and a vertical Data Viz Legend.
+The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px padding, a 24px header with the title, the card actions chosen under Card Actions (by default PeopleCloud's **Move** (≡) and **More** (⋮)), then the chart and a vertical Data Viz Legend.
 
 - **⋮ More › View Data Table** opens a CORE UI Modal with a CORE UI Table, as the CORE UI radial demo does. Rows with a breakdown expand with +. The menu is hidden while there's no data.
 - **≡ Move** is the dashboard's handle for dragging the card; it doesn't move anything in this prototype.
