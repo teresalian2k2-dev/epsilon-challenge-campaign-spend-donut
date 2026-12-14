@@ -2,7 +2,7 @@
 
 A drill-down data card for a PeopleCloud dashboard. The donut breaks campaign spend down by channel. Clicking a channel shows what it's made of, and there's always a clear way back to the top level.
 
-This prototype puts forward two ways to drill down, Zoom in Place and Sunburst, and keeps the three it didn't move forward with, each with the reason. All five run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
+This prototype puts forward two ways to drill down, Zoom with Context and Sunburst, and keeps the four it didn't move forward with, each with the reason. All six run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
 
 The data is the brief's sample: $250K total, with Email $100K (Promotional $55K, Newsletter $30K, Triggered $15K), Paid Social $75K (Meta $35K, TikTok $25K, LinkedIn $15K), Display $50K and Search $25K. The edge cases add to it.
 
@@ -13,7 +13,7 @@ The data is the brief's sample: $250K total, with Email $100K (Promotional $55K,
 The page is laid out like a CORE UI component page: tabs, then a demo frame with the cards on the left and the controls on the right.
 
 - **Theme** (the select above the demo) switches the card and controls between CORE UI's Light and Dark themes. Chart colours fade to the dark data-viz sequence.
-- **Tabs** (top): **Zoom in Place** (option 1), **Sunburst** (option 2) and **Not Moved Forward**, which stacks the other three cards, each under a CORE UI Page Notification saying why it wasn't taken forward. The arrow keys move between tabs.
+- **Tabs** (top): **Zoom with Context** (option 1), **Sunburst** (option 2) and **Not Moved Forward**, which stacks the other four cards, each under a CORE UI Page Notification saying why it wasn't taken forward. The arrow keys move between tabs.
 - **Controls** apply to every card on the tab.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
@@ -27,20 +27,21 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 | | How it drills | How you get back |
 |---|---|---|
-| 1 · Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked | The breadcrumb above the chart (All channels / Email), or Esc |
+| 1 · Zoom with Context | The slice grows into the whole ring and its parts split out where you clicked. The other channels don't leave: they thin into a track around the ring, at their real sizes, with the open channel in its colour and the rest grey, so you can still see Email is 40% of all spend. Pointing at a grey part of the track brings back its colour and says what it is; clicking it opens that channel in place, without going back to the top first. Each part gets its own step of the channel's colour, so the legend matches the ring at a glance | Click the open channel on the track, the breadcrumb above the chart (All channels / Email), or Esc |
 | 2 · Sunburst | Every channel and its parts are always on screen in the rings. Clicking a channel (in the chart or the legend) drills into it: its parts open under it in the legend, as the brief asks, and the other channels grey out so its rings stand out (CORE UI's selectable radial marks the clicked segment but keeps the rest in colour; drilling is a bigger change, so this goes further). There's no hover tooltip: hovering a slice keeps it and its own parts in colour, greys out everything else in the rings (its parents included) while the legend keeps its colours, highlights its row, and shows its value, share and name in the centre, so nothing covers the rings. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $250K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; Multi-level uses all 4, and the card never draws more than 4 | Click the channel again, or Esc |
 
 ## Not moved forward
 
 | | How it drills | Why it wasn't moved forward |
 |---|---|---|
+| Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked. The breadcrumb or Esc goes back | Once a channel opens, the other channels leave the chart. Nothing on the card shows how big the open channel is next to the rest, so people lose the whole picture. Zoom with Context keeps the rest as a thin track around the ring. |
 | Popover | Hovering the slice opens a popover beside it with the breakdown, no click needed | It opens on hover, so it pops up as people move across the chart and covers the legend. Touch screens have no hover, so it needs a second way in. |
 | Split the Slice | Hovering the slice divides it into its parts in place, and nothing else moves. Click to keep it split | The parts have to fit inside the slice's own angle, so a small channel splits into slivers too thin to read or point at. |
 | Outer Arc | An arc grows out of the slice showing its parts | Each level adds another arc outside the ring, so the chart needs empty space around it, and by the third level the arcs are thin and hard to point at. The sunburst shows the same layers more clearly. |
 
 ## Channels that can't drill down
 
-Display and Search have no breakdown. All five options handle them the same way:
+Display and Search have no breakdown. All six options handle them the same way:
 
 - There's no › next to them in the legend, and the pointer doesn't change over their slices.
 - Hovering one says "No further breakdown available". Any slice with nothing beneath it says the same, at every level.
@@ -52,7 +53,7 @@ Display and Search have no breakdown. All five options handle them the same way:
 | Case | What happens |
 |---|---|
 | Single child | Paid Social only has Meta. It still opens, to one full ring, and Meta's tooltip shows 100%. |
-| Multi-level | Breakdowns with their own breakdowns, 4 levels deep, the most CORE UI allows a sunburst (Email › Promotional › Black Friday › Early access). Each option goes one level deeper the same way: the zoom adds to the path, the popover opens the next level inside itself, the sunburst adds a ring, split splits again, and the outer arc grows another arc. |
+| Multi-level | Breakdowns with their own breakdowns, 4 levels deep, the most CORE UI allows a sunburst (Email › Promotional › Black Friday › Early access). Each option goes one level deeper the same way: the zooms add to the path (and the track shows the level above), the popover opens the next level inside itself, the sunburst adds a ring, split splits again, and the outer arc grows another arc. |
 | Unattributed | Only part of Email is tagged to a type. The rest shows as Unattributed, in the same tint as Email's other parts, instead of stretching the tagged parts to 100%. |
 | Many small | Four tiny channels are grouped into Other (4), which opens like any channel. |
 | Empty | CORE UI's empty chart state: no spend in this period, try a wider date range. |

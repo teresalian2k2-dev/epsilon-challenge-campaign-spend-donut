@@ -148,6 +148,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 /* ---------- Breadcrumb: CORE UI Breadcrumb (rules from the Storybook CSS). Secondary style = 12px, for use inside content ---------- */
 /* Above the chart: its SVG overhangs by 10% for the outer rings and would swallow breadcrumb clicks */
 .dv-path { position: relative; z-index: 1; min-height: 24px; margin-bottom: 4px; display: flex; align-items: center; }
+.is-context .dv-path { margin-bottom: 16px; } /* the track reaches 13px past the chart, so the path keeps clear of it */
 .Core-PageHeader-navigation, .Core-PageHeader-navigationLink, .Core-PageHeader-navigationEnd, .Core-PageHeader-navigationSlash {
   overflow-wrap: break-word; font-size: 14px; font-weight: 400; letter-spacing: 0.3px; display: inline-block; margin-left: 4px;
 }

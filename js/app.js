@@ -7,10 +7,12 @@
   const TAU = Math.PI * 2, START = -Math.PI / 2, C = 120; // SVG viewBox is 240 x 240, centre at 120
   // CORE UI radial: bar width is 20% of the radius by default.
   const RING = { r0: 80, r1: 100 };
+  const TRACK = { r0: 104, r1: 113 }; // Zoom with Context: the level above, just outside the ring
   const MS = { superFast: 100, fast: 200, medium: 300, slow: 400 }; // CORE UI timing tokens
 
   // ---------------------------------------------------------------- options + edge cases
   const OPTIONS = {
+    context: { label: "Zoom with Context" },
     zoom: { label: "Zoom in Place" },
     sunburst: { label: "Sunburst" },
     popover: { label: "Popover" },
@@ -19,11 +21,12 @@
   };
   // The page's tabs: option 1, option 2, and the options not moved forward, stacked with the reason for each
   const PAGES = {
-    zoom: { label: "Zoom in Place", cards: ["zoom"] },
+    context: { label: "Zoom with Context", cards: ["context"] },
     sunburst: { label: "Sunburst", cards: ["sunburst"] },
-    other: { label: "Not Moved Forward", cards: ["popover", "split", "arc"] },
+    other: { label: "Not Moved Forward", cards: ["zoom", "popover", "split", "arc"] },
   };
   const WHY_NOT = {
+    zoom: "Once a channel opens, the other channels leave the chart. Nothing on the card shows how big the open channel is next to the rest, so people lose the whole picture. Zoom with Context keeps the rest as a thin track around the ring.",
     popover: "It opens on hover, so it pops up as people move across the chart and covers the legend. Touch screens have no hover, so it needs a second way in.",
     split: "The parts have to fit inside the slice's own angle, so a small channel splits into slivers too thin to read or point at.",
     arc: "Each level adds another arc outside the ring, so the chart needs empty space around it, and by the third level the arcs are thin and hard to point at. The sunburst shows the same layers more clearly.",
@@ -61,7 +64,14 @@
     const build = ([name, value, kids, unattributed], parent, id, color, base = color) => {
       const n = { id, name, value, parent, depth: parent ? parent.depth + 1 : 0, color, unattributed: !!unattributed, children: null };
       nodes.set(id, n);
-      if (kids && kids.length) n.children = kids.map((k, j) => build(k, n, `${id}-${j}`, levelTint(base, n.depth + 1), base));
+      if (kids && kids.length) {
+        n.children = kids.map((k, j) => build(k, n, `${id}-${j}`, levelTint(base, n.depth + 1), base));
+        // Zoom options show one level on its own, so each part gets its own step of the channel colour,
+        // from full strength down to 50%, instead of one tint for the whole level (lighter than 50% fades
+        // into the card in the dark theme).
+        const m = n.children.length;
+        n.children.forEach((k, j) => (k.shade = `color-mix(in srgb, ${base} ${(100 - (m > 1 ? (j * 50) / (m - 1) : 0)).toFixed(1)}%, var(--coreui-card-primary-background))`));
+      }
       return n;
     };
     const channels = spec.map((s, i) => build(s, null, "c" + i, `var(--theme_data-sequence-1_color-${(i % 6) + 1})`));
@@ -81,8 +91,6 @@
     return (colourCache[expr] = out);
   }
   const css = (c) => `rgb(${c.map((v) => Math.round(v)).join(",")})`;
-  // Unattributed is still one of the parent's parts, so it gets the same tint as its siblings.
-  const swatch = (n) => n.color;
 
   // ---------------------------------------------------------------- easing (CORE UI $easingStandard)
   function bezier(x1, y1, x2, y2) {
@@ -112,7 +120,7 @@
   const params = new URLSearchParams(location.hash.slice(1));
   const asked = params.get("option");
   const settings = {
-    page: PAGES[asked] ? asked : OPTIONS[asked] ? "other" : "zoom",
+    page: PAGES[asked] ? asked : OPTIONS[asked] ? "other" : "context",
     status: STATUSES[params.get("status")] ? params.get("status") : "ok",
     flags: Object.fromEntries(Object.keys(FLAGS).map((k) => [k, (params.get("cases") || "").split(",").includes(k)])),
     narrow: params.get("width") === "narrow",
@@ -199,7 +207,13 @@
 
   // ---------------------------------------------------------------- tree helpers
   const total = () => state.data.channels.reduce((s, c) => s + c.value, 0);
-  const node = (id) => (id ? state.data.nodes.get(id) || null : null);
+  // Zoom with Context draws the level above as a track around the ring; its slices are keyed "t:<id>"
+  const TRACK_KEY = "t:";
+  const isTrack = (key) => !!key && key.startsWith(TRACK_KEY);
+  const node = (id) => (id ? state.data.nodes.get(isTrack(id) ? id.slice(TRACK_KEY.length) : id) || null : null);
+  const isZoom = () => state.option === "zoom" || state.option === "context";
+  const colorOf = (n) => (isZoom() && n.shade ? n.shade : n.color);
+  const swatch = colorOf;
   const top = (n) => { while (n && n.parent) n = n.parent; return n; };
   const lineage = (n) => { const out = []; while (n) { out.unshift(n); n = n.parent; } return out; }; // channel ... n
   const drillable = (n) => !!(n && n.children && n.children.length);
@@ -241,7 +255,7 @@
 
   const arc = (n, ang, ring) => ({
     key: n.id, data: n, drillable: drillable(n),
-    a0: ang.a0, a1: ang.a1, r0: ring.r0, r1: ring.r1, op: 1, dx: 0, dy: 0, col: rgb(n.color), hatch: false,
+    a0: ang.a0, a1: ang.a1, r0: ring.r0, r1: ring.r1, op: 1, dx: 0, dy: 0, col: rgb(colorOf(n)), hatch: false,
   });
 
   // rings for 1..4 levels sharing the space between the hole and the edge (CORE UI: no more than 4 rings)
@@ -277,13 +291,14 @@
     const dim = (a) => { if (G && top(a.data) !== G) grey(a); return a; };
     // Like CORE UI's radial: the slice you're on turns a very light shade of its colour (their 20% opacity),
     // instead of growing or moving. Mixed with the card colour so it holds in the dark theme too.
-    const light = (a) => { a.col = rgb(`color-mix(in srgb, ${a.data.color} 20%, var(--theme_data-surface-1_color-1))`); a.hatch = false; return a; };
+    const light = (a) => { a.col = rgb(`color-mix(in srgb, ${colorOf(a.data)} 20%, var(--theme_data-surface-1_color-1))`); a.hatch = false; return a; };
     const lift = (a) => (H === a.key ? light(a) : a);
     const arcs = [];
     let enter, exit, dur = MS.medium;
 
     switch (state.option) {
-      case "zoom": {
+      case "zoom":
+      case "context": {
         const items = levelItems(D), ang = levelAngles(D);
         items.forEach((n) => arcs.push(lift(arc(n, ang[n.id], RING))));
         const parentId = (n) => (n && n.parent ? n.parent.id : null);
@@ -291,15 +306,43 @@
         if (D && parentId(D) === (P ? P.id : null) && P !== D) {
           // going in: D's children grow out of D's slice; its siblings get pushed off the ring
           const sp = levelAngles(D.parent)[D.id], kids = childSpread(D, sp.a0, sp.a1), sib = levelItems(D.parent);
-          enter = (k) => (kids[k] ? Object.assign({}, kids[k], { col: rgb(D.color), r1: RING.r1 }) : {});
+          enter = (k) => (kids[k] ? Object.assign({}, kids[k], { col: rgb(colorOf(D)), r1: RING.r1 }) : {});
           exit = (k) => (k === D.id ? { a0: START, a1: START + TAU, op: 0 } : collapse(sib, D, k));
           dur = MS.slow;
         } else if (P && parentId(P) === (D ? D.id : null)) {
           // coming back: P's children fold into P's slice; its siblings slide back in
           const sp = ang[P.id], kids = drillable(P) ? childSpread(P, sp.a0, sp.a1) : {};
           enter = (k) => (k === P.id ? { a0: START, a1: START + TAU, op: 0 } : collapse(items, P, k));
-          exit = (k) => (kids[k] ? Object.assign({}, kids[k], { col: rgb(P.color), op: 1 }) : {});
+          exit = (k) => (kids[k] ? Object.assign({}, kids[k], { col: rgb(colorOf(P)), op: 1 }) : {});
           dur = MS.slow;
+        }
+        if (state.option === "context") {
+          // The level above stays on screen as a thin track around the ring, at its real sizes:
+          // the open slice in its colour, the rest grey until you point at one.
+          const track = D ? levelItems(D.parent) : [], tAng = D ? levelAngles(D.parent) : {};
+          track.forEach((n) => {
+            const a = arc(n, tAng[n.id], TRACK); a.key = TRACK_KEY + n.id; a.drillable = n === D || drillable(n);
+            if (n !== D && H !== a.key) grey(a);
+            arcs.push(a);
+          });
+          const zEnter = enter, zExit = exit, goingIn = D && P === D.parent, comingBack = P && P.parent === D;
+          const away = { r0: TRACK.r1 + 6, r1: TRACK.r1 + 6, op: 0 }; // just outside the track
+          enter = (k, a) => {
+            const n = node(k);
+            // going in: the old level slides out from the ring and thins into the track
+            if (isTrack(k)) return goingIn ? { r0: RING.r0, r1: RING.r1, col: rgb(colorOf(n)), op: 1 } : away;
+            // coming back: the track widens back into the ring
+            if (comingBack && n.parent === D) return { r0: TRACK.r0, r1: TRACK.r1, col: rgb(n === P ? colorOf(n) : "--dv-muted"), op: 1 };
+            // to a neighbour on the track: its parts sweep round from the top
+            if (D && P && P.parent === D.parent && P !== D) return { a0: START, a1: START, op: 1 };
+            return zEnter ? zEnter(k, a) : {};
+          };
+          exit = (k, a) => {
+            const n = node(k);
+            if (isTrack(k)) return comingBack && n.parent === D ? { r0: RING.r0, r1: RING.r1, col: rgb(colorOf(n)), op: 0 } : away;
+            if (goingIn && n.parent === D.parent) return n === D ? { a0: START, a1: START + TAU, op: 0 } : { r0: TRACK.r0, r1: TRACK.r1, col: rgb("--dv-muted"), op: 0 };
+            return zExit ? zExit(k, a) : {};
+          };
         }
         break;
       }
@@ -359,6 +402,7 @@
 
   function renderCard() {
     card.classList.toggle("is-narrow", state.narrow);
+    card.classList.toggle("is-context", state.option === "context");
     card.innerHTML = `
       <div class="Core-DataViz-Card-header">
         <div class="donut-header">
@@ -438,9 +482,9 @@
     : `<span class="Core-PageHeader-navigationEnd" aria-current="page">${n.name}</span>`).join("")}</nav>`;
   function renderPath() {
     const el = card.querySelector(".dv-path"); if (!el) return;
-    el.style.display = state.option === "zoom" ? "" : "none";
+    el.style.display = isZoom() ? "" : "none";
     const D = node(state.drilled);
-    if (state.option !== "zoom" || !D) { el.innerHTML = ""; return; }
+    if (!isZoom() || !D) { el.innerHTML = ""; return; }
     const chain = lineage(D);
     // CORE UI Breadcrumb (secondary, full path): only shown with a parent level; the active level is a label, not a link
     el.innerHTML = breadcrumb([{ id: "", name: "All channels" }, ...chain], "data-to");
@@ -464,7 +508,7 @@
     const value = D ? D.value : T;
     // zoom reads like the tooltip: "$70K (35%)" over the name; the breadcrumb says what the 35% is of
     const label = D ? D.name : "All channels";
-    box.querySelector(".centre-pct").textContent = D && (state.option === "zoom" || state.option === "sunburst") ? `(${pct(D.value, shareOf(D))})` : "";
+    box.querySelector(".centre-pct").textContent = D && (isZoom() || state.option === "sunburst") ? `(${pct(D.value, shareOf(D))})` : "";
     box.querySelector(".centre-label").textContent = label;
     // count the number between values (motion explains the change)
     const el = box.querySelector(".centre-value"), from = centreShown == null ? value : centreShown, t0 = performance.now(), dur = state.reduced ? 0 : MS.medium;
@@ -476,7 +520,7 @@
   function legendRows() {
     const D = node(state.drilled), rows = [];
     const row = (n, depth) => ({ n, key: n.id, depth, p: pct(n.value, shareOf(n)), drillable: drillable(n), expanded: false });
-    if (state.option === "zoom") {
+    if (isZoom()) {
       levelItems(D).forEach((n) => rows.push(row(n, 0)));
       return { rows };
     }
@@ -494,7 +538,7 @@
     const { rows } = legendRows();
     const sig = state.option + "|" + state.drilled + "|" + JSON.stringify(state.flags) + "|" + state.narrow;
     if (sig !== legendSig || force) {
-      const changedLevel = legendSig.split("|")[1] !== String(state.drilled) && state.option === "zoom";
+      const changedLevel = legendSig.split("|")[1] !== String(state.drilled) && isZoom();
       legendSig = sig;
       const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
       const D = state.option === "popover" ? null : node(state.drilled);
@@ -505,7 +549,7 @@
           ${rows.map((r, i) => `<li class="Core-DataViz-Legend-item"><button type="button" class="lg-row ${r.depth ? "is-child" : ""} ${r.drillable ? "is-drillable" : ""} ${r.expanded ? "is-expanded" : ""}"
               data-key="${r.key}" style="animation-delay:${i * 30}ms;${r.depth ? `padding-left:${5 + 12 * r.depth}px` : ""}"
               aria-label="${r.n.name}, ${money(r.n.value)}, ${r.p}${r.drillable ? ", has breakdown" : ""}" ${r.drillable ? `aria-expanded="${r.expanded}"` : ""}>
-              <span class="Core-DataViz-Legend-item-color lg-swatch" style="background-color:${r.n.color}"></span>
+              <span class="Core-DataViz-Legend-item-color lg-swatch" style="background-color:${colorOf(r.n)}"></span>
               <span class="lg-name" title="${r.n.name}">${r.n.name}</span><span class="lg-val">${money(r.n.value)}</span><span class="lg-pct">${r.p}</span>
               <span>${r.drillable ? ICON.chev : ""}</span></button></li>`).join("")}
         </ul>${note ? `<p class="lg-note">${note}</p>` : ""}`;
@@ -525,7 +569,7 @@
     const G = focusGroup();
     box.querySelectorAll(".lg-row").forEach((b) => {
       const n = node(b.dataset.key), inG = G && top(n) === G, isHover = state.hover === b.dataset.key;
-      if (state.option === "zoom") {
+      if (isZoom()) {
         b.classList.toggle("is-active", isHover);
         b.classList.toggle("is-dim", false);
       } else if (state.option === "sunburst") {
@@ -555,13 +599,17 @@
   function tipHTML(key, message) {
     const n = node(key);
     // zoom: the breadcrumb above the chart already shows the trail, so the tooltip names just the slice
-    const path = state.option === "zoom" ? n.name : lineage(n).map((x) => x.name).join(" | ");
+    const path = isZoom() ? n.name : lineage(n).map((x) => x.name).join(" | ");
     const list = () => `<ul>${n.children.map((k) => `<li><span>${k.name}</span><span>${pct(k.value, n.value)}</span></li>`).join("")}</ul>`;
     let extra = "";
+    if (!message && isTrack(key)) {
+      const hint = n.id === state.drilled ? "Click to go back" : drillable(n) ? "Click to open" : NO_BREAKDOWN;
+      return `<span class="tip-bar" style="background:${n.color}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${pct(n.value, shareOf(n))})</span></div><div class="tip-path">${n.name}</div><div class="tip-hint">${hint}</div></div>`;
+    }
     if (message) extra = `<div class="tip-hint">${message}</div>`;
     else if (!drillable(n)) extra = `<div class="tip-hint">${NO_BREAKDOWN}</div>`;
     else if (state.option === "sunburst") extra = ""; // the legend opens to show the parts
-    else if (state.option === "split" || state.option === "zoom") extra = list();
+    else if (state.option === "split" || isZoom()) extra = list();
     else if (state.option === "arc") extra = `<div class="tip-hint">${lineage(node(state.drilled)).includes(n) ? "Click to close" : "Click to see breakdown"}</div>`;
     else extra = "";
     if (!message && state.option === "split" && drillable(n) && n.depth > 0 && !lineage(node(state.drilled)).includes(n)) extra += `<div class="tip-hint">Click to split it further</div>`;
@@ -753,6 +801,11 @@
 
   function activate(key) {
     const n = node(key); if (!n) return;
+    // the track: the open slice goes back up a level, a neighbour opens in its place
+    if (isTrack(key)) {
+      if (n.id === state.drilled) return back();
+      return drillable(n) ? setDrilled(n.id) : reject(key, NO_BREAKDOWN);
+    }
     if (!drillable(n)) {
       // sunburst: clicking a part opens its channel (its parent) in the legend, if it isn't open already;
       // nothing closes, and the part shows in the centre as it does on hover
@@ -762,17 +815,17 @@
       }
       return reject(key, NO_BREAKDOWN);
     }
-    if (state.option === "zoom" || state.option === "popover") return setDrilled(n.id);
+    if (isZoom() || state.option === "popover") return setDrilled(n.id);
     // sunburst, split, outer arc: clicking what's open closes that level
     setDrilled(state.drilled === n.id || lineage(node(state.drilled)).includes(n) ? (n.parent ? n.parent.id : null) : n.id);
   }
 
   function setDrilled(id) {
     state.prevDrilled = state.drilled; state.drilled = id || null;
-    if (state.option === "zoom") state.hover = null;
+    if (isZoom()) state.hover = null;
     hideTip();
     renderAll();
-    if (state.option === "zoom") { const f = card.querySelector(".lg-row"); if (f && card.contains(document.activeElement)) f.focus({ preventScroll: true }); }
+    if (isZoom()) { const f = card.querySelector(".lg-row"); if (f && card.contains(document.activeElement)) f.focus({ preventScroll: true }); }
   }
   const goTo = (id) => { const was = state.drilled; setDrilled(id); const r = card.querySelector(`.lg-row[data-key="${was}"]`); if (r) r.focus({ preventScroll: true }); };
 
