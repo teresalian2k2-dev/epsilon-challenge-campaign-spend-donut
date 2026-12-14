@@ -226,7 +226,8 @@
   function layout() {
     const ang = channelAngles(), D = state.drilled ? byId(state.drilled) : null;
     const H = state.hover, HN = H ? findKey(H) : null, G = focusGroup();
-    const dimOthers = (a, inGroup) => { if (G && !inGroup) a.op = 0.35; return a; };
+    const grey = (a) => { a.col = rgb("--dv-crystal-dark"); a.hatch = false; return a; };
+    const dimOthers = (a, inGroup) => { if (G && !inGroup) grey(a); return a; };
     const pop = (a, n) => { if (H === a.key) a.r1 += 4; return a; };
     const arcs = [];
     let enter, exit, dur = MS.medium;
@@ -245,7 +246,7 @@
         } else {
           const ka = childAngles(D, START, START + TAU);
           D.children.forEach((k) => arcs.push(pop(dimOthers(arc(k, ka[k.id], RING), !HN || H === k.id || !HN.parent))));
-          if (HN && HN.parent) arcs.forEach((a) => { if (a.key !== H) a.op = 0.35; });
+          if (HN && HN.parent) arcs.forEach((a) => { if (a.key !== H) grey(a); });
           if (state.prevDrilled !== D.id || !engine.cur.has(D.children[0].id)) {
             const di = state.data.channels.indexOf(D), da = ang[D.id], kids = childAngles(D, da.a0, da.a1);
             enter = (k) => kids[k] ? Object.assign({}, kids[k], { col: rgb(D.color), r1: RING.r1 }) : {};
@@ -259,7 +260,7 @@
         state.data.channels.forEach((c) => {
           const a = arc(c, ang[c.id], RING);
           if (D === c) { const m = (a.a0 + a.a1) / 2; a.dx = Math.cos(m) * 6; a.dy = Math.sin(m) * 6; a.r1 += 4; }
-          else if (D) a.op = 0.35;
+          else if (D) grey(a);
           if (!D) dimOthers(a, !G || G === c);
           arcs.push(pop(a));
         });
@@ -275,7 +276,7 @@
         state.data.channels.forEach((c) => {
           if (!c.children) return;
           const ka = childAngles(c, ang[c.id].a0, ang[c.id].a1);
-          c.children.forEach((k) => { const a = arc(k, ka[k.id], OUTER); dimOthers(a, !G || G === c); if (HN && HN.parent && H !== k.id && G === c) a.op = 0.55; arcs.push(pop(a)); });
+          c.children.forEach((k) => { const a = arc(k, ka[k.id], OUTER); dimOthers(a, !G || G === c); arcs.push(pop(a)); });
         });
         dur = MS.fast;
         break;
@@ -486,15 +487,18 @@
     const box = svg.getBoundingClientRect(), cb = card.getBoundingClientRect(), s = box.width / 240;
     return { x: box.left - cb.left + (C + (a.dx || 0) + Math.cos(m) * r) * s, y: box.top - cb.top + (C + (a.dy || 0) + Math.sin(m) * r) * s, m };
   }
+  // CORE UI data-viz tooltip: colour bar, bold value, (percent), then the path ("Email | Promotions").
   function tipHTML(key, message) {
     const n = findKey(key), T = total();
-    if (message) return `<b>${n.name}</b><br>${message}`;
-    if (n.parent) return `<b>${n.parent.name} › ${n.name}</b><br>${money(n.value)} · ${pct(n.value, n.parent.value)} of ${n.parent.name}`;
-    const head = `<b>${n.name}</b> ${money(n.value)} · ${pct(n.value, T)}`;
-    if (!drillable(n)) return `${head}<br>No breakdown for this channel`;
-    if (state.option === "sunburst") return `${head}<ul>${n.children.map((k) => `<li><span>${k.name}</span><span>${pct(k.value, n.value)}</span></li>`).join("")}</ul>`;
-    const open = state.drilled === n.id && state.option !== "zoom";
-    return `${head}<br><span class="tip-hint">${open ? "Click to close" : "Click to see breakdown"}</span>`;
+    const bar = n.unattributed ? "repeating-linear-gradient(45deg,var(--dv-crystal-dark) 0 2px,var(--dv-crystal-light) 2px 4px)" : `var(${n.color})`;
+    const path = n.parent ? `${n.parent.name} | ${n.name}` : n.name;
+    const share = n.parent ? pct(n.value, n.parent.value) : pct(n.value, T);
+    let extra = "";
+    if (message) extra = `<div class="tip-hint">${message}</div>`;
+    else if (!n.parent && !drillable(n)) extra = `<div class="tip-hint">No breakdown for this channel</div>`;
+    else if (!n.parent && state.option === "sunburst") extra = `<ul>${n.children.map((k) => `<li><i style="background:var(${k.color})"></i><span>${k.name}</span><span>${pct(k.value, n.value)}</span></li>`).join("")}</ul>`;
+    else if (!n.parent) extra = `<div class="tip-hint">${state.drilled === n.id && state.option !== "zoom" ? "Click to close" : "Click to see breakdown"}</div>`;
+    return `<span class="tip-bar" style="background:${bar}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${share})</span></div><div class="tip-path">${path}</div>${extra}</div>`;
   }
   function showTip(key, message, sticky) {
     const tip = card.querySelector("#tip"); if (!tip || !key || !engine.cur.has(key)) return hideTip();
@@ -615,7 +619,7 @@
 
   function wireCard() {
     const info = card.querySelector("#info-btn");
-    const showInfo = () => { const tip = card.querySelector("#tip"); tip.innerHTML = "How campaign spend splits across channels for the selected dates. Channels with › can be opened to see what they're made of."; tip.classList.add("is-on"); const b = info.getBoundingClientRect(), cb = card.getBoundingClientRect(); tip.style.left = Math.max(8, b.right - cb.left - tip.offsetWidth) + "px"; tip.style.top = (b.bottom - cb.top + 6) + "px"; };
+    const showInfo = () => { const tip = card.querySelector("#tip"); tip.innerHTML = `<div class="tip-body"><div class="tip-path">How campaign spend splits across channels for the selected dates. Channels with › can be opened to see what they're made of.</div></div>`; tip.classList.add("is-on"); const b = info.getBoundingClientRect(), cb = card.getBoundingClientRect(); tip.style.left = Math.max(8, b.right - cb.left - tip.offsetWidth) + "px"; tip.style.top = (b.bottom - cb.top + 6) + "px"; };
     info.onmouseenter = showInfo; info.onfocus = showInfo; info.onmouseleave = hideTip; info.onblur = hideTip;
 
     const btn = card.querySelector("#menu-btn");

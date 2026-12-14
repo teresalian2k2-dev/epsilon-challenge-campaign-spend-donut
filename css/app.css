@@ -162,7 +162,10 @@ h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; mar
 }
 .lg-row.is-drillable { cursor: pointer; }
 .lg-row.is-active { background: var(--coreui-component-primary-background--hover); }
-.lg-row.is-dim { opacity: 0.4; }
+/* Not hovered: greyed out rather than faded */
+.lg-row.is-dim, .lg-row.is-dim .lg-pct { color: var(--coreui-component-text--disabled); }
+.lg-row.is-dim .lg-swatch { background: var(--dv-crystal-dark) !important; background-image: none !important; }
+.lg-row.is-dim .lg-chev { fill: var(--coreui-component-text--disabled); }
 .lg-row.is-child { padding-left: 23px; font-size: 12px; color: var(--coreui-component-secondary-text); }
 .lg-row.is-child .lg-name { font-size: 12px; }
 .lg-swatch { width: 10px; height: 10px; border-radius: 2px; }
@@ -176,24 +179,31 @@ h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; mar
 .lg-list.anim-in .lg-row { animation: fade-up var(--timing-fast) var(--easing-out) both; }
 .lg-note { font-size: 12px; font-style: italic; color: var(--coreui-component-secondary-text); margin: 8px 0 0 8px; }
 
-/* ---------- Tooltip (CORE UI tooltip tokens) ---------- */
+/* ---------- Tooltip (CORE UI data-viz tooltip: white card, series colour bar, bold value, path) ---------- */
 .dv-tip {
   position: absolute; z-index: 5;
-  max-width: 220px;
-  background: var(--coreui-component-tooltip-background);
-  color: var(--coreui-component-tooltip-text);
-  border-radius: var(--radius);
-  padding: 6px 10px;
-  font-size: 12px; line-height: 1.4;
+  display: flex; gap: 8px;
+  max-width: 240px;
+  background: var(--coreui-card-primary-background);
+  color: var(--coreui-component-primary-text);
+  border-radius: 8px;
+  box-shadow: var(--coreui-box-shadow-light);
+  padding: 10px 16px 10px 16px;
+  font-size: 14px; line-height: 1.3;
   pointer-events: none;
   opacity: 0; transform: translateY(4px);
   transition: opacity var(--timing-super-fast) var(--easing-standard), transform var(--timing-super-fast) var(--easing-standard);
 }
-.dv-tip.is-on { opacity: 1; transform: none; }
-.dv-tip b { font-weight: 600; }
-.dv-tip .tip-hint { color: var(--coreui-component-tooltip-text--link); }
-.dv-tip ul { margin: 4px 0 0; padding: 0; list-style: none; }
-.dv-tip li { display: flex; justify-content: space-between; gap: 12px; }
+.dv-tip.is-on { opacity: 1; transform: none; animation: none; }
+.tip-bar { flex: 0 0 3px; align-self: stretch; border-radius: 2px; }
+.tip-body { min-width: 0; }
+.tip-value b { font-size: 18px; font-weight: 700; }
+.tip-value span { font-size: 14px; }
+.tip-path { font-size: 14px; }
+.tip-hint { font-size: 12px; color: var(--coreui-component-secondary-text); margin-top: 2px; }
+.dv-tip ul { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; }
+.dv-tip li { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 6px 8px; }
+.dv-tip li i { width: 8px; height: 8px; border-radius: 2px; }
 
 /* ---------- Popover (option 2) ---------- */
 .dv-pop {
