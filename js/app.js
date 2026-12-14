@@ -635,7 +635,8 @@
         b.classList.toggle("is-active", state.hover ? isHover : state.drilled === b.dataset.key);
         b.classList.toggle("is-dim", !state.hover && !!(G && !inG));
       } else {
-        b.classList.toggle("is-active", !!(isHover || inG));
+        // only the open channel's row is highlighted (its parts stay plain), unless you point at a part
+        b.classList.toggle("is-active", state.hover ? isHover : state.drilled === b.dataset.key);
         b.classList.toggle("is-dim", !!(G && !inG));
       }
     });
