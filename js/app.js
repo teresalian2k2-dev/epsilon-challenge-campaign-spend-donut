@@ -510,7 +510,8 @@
     const value = D ? D.value : T;
     // zoom reads like the tooltip: "$70K (35%)" over the name; the breadcrumb says what the 35% is of
     const label = D ? D.name : "All channels";
-    box.querySelector(".centre-pct").textContent = D && (isZoom() || state.option === "sunburst") ? `(${pct(D.value, shareOf(D))})` : "";
+    // Zoom with Context: no percent, the track inside the ring already shows the open channel's share
+    box.querySelector(".centre-pct").textContent = D && (state.option === "zoom" || state.option === "sunburst") ? `(${pct(D.value, shareOf(D))})` : "";
     box.querySelector(".centre-label").textContent = label;
     // count the number between values (motion explains the change)
     const el = box.querySelector(".centre-value"), from = centreShown == null ? value : centreShown, t0 = performance.now(), dur = state.reduced ? 0 : MS.medium;
