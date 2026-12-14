@@ -7,7 +7,7 @@
   const TAU = Math.PI * 2, START = -Math.PI / 2, C = 120; // SVG viewBox is 240 x 240, centre at 120
   // CORE UI radial: bar width is 20% of the radius by default.
   const RING = { r0: 80, r1: 100 };
-  const TRACK = { r0: 104, r1: 113 }; // Zoom with Context: the level above, just outside the ring
+  const TRACK = { r0: 67, r1: 75 }; // Zoom with Context: the level above, just inside the ring, so the chart keeps its size
   const MS = { superFast: 100, fast: 200, medium: 300, slow: 400 }; // CORE UI timing tokens
 
   // ---------------------------------------------------------------- options + edge cases
@@ -26,7 +26,7 @@
     other: { label: "Not Moved Forward", cards: ["zoom", "popover", "split", "arc"] },
   };
   const WHY_NOT = {
-    zoom: "Once a channel opens, the other channels leave the chart. Nothing on the card shows how big the open channel is next to the rest, so people lose the whole picture. Zoom with Context keeps the rest as a thin track around the ring.",
+    zoom: "Once a channel opens, the other channels leave the chart. Nothing on the card shows how big the open channel is next to the rest, so people lose the whole picture. Zoom with Context keeps the rest as a thin track inside the ring.",
     popover: "It opens on hover, so it pops up as people move across the chart and covers the legend. Touch screens have no hover, so it needs a second way in.",
     split: "The parts have to fit inside the slice's own angle, so a small channel splits into slivers too thin to read or point at.",
     arc: "Each level adds another arc outside the ring, so the chart needs empty space around it, and by the third level the arcs are thin and hard to point at. The sunburst shows the same layers more clearly.",
@@ -207,7 +207,7 @@
 
   // ---------------------------------------------------------------- tree helpers
   const total = () => state.data.channels.reduce((s, c) => s + c.value, 0);
-  // Zoom with Context draws the level above as a track around the ring; its slices are keyed "t:<id>"
+  // Zoom with Context draws the level above as a track inside the ring; its slices are keyed "t:<id>"
   const TRACK_KEY = "t:";
   const isTrack = (key) => !!key && key.startsWith(TRACK_KEY);
   const node = (id) => (id ? state.data.nodes.get(isTrack(id) ? id.slice(TRACK_KEY.length) : id) || null : null);
@@ -317,7 +317,7 @@
           dur = MS.slow;
         }
         if (state.option === "context") {
-          // The level above stays on screen as a thin track around the ring, at its real sizes:
+          // The level above stays on screen as a thin track inside the ring, at its real sizes:
           // the open slice in its colour, the rest grey until you point at one.
           const track = D ? levelItems(D.parent) : [], tAng = D ? levelAngles(D.parent) : {};
           track.forEach((n) => {
@@ -326,12 +326,12 @@
             arcs.push(a);
           });
           const zEnter = enter, zExit = exit, goingIn = D && P === D.parent, comingBack = P && P.parent === D;
-          const away = { r0: TRACK.r1 + 6, r1: TRACK.r1 + 6, op: 0 }; // just outside the track
+          const away = { r0: TRACK.r0 - 6, r1: TRACK.r0 - 6, op: 0 }; // just inside the track
           enter = (k, a) => {
             const n = node(k);
-            // going in: the old level slides out from the ring and thins into the track
+            // going in: the old level sinks in from the ring and thins into the track
             if (isTrack(k)) return goingIn ? { r0: RING.r0, r1: RING.r1, col: rgb(colorOf(n)), op: 1 } : away;
-            // coming back: the track widens back into the ring
+            // coming back: the track grows back out into the ring
             if (comingBack && n.parent === D) return { r0: TRACK.r0, r1: TRACK.r1, col: rgb(n === P ? colorOf(n) : "--dv-muted"), op: 1 };
             // to a neighbour on the track: its parts sweep round from the top
             if (D && P && P.parent === D.parent && P !== D) return { a0: START, a1: START, op: 1 };
