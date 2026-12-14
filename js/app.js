@@ -60,7 +60,7 @@
       ],
       "consider": [
         "A part only gets the angle of its channel's slice, so a small channel's parts are slivers too thin to read or point at.",
-        "Every extra level adds a ring further out, so deep data gets thinner and harder to hover."
+        "Every level shows at once, which can be a lot to take in at first, depending on what kind of charts people are used to."
       ],
       "explore": [
         "Opening the legend on hover vs only on click, since rows shifting under the pointer can be jarring.",

@@ -75,7 +75,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 **Things to consider**
 
 - A part only gets the angle of its channel's slice, so a small channel's parts are slivers too thin to read or point at.
-- Every extra level adds a ring further out, so deep data gets thinner and harder to hover.
+- Every level shows at once, which can be a lot to take in at first, depending on what kind of charts people are used to.
 
 **What I'd explore with more time**
 
