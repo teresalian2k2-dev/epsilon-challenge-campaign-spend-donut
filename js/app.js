@@ -660,7 +660,7 @@
     let extra = "";
     if (!message && isTrack(key)) {
       // a neighbour shows its breakdown, like a slice in the ring; the open one is already on the ring
-      const hint = n.id === state.drilled ? `<div class="tip-hint">Click to go back</div>` : drillable(n) ? list() : `<div class="tip-hint">${NO_BREAKDOWN}</div>`;
+      const hint = n.id === state.drilled ? `<div class="tip-hint">Click to go back to ${n.parent ? n.parent.name : "Total"}</div>` : drillable(n) ? list() : `<div class="tip-hint">${NO_BREAKDOWN}</div>`;
       return `<span class="tip-bar" style="background:${n.color}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${pct(n.value, shareOf(n))})</span></div><div class="tip-path">${path}</div>${hint}</div>`;
     }
     if (message) extra = `<div class="tip-hint">${message}</div>`;
