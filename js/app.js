@@ -226,7 +226,7 @@
   // The drill-down options show a share of the opened parent.
   const ofTotal = () => state.option === "sunburst";
   const shareOf = (n) => (n.parent && !ofTotal() ? n.parent.value : total());
-  const ofWhat = (n) => (n.parent && !ofTotal() ? n.parent.name : "total");
+  const ofWhat = (n) => (n.parent && !ofTotal() ? n.parent.name : "all channels");
   const money = (v) => "$" + (Math.round(v * 10) / 10) + "K";
   const pct = (v, of) => (of ? Math.round((v / of) * 100) : 0) + "%";
   const SUN_MAX = 4; // CORE UI: a sunburst has at most 4 levels
@@ -493,7 +493,7 @@
     if (!shown || !D) { el.innerHTML = ""; return; }
     const chain = lineage(D);
     // CORE UI Breadcrumb (secondary, full path): only shown with a parent level; the active level is a label, not a link
-    el.innerHTML = breadcrumb([{ id: "", name: "Total" }, ...chain], "data-to");
+    el.innerHTML = breadcrumb([{ id: "", name: "All Channels" }, ...chain], "data-to");
     el.querySelectorAll(".crumb").forEach((b) => (b.onclick = () => goTo(b.dataset.to || null)));
   }
 
@@ -513,18 +513,18 @@
     const D = centreNode(), T = total();
     const value = D ? D.value : T;
     // zoom reads like the tooltip: "$70K (35%)" over the name; the breadcrumb says what the 35% is of
-    const label = D ? D.name : "Total";
+    const label = D ? D.name : "All Channels";
     // Zoom with Context: no percent, the track inside the ring already shows the open channel's share
     box.querySelector(".centre-pct").textContent = D && (state.option === "zoom" || state.option === "sunburst") ? `(${pct(D.value, shareOf(D))})` : "";
     const lab = box.querySelector(".centre-label");
     lab.textContent = label;
-    // Zoom with Context reads top-down, name first: Email, $100K, 40% of Total (the page order
+    // Zoom with Context reads top-down, name first: Email, $100K, 40% of All Channels (the page order
     // matches what's on screen, so a screen reader reads it the same way)
     if (state.option === "context") box.prepend(lab); else box.querySelector(".centre-line").after(lab);
-    // Zoom with Context: "40% of Total" under the name, and the level above is a link back to it
+    // Zoom with Context: "40% of All Channels" under the name, and the level above is a link back to it
     const of = box.querySelector(".centre-of");
     if (state.option === "context" && D) {
-      of.innerHTML = `${pct(D.value, shareOf(D))} of <button type="button" class="centre-up">${D.parent ? D.parent.name : "Total"}</button>`;
+      of.innerHTML = `${pct(D.value, shareOf(D))} of <button type="button" class="centre-up">${D.parent ? D.parent.name : "All Channels"}</button>`;
       of.querySelector(".centre-up").onclick = () => back();
     } else of.innerHTML = "";
     // count the number between values (motion explains the change)
