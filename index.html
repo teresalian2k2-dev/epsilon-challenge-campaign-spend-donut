@@ -23,9 +23,57 @@
     <!-- CORE UI Tab (primary): one tab per interaction -->
     <div class="Core-Tabs" role="tablist" aria-label="Interaction" id="option-tabs"></div>
 
-    <!-- The demo boxes for the current tab, filled by js/app.js: Final Design has one; Experimentations has
-         one per experiment, each under a card saying what it breaks. Each box has its own theme and controls. -->
-    <section role="tabpanel" id="demo-panel"><div class="demos" id="demos"></div></section>
+    <section class="demo" role="tabpanel" id="demo-panel">
+      <!-- CORE UI Select (single): theme for the demo frame, like the CORE UI component pages -->
+      <div class="Core-Select demo-theme" id="theme-select">
+        <button type="button" class="Core-Select-button" id="theme-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-list" aria-label="Theme">
+          <span class="Core-Select-buttonText">Light Theme</span>
+          <svg class="Core-Select-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 13.1H6.4a.8.8 0 0 0-.6 1.4l5.6 5.6a.8.8 0 0 0 1.2 0l5.6-5.6a.8.8 0 0 0-.6-1.4Z"/><path d="M17.6 10.9H6.4a.8.8 0 0 1-.6-1.4l5.6-5.6a.8.8 0 0 1 1.2 0l5.6 5.6a.8.8 0 0 1-.6 1.4Z"/></svg>
+        </button>
+        <ul class="Core-Select-panel" id="theme-list" role="listbox" aria-label="Theme" hidden>
+          <li class="Core-Option" role="option" data-theme="light" tabindex="-1">Light Theme</li>
+          <li class="Core-Option" role="option" data-theme="dark" tabindex="-1">Dark Theme</li>
+        </ul>
+      </div>
+
+      <div class="demo-frame Core-Theme--Light" id="demo-frame">
+        <div class="demo-preview">
+          <div class="dv-stack" id="cards"><!-- cards for the current tab, filled by js/app.js --></div>
+          <p class="text-style-muted-2 demo-note">Keyboard: Tab to the legend, arrows to move, Enter to open, Esc to go back.</p>
+        </div>
+
+        <!-- Controls, like the CORE UI Demo + Code panel -->
+        <aside class="demo-controls" aria-label="Controls">
+          <button type="button" class="Core-Button Core-Button--icon demo-reset" id="reset-controls" aria-label="Reset Controls" data-tooltip="Reset Controls">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.75 10h2.08A6 6 0 1 0 12 6H8.83l2.58 2.59L10 10 5 5l5-5 1.41 1.41L8.83 4H12Z"/></svg>
+          </button>
+
+          <fieldset class="Core-RadioGroup" id="status-group">
+            <legend class="Core-RadioGroup-label">Data State</legend>
+          </fieldset>
+
+          <fieldset class="Core-RadioGroup" id="width-group">
+            <legend class="Core-RadioGroup-label">Card Width</legend>
+          </fieldset>
+
+          <fieldset class="Core-CheckboxGroup" id="modifier-group">
+            <legend class="Core-CheckboxGroup-label">Modifiers</legend>
+            <div class="Core-FormField">
+              <label class="Core-FormField-label">
+                <input type="checkbox" class="Core-Checkbox-input" id="reduced-motion">
+                <span class="Core-FormField-labelValue">Reduced motion</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="Core-CheckboxGroup" id="case-group">
+            <legend class="Core-CheckboxGroup-label">Edge Cases</legend>
+            <p class="Core-FormField-hint group-hint">Unusual or bigger data the card has to handle.</p>
+            <p class="Core-FormField-hint group-hint" id="flags-why" hidden>These need data, so they're off unless Data State is Loaded.</p>
+          </fieldset>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <div class="Core-Tooltip" id="ui-tip" role="tooltip"></div>
