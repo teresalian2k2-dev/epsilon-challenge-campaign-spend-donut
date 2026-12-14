@@ -105,7 +105,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .Core-DataViz-Card {
   position: relative;
   display: flex; flex-direction: column;
-  width: 100%; /* like CORE UI: the card fills its container */
+  width: 500px; max-width: 100%; /* the size of CORE UI's single radial demo card */
   padding: 24px;
   background: var(--theme_data-surface-1_color-1);
   color: var(--theme_data-surface-1_on-color-1);
@@ -165,10 +165,10 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 /* Like CORE UI's single radial (Data Viz Portal): chart and legend each get half the card, 24px apart.
    The chart sits at the left of its half; the legend starts at the middle with compact rows.
    The open space after the chart is where the tooltip goes. */
-.dv-body { --chart: 280px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.dv-body { --chart: 200px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .dv-body > .dv-legend { max-width: 280px; }
 .is-narrow .dv-body > .dv-legend { max-width: none; }
-.is-narrow .dv-body { --chart: 240px; grid-template-columns: 1fr; justify-items: center; gap: 16px; }
+.is-narrow .dv-body { --chart: 200px; grid-template-columns: 1fr; justify-items: center; gap: 16px; }
 .is-narrow .dv-legend { width: 100%; }
 
 /* CORE UI radial: no fixed size (it fills its container; their sunburst demo is ~300px). Ring = 20% of the radius.

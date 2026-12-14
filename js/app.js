@@ -819,7 +819,7 @@
     // CORE UI browser tab title: page | section (the active tab) | app
     document.title = `Campaign Spend Donut | ${OPTIONS[state.option].label} | Prototype`;
     radios(document.getElementById("status-group"), "status", Object.entries(STATUSES), state.status, (id) => setStatus(id));
-    radios(document.getElementById("width-group"), "width", [["wide", "Full width"], ["narrow", "Narrow (320px)"]], state.narrow ? "narrow" : "wide", (id) => setWidth(id === "narrow"));
+    radios(document.getElementById("width-group"), "width", [["wide", "Wide (500px)"], ["narrow", "Narrow (320px)"]], state.narrow ? "narrow" : "wide", (id) => setWidth(id === "narrow"));
     // data flags only apply when there's data to show: disabled, and the hint says why
     const live = state.status === "ok";
     Object.keys(FLAGS).forEach((k) => {

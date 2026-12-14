@@ -69,7 +69,7 @@ The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px p
 
 - **Tokens:** `css/coreui-tokens.css`, taken from the CORE UI Storybook stylesheet. The demo frame uses `Core-Theme--Light` or `Core-Theme--Dark`.
 - **Colours:** channels use the categorical data-viz sequence (`--theme_data-sequence-1_color-1` to `-6`). Like the CORE UI sunburst, a channel's parts all share one lighter tint of the channel's colour and are separated by white gaps, so they always read as belonging to that channel.
-- **Chart:** 280px in the full-width card (240px in the narrow one). Like CORE UI's radial card, the card has no fixed width: it fills its container. The ring is 20% of the radius, which is the default `barWidth`.
+- **Chart:** 200px. The wide card is 500px, the size of CORE UI's single radial demo card, with the chart and legend each taking half. The ring is 20% of the radius, which is the default `barWidth`.
 - **Type:** Source Sans 3 throughout. The page header follows the CORE UI component pages: a 40px bold title and a 24px light lede.
 - **Motion:** `$easingStandard` (cubic-bezier(0.4, 0, 0.2, 1)), with durations of 100, 200, 300 and 400ms.
 - **Components:** Data Viz Card, Data Viz Legend, Modal, Tab, Select, Breadcrumb (secondary style, shown only below the top level, with the active level as a label), Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table and Empty State. The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
