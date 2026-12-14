@@ -256,10 +256,10 @@
   // so its rings stand out. CORE UI's selectable radial marks the clicked segment but leaves the rest in
   // colour; drilling is a bigger change, so this goes further. Hover never greys anything out: like
   // CORE UI's radial, it just turns the slice you're on a light shade.
-  // sunburst hover: the hovered slice, the slices above it and its parts (null when nothing's hovered)
+  // sunburst hover: the hovered slice and its parts; everything else, its parents included, greys out
   function sunBranch(key) {
     const n = node(key); if (!n) return null;
-    const ids = new Set(lineage(n).map((x) => x.id));
+    const ids = new Set([n.id]);
     const down = (x) => (x.children || []).forEach((k) => { ids.add(k.id); down(k); }); down(n);
     return ids;
   }
@@ -316,7 +316,7 @@
         // one ring per level, all on screen
         // CORE UI allows a sunburst at most 4 levels (rings); anything deeper isn't drawn
         const levels = Math.min(maxDepth() + 1, SUN_MAX), ang = globalAngles(), R = rings(levels, levels >= 3 ? 44 : 56, 100);
-        // hovering a slice keeps its branch in colour (the slices above it, and its own parts) and greys out the rest
+        // hovering a slice keeps it and its own parts in colour and greys out the rest, its parents included
         const branch = sunBranch(H);
         state.data.nodes.forEach((n) => { if (n.depth >= SUN_MAX) return; const a = arc(n, ang[n.id], R[n.depth]); arcs.push(branch ? (branch.has(n.id) ? a : grey(a)) : lift(dim(a))); });
         arcs.sort((x, y) => x.data.depth - y.data.depth);
