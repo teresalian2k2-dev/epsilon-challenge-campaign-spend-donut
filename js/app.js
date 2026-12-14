@@ -453,7 +453,7 @@
               <rect width="5" height="5" fill="var(--dv-muted-light)"/><rect width="2" height="5" fill="var(--dv-muted)"/></pattern></defs>
             <g class="arcs"></g>
           </svg>
-          <div class="centre" aria-live="polite"><div class="centre-line"><span class="centre-value"></span><span class="centre-pct"></span></div><div class="centre-label"></div></div>
+          <div class="centre" aria-live="polite"><div class="centre-line"><span class="centre-value"></span><span class="centre-pct"></span></div><div class="centre-label"></div><div class="centre-of"></div></div>
         </div>
         <div class="dv-legend"></div>
       </div>`;
@@ -513,6 +513,12 @@
     // Zoom with Context: no percent, the track inside the ring already shows the open channel's share
     box.querySelector(".centre-pct").textContent = D && (state.option === "zoom" || state.option === "sunburst") ? `(${pct(D.value, shareOf(D))})` : "";
     box.querySelector(".centre-label").textContent = label;
+    // Zoom with Context: "40% of All channels" under the name, and the level above is a link back to it
+    const of = box.querySelector(".centre-of");
+    if (state.option === "context" && D) {
+      of.innerHTML = `${pct(D.value, shareOf(D))} of <button type="button" class="centre-up">${D.parent ? D.parent.name : "All channels"}</button>`;
+      of.querySelector(".centre-up").onclick = () => back();
+    } else of.innerHTML = "";
     // count the number between values (motion explains the change)
     const el = box.querySelector(".centre-value"), from = centreShown == null ? value : centreShown, t0 = performance.now(), dur = state.reduced ? 0 : MS.medium;
     cancelAnimationFrame(centreAnim);

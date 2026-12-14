@@ -197,6 +197,11 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .centre-pct:empty { display: none; }
 .centre-value { font-size: 18px; font-weight: 700; line-height: 24px; /* CORE UI h2 */ font-variant-numeric: tabular-nums; }
 .centre-label { font-size: 12px; line-height: 16px; color: var(--coreui-component-secondary-text); max-width: 150px; white-space: pre-line; }
+/* Zoom with Context: "40% of All channels", the level above as a link back (CORE UI link: action text, underline on hover) */
+.centre-of { font-size: 12px; line-height: 16px; color: var(--coreui-component-secondary-text); max-width: 120px; margin-top: 4px; animation: fade-up var(--timing-fast) var(--easing-out) both; }
+.centre-of:empty { display: none; }
+.centre-up { font: inherit; padding: 0; border: 0; background: none; color: var(--coreui-component-action-text); cursor: pointer; pointer-events: auto; border-radius: var(--radius); }
+.centre-up:hover { text-decoration: underline; }
 
 /* ---------- Legend: CORE UI Data Viz Legend (vertical) ----------
    Items 24px tall, padding 3px 8px 3px 4px, 8px apart, 4px radius; a 16px dot with a 4px halo;
