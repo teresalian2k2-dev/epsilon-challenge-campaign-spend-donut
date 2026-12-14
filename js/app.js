@@ -19,8 +19,8 @@
     },
     popover: {
       label: "2 · Popover",
-      how: "Click Email or Paid Social. The slice lifts and a popover opens beside it with the breakdown.",
-      back: "Close the popover, click outside it, click the slice again, or press Esc.",
+      how: "Hover Email or Paid Social. The slice lifts and a popover opens beside it with the breakdown.",
+      back: "Move the pointer away, close the popover, or press Esc.",
       why: "A quick peek that never changes level, so every channel stays in view to compare.",
     },
     sunburst: {
@@ -535,6 +535,9 @@
     // anchor next to the slice
     requestAnimationFrame(() => placePopover(pop, D));
     pop.querySelector(".pop-close").onclick = back;
+    // keep it open while the pointer is on it, close shortly after leaving
+    pop.onmouseenter = () => { popHovered = true; clearTimeout(popCloseTimer); };
+    pop.onmouseleave = () => { popHovered = false; popCloseTimer = setTimeout(() => { if (!state.hover || !drillable(findKey(state.hover))) setOpen(null); }, MS.medium); };
   }
   function placePopover(pop, D) {
     {
@@ -547,7 +550,7 @@
     }
   }
   function closePopover(instant) {
-    const pop = card.querySelector(".dv-pop"); popKey = null;
+    const pop = card.querySelector(".dv-pop"); popKey = null; popHovered = false;
     if (!pop) return;
     if (instant || state.reduced) return pop.remove();
     pop.classList.add("is-leaving"); setTimeout(() => pop.remove(), MS.superFast);
@@ -566,11 +569,25 @@
   }
 
   // ---------------------------------------------------------------- interactions
+  // Popover option: hovering a channel that has a breakdown opens its popover (no click needed).
+  let popCloseTimer = 0, popHovered = false, suppressKey = null; // suppressKey: closed with Esc, stays closed until you move on
   function setHover(key, anchorEl) {
     if (state.hover === key) return;
     state.hover = key;
+    if (state.option === "popover") {
+      const n = key ? findKey(key) : null;
+      clearTimeout(popCloseTimer);
+      if (key !== suppressKey) suppressKey = null;
+      if (n && drillable(n) && key !== suppressKey) { if (state.drilled !== key) setOpen(key); hideTip(); return; }
+      if (!n) { popCloseTimer = setTimeout(() => { if (!popHovered && !state.hover) setOpen(null); }, MS.medium); }
+      else if (state.drilled) setOpen(null); // moved onto Display or Search
+    }
     renderLegend(); renderArcs(MS.superFast * 1.5);
     if (key) showTip(key); else hideTip();
+  }
+  function setOpen(id) {
+    state.prevDrilled = state.drilled; state.drilled = id;
+    renderLegend(); renderArcs(); renderPopover(); renderCentre();
   }
 
   function activate(key) {
@@ -585,7 +602,7 @@
   }
 
   function toggleDrill(id) {
-    const next = state.option === "zoom" ? id : (state.drilled === id ? null : id);
+    const next = state.option === "zoom" || state.option === "popover" ? id : (state.drilled === id ? null : id);
     state.prevDrilled = state.drilled; state.drilled = next;
     if (state.option === "zoom") state.hover = null;
     hideTip();
@@ -596,6 +613,7 @@
   function back() {
     if (!state.drilled) return;
     state.prevDrilled = state.drilled; state.drilled = null; state.hover = null;
+    if (state.option === "popover") { suppressKey = state.prevDrilled; clearTimeout(popCloseTimer); }
     hideTip(); renderAll();
     if (state.option === "zoom") { const r = card.querySelector(`.lg-row[data-key="${state.prevDrilled}"]`); if (r) r.focus({ preventScroll: true }); }
     else if (state.option === "popover") { const r = card.querySelector(`.lg-row[data-key="${state.prevDrilled}"]`); if (r) r.focus({ preventScroll: true }); }
