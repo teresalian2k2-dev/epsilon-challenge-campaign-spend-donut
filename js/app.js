@@ -324,7 +324,6 @@
       <div class="dv-head">
         <div class="dv-title">
           <h3 id="card-title">Campaign Spend</h3>
-          <div class="dv-sub">Last 30 days · all campaigns</div>
         </div>
         <div class="dv-actions">
           <button class="Core-Button Core-Button--icon" id="menu-btn" aria-label="More Actions" data-tooltip="More Actions" aria-haspopup="menu" aria-expanded="false">${ICON.kebab}</button>
@@ -351,7 +350,7 @@
     if (d.status === "empty") {
       box.innerHTML = `<div class="dv-state"><div class="ring-empty" aria-hidden="true"></div>
         <div class="Core-Graphic-Message-Header">No spend in this period</div>
-        <div class="Core-Graphic-Message-Paragraph">None of your campaigns spent money in the last 30 days. Try a wider date range.</div></div>`;
+        <div class="Core-Graphic-Message-Paragraph">None of your campaigns spent money in this period. Try a wider date range.</div></div>`;
       engine.svg = null; return;
     }
     if (d.status === "error") {
