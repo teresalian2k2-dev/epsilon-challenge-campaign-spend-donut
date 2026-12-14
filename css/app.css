@@ -260,7 +260,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .tip-value { white-space: nowrap; }
 .tip-value b { font-size: 18px; font-weight: 700; }
 .tip-value span { font-size: 14px; }
-.tip-path { font-size: 14px; }
+.tip-path { font-size: 12px; line-height: 16px; } /* CORE UI: the trail is smaller than the value */
 .tip-hint { font-size: 12px; color: var(--coreui-component-secondary-text); margin-top: 2px; }
 .dv-tip ul { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; }
 .dv-tip li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
