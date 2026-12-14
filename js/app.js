@@ -27,8 +27,8 @@
     "context": {
       "idea": [
         "Clicking a channel grows it into the full ring, split into its parts.",
-        "Once a channel is open, a thin inner track shows the whole total, with that channel lit.",
-        "Click the track or press Esc to go back."
+        "Once a channel is open, a thin inner track shows the level you came from, with that channel lit.",
+        "Click the lit slice on the track, or press Esc, to go back."
       ],
       "works": [
         "You go deeper without losing sight of the total.",
