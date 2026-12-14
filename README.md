@@ -25,7 +25,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 | | How it drills | How you get back |
 |---|---|---|
 | 1 · Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked | The breadcrumb above the chart (All channels / Email), or Esc |
-| 2 · Popover | Hovering the slice lifts it and opens a popover beside it with the breakdown, no click needed | Move the pointer away, or Esc |
+| 2 · Popover | Hovering the slice opens a popover beside it with the breakdown, no click needed | Move the pointer away, or Esc |
 | 3 · Sunburst | Every channel and its parts are always on screen. Hovering any slice opens it in the legend and shows its value and share in the centre of the ring | Click the channel again, or Esc |
 | 4 · Split the Slice | Hovering the slice divides it into its parts in place, and nothing else moves. Click to keep it split | Move the pointer away, or Esc |
 | 5 · Outer Arc | An arc grows out of the slice showing its parts | Click it again, click another channel, or Esc |
@@ -73,6 +73,10 @@ The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px p
 - **Type:** Source Sans 3 throughout. The page header follows the CORE UI component pages: a 40px bold title and a 24px light lede.
 - **Motion:** `$easingStandard` (cubic-bezier(0.4, 0, 0.2, 1)), with durations of 100, 200, 300 and 400ms.
 - **Components:** Data Viz Card, Data Viz Legend, Modal, Tab, Select, Breadcrumb (secondary style, shown only below the top level, with the active level as a label), Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table and Empty State. The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
+
+### Hover
+
+Like CORE UI's radial, the slice under the pointer turns a very light shade of its colour (CORE UI uses 20% opacity; here it's 20% of the colour mixed with the card colour, so it also works in the dark theme). Nothing grows, moves or greys out on hover.
 
 ### Proposed extension
 

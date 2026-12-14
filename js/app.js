@@ -218,17 +218,17 @@
   // Split option: which channel is split by hovering it (kept a moment after the pointer leaves)
   let splitHoverId = null, splitTimer = 0;
 
-  // Which channel is "in focus" right now (hover wins over the open one)
+  // Which channel is "in focus": only one you clicked open. Hover never greys anything out
+  // (like CORE UI's radial, hover just turns the slice you're on a light shade).
   function focusGroup() {
-    if (state.hover) return top(node(state.hover));
-    if (state.drilled && state.option !== "zoom") return top(node(state.drilled));
+    if (state.drilled && state.option !== "zoom" && state.option !== "popover") return top(node(state.drilled));
     return null;
   }
 
   // ---------------------------------------------------------------- per-option target layouts
   function layout() {
     const D = node(state.drilled), P = node(state.prevDrilled);
-    const H = state.hover, HN = node(H), G = focusGroup();
+    const H = state.hover, G = focusGroup();
     const grey = (a) => { a.col = rgb("--dv-muted"); a.hatch = false; return a; };
     const dim = (a) => { if (G && top(a.data) !== G) grey(a); return a; };
     // Like CORE UI's radial: the slice you're on turns a very light shade of its colour (their 20% opacity),
@@ -241,7 +241,7 @@
     switch (state.option) {
       case "zoom": {
         const items = levelItems(D), ang = levelAngles(D);
-        items.forEach((n) => { const a = lift(arc(n, ang[n.id], RING)); if (HN && H !== n.id && items.includes(HN)) grey(a); arcs.push(a); });
+        items.forEach((n) => arcs.push(lift(arc(n, ang[n.id], RING))));
         const parentId = (n) => (n && n.parent ? n.parent.id : null);
         const collapse = (list, pivot, k) => { const i = list.findIndex((n) => n.id === k), pi = list.indexOf(pivot); const e = i < pi ? START : START + TAU; return { a0: e, a1: e, op: 0 }; };
         if (D && parentId(D) === (P ? P.id : null) && P !== D) {
@@ -264,8 +264,6 @@
         state.data.channels.forEach((c) => {
           const a = arc(c, ang[c.id], RING);
           if (D === c) light(a);
-          else if (D) grey(a);
-          if (!D) dim(a);
           arcs.push(lift(a));
         });
         dur = MS.fast;
@@ -274,7 +272,7 @@
       case "sunburst": {
         // one ring per level, all on screen
         const ang = globalAngles(), R = rings(maxDepth() + 1, maxDepth() >= 2 ? 44 : 56, 100);
-        state.data.nodes.forEach((n) => { const a = dim(arc(n, ang[n.id], R[n.depth])); if (H === n.id) a.r1 += 3; arcs.push(a); });
+        state.data.nodes.forEach((n) => { arcs.push(lift(dim(arc(n, ang[n.id], R[n.depth])))); });
         arcs.sort((x, y) => x.data.depth - y.data.depth);
         dur = MS.fast;
         break;
@@ -477,9 +475,9 @@
       const n = node(b.dataset.key), inG = G && top(n) === G, isHover = state.hover === b.dataset.key;
       if (state.option === "zoom") {
         b.classList.toggle("is-active", isHover);
-        b.classList.toggle("is-dim", !!(state.hover && !isHover && node(state.hover) && siblings(node(state.hover)).includes(n)));
+        b.classList.toggle("is-dim", false);
       } else if (state.option === "sunburst") {
-        // only the row you're on gets the highlight; the rest of its channel stays in colour, other channels grey
+        // only the row you are on gets the highlight; nothing greys out on hover
         b.classList.toggle("is-active", state.hover ? isHover : state.drilled === b.dataset.key);
         b.classList.toggle("is-dim", !!(G && !inG));
       } else {
