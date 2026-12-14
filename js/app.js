@@ -60,7 +60,7 @@
 
   // Final design: how it works, what I like, things to consider, and next steps
   const FINAL = {
-    "how": "Clicking a channel grows its slice into the full ring, split into its parts. A thin track inside the ring always shows the whole total, with the open channel lit up in its real place. The centre names the open channel, its spend, its share of the level above and its share of the total; pointing at a legend row shows that row there instead. Every percentage in the legend is out of the total, so it reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
+    "how": "Clicking a channel grows its slice into the full ring, split into its parts. A thin track inside the ring always shows the whole total, with the open channel lit up in its real place. The centre names the open channel, its spend, its share of the level above and its share of the total; pointing at a slice or a legend row shows it there instead. Every percentage in the legend is out of the total, so it reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
     "like": "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.",
     "consider": [
       "The track only shows the level directly above. Further up, the legend's open rows show the path.",
@@ -546,8 +546,8 @@
   function centreNode() {
     if (state.option === "popover") return null;
     if (state.option === "sunburst" && state.hover) return node(state.hover);
-    // Zoom with Context: pointing at a legend row shows that row in the centre, in place of a tooltip
-    if (state.option === "context" && state.hover && hoverFromLegend) return node(state.hover);
+    // Zoom with Context: pointing at a slice or a legend row shows it in the centre (slices keep their tooltip too)
+    if (state.option === "context" && state.hover) return node(state.hover);
     if (state.drilled) return node(state.drilled);
     if (state.option === "split" && splitHoverId) return node(splitHoverId);
     return null;
@@ -912,6 +912,8 @@
   // The sunburst has no tooltip; there the centre already shows the slice you clicked.
   function reject(key, msg) {
     if (state.option === "sunburst") return;
+    // Zoom with Context: a channel that's only on the track (Search, while Email is open) shows it there
+    if (!engine.cur.has(key) && engine.cur.has(TRACK_KEY + key)) key = TRACK_KEY + key;
     showTip(key, msg, true);
   }
 
