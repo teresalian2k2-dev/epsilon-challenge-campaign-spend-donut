@@ -23,7 +23,7 @@ The page is laid out like a CORE UI component page: a demo with the cards on the
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
   - **Beyond the Sample:** Multi-level, Single child and Many small channels. Any of them can be turned on together. Multi-level and Many small go beyond the brief, to check the card holds up with deeper and bigger data. Display and Search (no breakdown, from the brief) are always in the data, so they have no checkbox.
   - **Direction:** Horizontal (legend on the right, for a wide slot) or Vertical (legend below, for a narrow slot).
-  - **Modifiers:** Reduced motion shortens every animation to a fade; Chart info shows CORE UI's optional Chart Info badge (off by default).
+  - **Modifiers › Chart info:** shows CORE UI's optional Chart Info badge (off by default).
 
 The URL updates as you click, so any state can be shared as a link, for example `#cases=multi,many&theme=dark`.
 
@@ -92,7 +92,7 @@ The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px p
 - Focus uses CORE UI's focus style: a 2px ring with a 4px halo.
 - Icon-only buttons (▦, ↺, and × in the modal) have an aria-label and a CORE UI tooltip on hover and focus.
 - The centre value is announced when it changes.
-- Animations respect the system reduced-motion setting, as well as the toggle on the page.
+- Animations respect the system reduced-motion setting: with it on, every animation shortens to a fade.
 
 ## CORE UI in this prototype
 

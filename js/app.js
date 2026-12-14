@@ -1054,9 +1054,7 @@
     history.replaceState(null, "", "#" + [settings.status !== "ok" && "status=" + settings.status, on.length && "cases=" + on.join(","), settings.narrow && "direction=vertical", Object.entries(ACTIONS).some(([k, a]) => settings.actions[k] !== a.on) && "actions=" + Object.keys(ACTIONS).filter((k) => settings.actions[k]).join(","), settings.theme === "dark" && "theme=dark"].filter(Boolean).join("&"));
   };
 
-  const rm = document.getElementById("reduced-motion");
-  rm.checked = settings.reduced;
-  rm.onchange = () => { settings.reduced = rm.checked; document.body.classList.toggle("reduced", settings.reduced); };
+  // reduced motion follows the system setting
   document.body.classList.toggle("reduced", settings.reduced);
 
   // ---------------------------------------------------------------- theme (CORE UI Select)
