@@ -36,6 +36,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 **The idea**
 
 - Clicking a channel grows it into the full ring, split into its parts.
+- A caret in the legend marks the channels that open, and turns down once one is open.
 - Once a channel is open, a thin inner track shows the level you came from, with that channel lit.
 - Click the lit slice on the track, or press Esc, to go back.
 
