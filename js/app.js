@@ -554,7 +554,6 @@
   }
 
   let centreAnim = 0, centreShown = null;
-  let centreMsg = null, centreMsgTimer = 0; // Zoom with Context: "No further breakdown available", shown in the centre
   function renderCentre() {
     const box = card.querySelector(".centre"); if (!box) return;
     const D = centreNode(), T = total();
@@ -572,8 +571,7 @@
     // a channel's level above is the total, so it gets the one line
     const of = box.querySelector(".centre-of");
     of.innerHTML = state.option === "context" && D
-      ? (D.parent ? `<span>${pct(D.value, D.parent.value)} of ${D.parent.name}</span>` : "") + `<span>${pct(D.value, total())} of Total</span>`
-        + (centreMsg && centreMsg.id === D.id ? `<span class="centre-msg">${centreMsg.msg}</span>` : "") : "";
+      ? (D.parent ? `<span>${pct(D.value, D.parent.value)} of ${D.parent.name}</span>` : "") + `<span>${pct(D.value, total())} of Total</span>` : "";
     // count the number between values (motion explains the change)
     const el = box.querySelector(".centre-value"), from = centreShown == null ? value : centreShown, t0 = performance.now(), dur = state.reduced ? 0 : MS.medium;
     cancelAnimationFrame(centreAnim);
@@ -914,14 +912,8 @@
   // The sunburst has no tooltip; there the centre already shows the slice you clicked.
   function reject(key, msg) {
     if (state.option === "sunburst") return;
-    if (state.option === "context") {
-      // no tooltip: the message shows under the numbers in the centre for a moment
-      clearTimeout(centreMsgTimer); centreMsg = { id: node(key).id, msg };
-      if (state.hover !== key) { state.hover = key; renderArcs(MS.superFast); }
-      renderCentre();
-      centreMsgTimer = setTimeout(() => { centreMsg = null; renderCentre(); }, 1800);
-      return;
-    }
+    // Zoom with Context: no message; a row with no caret already shows there's nothing to open
+    if (state.option === "context") return;
     // Zoom with Context: a channel that's only on the track (Search, while Email is open) shows it there
     if (!engine.cur.has(key) && engine.cur.has(TRACK_KEY + key)) key = TRACK_KEY + key;
     showTip(key, msg, true);
