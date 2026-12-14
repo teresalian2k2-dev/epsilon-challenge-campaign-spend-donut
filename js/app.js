@@ -451,17 +451,14 @@
     card.classList.toggle("is-context", state.option === "context");
     card.innerHTML = `
       <div class="Core-DataViz-Card-header">
-        <div class="donut-header">
-          <h3 id="${uid}-title">Campaign Spend by Channel</h3>
-          <div class="dv-actions">
-            <button type="button" class="Core-Button Core-Button--icon dv-move-btn" aria-label="Move card" data-tooltip="Move">${ICON.drag}</button>
-            <div class="dv-more">
-              <button type="button" class="Core-Button Core-Button--icon dv-more-btn" aria-label="More actions" data-tooltip="More" aria-haspopup="menu" aria-expanded="false">${ICON.more}</button>
-              <ul class="Core-Select-panel dv-more-menu" role="menu" hidden><li class="Core-Option dv-table-btn" role="menuitem" tabindex="-1">View Data Table</li></ul>
-            </div>
-          </div>
-        </div>
+        <!-- PeopleCloud dashboard card: the move handle before the title, More (⋮) at the far right -->
+        <button type="button" class="Core-Button Core-Button--icon dv-move-btn" aria-label="Move card" data-tooltip="Move">${ICON.drag}</button>
+        <div class="donut-header"><h3 id="${uid}-title">Campaign Spend by Channel</h3></div>
         <div class="Core-DataViz-Card-info"><button type="button" class="chart-info" aria-label="About this chart">${ICON.infoFilled}</button></div>
+        <div class="dv-more">
+          <button type="button" class="Core-Button Core-Button--icon dv-more-btn" aria-label="More actions" data-tooltip="More" aria-haspopup="menu" aria-expanded="false">${ICON.more}</button>
+          <ul class="Core-Select-panel dv-more-menu" role="menu" hidden><li class="Core-Option dv-table-btn" role="menuitem" tabindex="-1">View Data Table</li></ul>
+        </div>
       </div>
       <div class="dv-content"></div>
       <div class="dv-tip" role="tooltip"></div>`;
