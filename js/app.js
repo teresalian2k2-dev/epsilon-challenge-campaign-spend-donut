@@ -27,7 +27,7 @@
     "context": {
       "idea": [
         "Clicking a channel grows it into the full ring, split into its parts.",
-        "A thin inner track always shows the whole total.",
+        "Once a channel is open, a thin inner track shows the whole total, with that channel lit.",
         "Click the track or press Esc to go back."
       ],
       "works": [
