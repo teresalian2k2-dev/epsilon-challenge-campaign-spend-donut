@@ -526,28 +526,57 @@
     const D = byId(state.drilled); popKey = D.id;
     const pop = document.createElement("div");
     pop.className = "dv-pop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", `${D.name} breakdown`);
-    pop.innerHTML = `<div class="pop-head"><b>${D.name}</b><span>${money(D.value)} · ${pct(D.value, total())} of total</span>
-        <button class="icon-btn pop-close" aria-label="Close">${ICON.close}</button></div>
+    pop.innerHTML = `<div class="pop-head"><b>${D.name}</b><span>${money(D.value)} · ${pct(D.value, total())} of total</span></div>
       ${D.children.map((k, i) => `<div class="pop-row" style="animation-delay:${60 + i * 40}ms"><span class="lg-name">${k.name}</span><span class="lg-val">${money(k.value)}</span><span class="lg-pct">${pct(k.value, D.value)}</span>
         <div class="pop-bar"><i style="width:${(k.value / D.value) * 100}%;background:${k.unattributed ? "repeating-linear-gradient(45deg,var(--dv-crystal-dark) 0 2px,var(--dv-crystal-light) 2px 4px)" : `var(${k.color})`};animation-delay:${80 + i * 40}ms"></i></div></div>`).join("")}
       ${D.children.length === 1 ? `<p class="lg-note" style="margin:6px 0 0">The only ${D.name === "Paid Social" ? "platform" : "type"} with spend.</p>` : ""}`;
     card.appendChild(pop);
     // anchor next to the slice
     requestAnimationFrame(() => placePopover(pop, D));
-    pop.querySelector(".pop-close").onclick = back;
     // keep it open while the pointer is on it, close shortly after leaving
     pop.onmouseenter = () => { popHovered = true; clearTimeout(popCloseTimer); };
     pop.onmouseleave = () => { popHovered = false; popCloseTimer = setTimeout(() => { if (!state.hover || !drillable(findKey(state.hover))) setOpen(null); }, MS.medium); };
   }
-  function placePopover(pop, D) {
-    {
-      const p = arcPoint(D.id) || { x: 200, y: 80, m: 0 };
-      const w = pop.offsetWidth, h = pop.offsetHeight, cw = card.clientWidth, chh = card.clientHeight;
-      let x = Math.cos(p.m) >= 0 ? p.x + 4 : p.x - w - 4, y = p.y - 24;
-      x = Math.max(8, Math.min(cw - w - 8, x)); y = Math.max(8, Math.min(chh - h - 8, y));
-      pop.style.left = x + "px"; pop.style.top = y + "px";
-      pop.style.setProperty("--ox", (p.x - x) + "px"); pop.style.setProperty("--oy", (p.y - y) + "px");
+  // Place the popover next to the slice, never on top of it. Uses the slice's final (lifted) shape.
+  function sliceBox(id) {
+    const t = layout().arcs.find((a) => a.key === id) || engine.cur.get(id); const svg = engine.svg;
+    if (!t || !svg) return null;
+    const box = svg.getBoundingClientRect(), cb = card.getBoundingClientRect(), sc = box.width / 240;
+    const ox = box.left - cb.left, oy = box.top - cb.top;
+    let l = Infinity, r = -Infinity, tp = Infinity, bt = -Infinity;
+    for (let i = 0; i <= 24; i++) {
+      const ang = t.a0 + (t.a1 - t.a0) * (i / 24);
+      for (const rad of [t.r0, t.r1]) {
+        const x = ox + (C + (t.dx || 0) + Math.cos(ang) * rad) * sc, y = oy + (C + (t.dy || 0) + Math.sin(ang) * rad) * sc;
+        l = Math.min(l, x); r = Math.max(r, x); tp = Math.min(tp, y); bt = Math.max(bt, y);
+      }
     }
+    return { l, r, t: tp, b: bt, cx: (l + r) / 2, cy: (tp + bt) / 2, m: (t.a0 + t.a1) / 2 };
+  }
+  function placePopover(pop, D) {
+    const bb = sliceBox(D.id); if (!bb) return;
+    const w = pop.offsetWidth, h = pop.offsetHeight, cw = card.clientWidth, ch = card.clientHeight, G = 8;
+    const clampX = (x) => Math.max(G, Math.min(cw - w - G, x)), clampY = (y) => Math.max(G, Math.min(ch - h - G, y));
+    const sides = {
+      right: () => ({ x: bb.r + G, y: clampY(bb.cy - h / 2) }),
+      left: () => ({ x: bb.l - w - G, y: clampY(bb.cy - h / 2) }),
+      below: () => ({ x: clampX(bb.cx - w / 2), y: bb.b + G }),
+      above: () => ({ x: clampX(bb.cx - w / 2), y: bb.t - h - G }),
+    };
+    // try the side the slice points to first
+    const cx = Math.cos(bb.m), cy = Math.sin(bb.m);
+    const h1 = cx >= 0 ? "right" : "left", h2 = cx >= 0 ? "left" : "right", v1 = cy >= 0 ? "below" : "above", v2 = cy >= 0 ? "above" : "below";
+    const order = Math.abs(cx) >= Math.abs(cy) ? [h1, v1, v2, h2] : [v1, h1, h2, v2];
+    // obstacles: the slice, and the legend when you're hovering from it (so the next rows stay reachable)
+    const cb = card.getBoundingClientRect(), obs = [bb];
+    const lg = card.querySelector(".dv-legend");
+    if (hoverFromLegend && lg) { const r = lg.getBoundingClientRect(); obs.push({ l: r.left - cb.left, r: r.right - cb.left, t: r.top - cb.top, b: r.bottom - cb.top }); }
+    const overlaps = (p) => obs.some((o) => p.x < o.r && p.x + w > o.l && p.y < o.b && p.y + h > o.t);
+    const inside = (p) => p.x >= G - 0.5 && p.y >= G - 0.5 && p.x + w <= cw - G + 0.5 && p.y + h <= ch - G + 0.5;
+    const cands = order.map((k) => sides[k]());
+    const pick = cands.find((p) => !overlaps(p) && inside(p)) || cands.find((p) => !overlaps(p));
+    pop.style.left = pick.x + "px"; pop.style.top = pick.y + "px";
+    pop.style.setProperty("--ox", (bb.cx - pick.x) + "px"); pop.style.setProperty("--oy", (bb.cy - pick.y) + "px");
   }
   function closePopover(instant) {
     const pop = card.querySelector(".dv-pop"); popKey = null; popHovered = false;
@@ -571,9 +600,10 @@
   // ---------------------------------------------------------------- interactions
   // Popover option: hovering a channel that has a breakdown opens its popover (no click needed).
   let popCloseTimer = 0, popHovered = false, suppressKey = null; // suppressKey: closed with Esc, stays closed until you move on
+  let hoverFromLegend = false;
   function setHover(key, anchorEl) {
     if (state.hover === key) return;
-    state.hover = key;
+    state.hover = key; hoverFromLegend = !!anchorEl;
     if (state.option === "popover") {
       const n = key ? findKey(key) : null;
       clearTimeout(popCloseTimer);
