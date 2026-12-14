@@ -18,8 +18,8 @@ I looked at PeopleCloud's product pages to understand where the card lives: a de
 
 The page is laid out like a CORE UI component page: a demo with the cards on the left and the controls on the right.
 
-- **Theme** (the select above the demo) switches the cards and controls between CORE UI's Light and Dark themes. Chart colours fade to the dark data-viz sequence.
-- **Designs:** all six are on one page, each in its own box, followed by a card saying how it works, what I like about it and things to consider.
+- **Theme** (the first control) switches the cards and controls between CORE UI's Light and Dark themes. Chart colours fade to the dark data-viz sequence.
+- **Designs:** all six are on one page, each in one panel: the card, then notes on how it works, its strengths, things to consider and what I'd explore with more time. Below them, a comparison of a tooltip and the centre text.
 - **Controls** apply to every card on the page, and stay in view on the right as you scroll.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
