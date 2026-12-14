@@ -692,8 +692,6 @@
       state.narrow = id === "narrow"; card.classList.toggle("is-narrow", state.narrow); saveHash(); legendSig = ""; renderAll(true); focusSeg("width-group", id);
       setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, byId(state.drilled)); }, MS.medium + 20);
     });
-    const o = OPTIONS[state.option];
-    document.getElementById("option-notes").innerHTML = `<p><span class="label">How it works.</span> ${o.how}</p><p><span class="label">Getting back.</span> ${o.back}</p><p><span class="label">Why try it.</span> ${o.why}</p>`;
     document.getElementById("case-notes").innerHTML = `<p>${CASES[state.caseId].note}</p>`;
   }
   const focusSeg = (group, id) => { const b = document.querySelector(`#${group} [data-id="${id}"]`); if (b) b.focus(); };
