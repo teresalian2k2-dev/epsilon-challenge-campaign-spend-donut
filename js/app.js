@@ -38,7 +38,7 @@
       ],
       "consider": [
         "The track shows where you are in the total, not the path there.",
-        "Deep down, the lit slice on the track gets very thin."
+        "Deep down, the lit slice on the track gets very thin, so anyone who misses the legend's carets can lose track of where they are."
       ],
       "explore": [
         "Test with people three or four levels deep.",
