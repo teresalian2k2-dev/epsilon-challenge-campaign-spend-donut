@@ -648,7 +648,6 @@
     return null;
   }
 
-  let centreAnim = 0, centreShown = null;
   function renderCentre() {
     const box = card.querySelector(".centre"); if (!box) return;
     const D = centreNode(), T = total();
@@ -667,11 +666,8 @@
     const of = box.querySelector(".centre-of");
     of.innerHTML = state.option === "context" && D
       ? (D.parent ? `<span>${pct(D.value, D.parent.value)} of ${D.parent.name}</span>` : "") + `<span>${pct(D.value, total())} of Total</span>` : "";
-    // count the number between values (motion explains the change)
-    const el = box.querySelector(".centre-value"), from = centreShown == null ? value : centreShown, t0 = performance.now(), dur = state.reduced ? 0 : MS.medium;
-    cancelAnimationFrame(centreAnim);
-    const tick = (now) => { const t = dur ? Math.min(1, (now - t0) / dur) : 1, v = from + (value - from) * easeStandard(t); el.textContent = money(Math.round(v)); centreShown = v; if (t < 1) centreAnim = requestAnimationFrame(tick); else centreShown = value; };
-    centreAnim = requestAnimationFrame(tick);
+    // the number changes straight away, with no count-up
+    box.querySelector(".centre-value").textContent = money(value);
   }
 
   function legendRows() {
@@ -1028,7 +1024,7 @@
       card.classList.toggle("is-narrow", settings.narrow); legendSig = ""; renderAll(true);
       setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, MS.medium + 20);
     },
-    destroy() { ac.abort(); clearTimeout(loadTimer); cancelAnimationFrame(engine.raf); cancelAnimationFrame(centreAnim); clearTimeout(popCloseTimer); clearTimeout(sunTimer); clearTimeout(tipTimer); clearTimeout(leaveTimer); closeTable(); },
+    destroy() { ac.abort(); clearTimeout(loadTimer); cancelAnimationFrame(engine.raf); clearTimeout(popCloseTimer); clearTimeout(sunTimer); clearTimeout(tipTimer); clearTimeout(leaveTimer); closeTable(); },
   };
   ["pointerenter", "focusin"].forEach((ev) => card.addEventListener(ev, () => (activeCard = api)));
   renderCard();
