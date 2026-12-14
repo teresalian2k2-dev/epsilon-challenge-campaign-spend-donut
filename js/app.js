@@ -13,7 +13,7 @@
   // ---------------------------------------------------------------- options + edge cases
   const OPTIONS = {
     context: { label: "Zoom with Context" },
-    zoom: { label: "Zoom in Place" },
+    zoom: { label: "Breadcrumbs" },
     sunburst: { label: "Sunburst" },
     popover: { label: "Popover" },
     split: { label: "Split the Slice" },
@@ -499,7 +499,7 @@
     : `<span class="Core-PageHeader-navigationEnd" aria-current="page">${n.name}</span>`).join("")}</nav>`;
   function renderPath() {
     const el = card.querySelector(".dv-path"); if (!el) return;
-    // Zoom in Place only: in Zoom with Context the track inside the ring is the way back
+    // Breadcrumbs only: in Zoom with Context the track inside the ring is the way back
     const shown = state.option === "zoom";
     el.style.display = shown ? "" : "none";
     const D = node(state.drilled);
