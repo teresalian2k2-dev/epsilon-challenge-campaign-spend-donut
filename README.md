@@ -8,12 +8,15 @@ This prototype compares five ways to drill down, each tested against the same ed
 
 ## How to use it
 
-- **Interaction** switches between the five ideas.
-- **Edge case** swaps the data so you can see how each idea copes.
-- **Card width** shows the card in a wide slot (legend on the right) and a narrow slot (legend below).
-- **Reduced motion** shortens every animation to a fade.
+- **Interaction** (top) switches between the five ideas.
+- **Controls** (right) set up the card:
+  - **Data State:** Loaded, Loading, Empty or Error.
+  - **Edge Cases:** can be combined. Channels without a breakdown (Display and Search, from the brief) are always on.
+  - **Scalability Checks:** go beyond the brief to test bigger, deeper data. Multi-level and Many small channels can be turned on together, and with the edge cases.
+  - **Card Width:** a wide slot (legend on the right) or a narrow slot (legend below).
+  - **Reduced motion:** shortens every animation to a fade.
 
-The URL updates as you click, so any state can be shared as a link, for example `#option=arc&case=unattributed`.
+The URL updates as you click, so any state can be shared as a link, for example `#option=sunburst&cases=multi,many`.
 
 ## The five interactions
 
@@ -33,7 +36,7 @@ Display and Search have no breakdown. All five ideas handle them the same way:
 - Hovering one says "No breakdown for this channel".
 - Clicking one gives the slice a short shake and shows the same message, so the click isn't ignored.
 
-## Edge cases
+## Edge cases and scalability checks
 
 | Case | What happens |
 |---|---|

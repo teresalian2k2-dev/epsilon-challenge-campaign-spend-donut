@@ -18,35 +18,33 @@
     arc: { label: "5 · Outer arc" },
   };
 
-  const CASES = {
-    default: { label: "Default", note: "Display and Search have no breakdown. They have no › in the legend, and clicking them gives a short shake and a message instead of doing nothing." },
-    multi: { label: "Multi-level", note: "Some breakdowns have their own breakdown: Email › Promotions › Black Friday, and Paid Social › Meta › Instagram. Each option goes a level deeper the same way it went the first time." },
-    single: { label: "Single child", note: "Paid Social only has one platform. It still opens, and says so, so a full ring doesn't look broken." },
-    unattributed: { label: "Unattributed", note: "Only $58K of Email's $70K is tagged to a type. The rest shows as Unattributed, one of Email's parts like any other, instead of stretching the tagged parts to 100%." },
-    many: { label: "Many small", note: "Four tiny channels are grouped into Other, so they stay clickable. Other opens like any channel." },
-    empty: { label: "Empty", note: "No spend in the period. The card keeps its place and says why, using CORE UI's empty chart state." },
-    loading: { label: "Loading", note: "The ring and legend keep their shape while data loads, so the dashboard doesn't jump." },
-    error: { label: "Error", note: "Data couldn't load. The card explains and offers a retry." },
+  const STATUSES = { ok: "Loaded", loading: "Loading", empty: "Empty", error: "Error" };
+  // Combinable data flags. "brief" ones answer the design brief; "scale" ones go beyond it.
+  const FLAGS = {
+    single: { group: "edge", label: "Single child", hint: "Paid Social has only one platform. It still opens, and says so." },
+    unattributed: { group: "edge", label: "Unattributed spend", hint: "Part of Email isn't tagged to a type. It shows as its own part instead of stretching the rest to 100%." },
+    multi: { group: "scale", label: "Multi-level", hint: "Breakdowns with their own breakdown, e.g. Email › Promotions › Black Friday." },
+    many: { group: "scale", label: "Many small channels", hint: "Tiny channels are grouped into Other, which opens like any channel." },
   };
 
   // Like the CORE UI sunburst: every child is the same lighter tint of its parent's colour, split by white gaps.
   const childTint = (parentColour) => `color-mix(in srgb, ${parentColour} 55%, var(--coreui-card-primary-background))`;
 
   // node spec: [name, value, children?, unattributed?]
-  function makeData(caseId) {
-    if (caseId === "empty") return { status: "empty", channels: [], nodes: new Map() };
-    if (caseId === "loading") return { status: "loading", channels: [], nodes: new Map() };
-    if (caseId === "error") return { status: "error", channels: [], nodes: new Map() };
-    const multi = caseId === "multi";
-    const email = caseId === "unattributed"
-      ? [["Promotions", 30], ["Newsletters", 18], ["Triggered", 10], ["Unattributed", 12, null, true]]
-      : [["Promotions", 30, multi ? [["Black Friday", 14], ["Spring sale", 10], ["Clearance", 6]] : null],
-         ["Newsletters", 22, multi ? [["Weekly digest", 14], ["Monthly roundup", 8]] : null],
+  function makeData(status, f) {
+    if (status !== "ok") return { status, channels: [], nodes: new Map() };
+    const email = f.unattributed
+      ? [["Promotions", 30, f.multi ? [["Black Friday", 14], ["Spring sale", 10], ["Clearance", 6]] : null],
+         ["Newsletters", 18, f.multi ? [["Weekly digest", 11], ["Monthly roundup", 7]] : null],
+         ["Triggered", 10], ["Unattributed", 12, null, true]]
+      : [["Promotions", 30, f.multi ? [["Black Friday", 14], ["Spring sale", 10], ["Clearance", 6]] : null],
+         ["Newsletters", 22, f.multi ? [["Weekly digest", 14], ["Monthly roundup", 8]] : null],
          ["Triggered", 18]];
-    const social = caseId === "single" ? [["Meta", 50]]
-      : [["Meta", 26, multi ? [["Facebook", 16], ["Instagram", 10]] : null], ["TikTok", 14], ["LinkedIn", 10]];
+    const social = f.single
+      ? [["Meta", 50, f.multi ? [["Facebook", 30], ["Instagram", 20]] : null]]
+      : [["Meta", 26, f.multi ? [["Facebook", 16], ["Instagram", 10]] : null], ["TikTok", 14], ["LinkedIn", 10]];
     let spec = [["Email", 70, email], ["Paid Social", 50, social], ["Display", 30], ["Search", 30], ["Direct mail", 20, [["Catalog", 12], ["Postcards", 8]]]];
-    if (caseId === "many") {
+    if (f.many) {
       spec[4] = ["Direct mail", 10, [["Catalog", 6], ["Postcards", 4]]];
       spec.push(["Other (4)", 10, [["SMS", 4], ["Podcast", 3], ["Affiliate", 2], ["Out of home", 1]]]);
     }
@@ -91,7 +89,8 @@
   const params = new URLSearchParams(location.hash.slice(1));
   const state = {
     option: OPTIONS[params.get("option")] ? params.get("option") : "zoom",
-    caseId: CASES[params.get("case")] ? params.get("case") : "default",
+    status: STATUSES[params.get("status")] ? params.get("status") : "ok",
+    flags: Object.fromEntries(Object.keys(FLAGS).map((k) => [k, (params.get("cases") || "").split(",").includes(k)])),
     narrow: params.get("width") === "narrow",
     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
     data: null,
@@ -358,7 +357,7 @@
         <div class="Core-Graphic-Message-Paragraph">Something went wrong getting this data. Your campaigns aren't affected.</div>
         <button class="Core-Button" id="retry">Try Again</button></div>`;
       engine.svg = null;
-      box.querySelector("#retry").onclick = () => { state.data = makeData("loading"); renderContent(); setTimeout(() => { state.data = makeData("default"); renderContent(); }, 900); };
+      box.querySelector("#retry").onclick = () => { setStatus("loading"); setTimeout(() => setStatus("ok"), 900); };
       return;
     }
     if (state.table) { renderTable(box); engine.svg = null; return; }
@@ -435,7 +434,7 @@
   function renderLegend(force) {
     const box = card.querySelector(".dv-legend"); if (!box) return;
     const { head, rows } = legendRows();
-    const sig = state.option + "|" + state.drilled + "|" + state.caseId + "|" + state.narrow;
+    const sig = state.option + "|" + state.drilled + "|" + JSON.stringify(state.flags) + "|" + state.narrow;
     if (sig !== legendSig || force) {
       const changedLevel = legendSig.split("|")[1] !== String(state.drilled) && state.option === "zoom";
       legendSig = sig;
@@ -771,23 +770,49 @@
   }
 
   const resetState = () => { state.drilled = null; state.prevDrilled = null; state.hover = null; splitHoverId = null; legendSig = ""; };
+  const reload = () => { state.data = makeData(state.status, state.flags); resetState(); state.table = false; openRows.clear(); saveHash(); renderContent(); syncPanel(); };
+  function setStatus(id) { state.status = id; reload(); }
+
+  // Control panel: built once, then kept in sync
+  function buildPanel() {
+    const item = (id, label, hint, extra = "") => `<label class="Core-CheckboxItem" data-item="${id}"><input type="checkbox" id="flag-${id}" ${extra}><span class="Core-Checkbox-box" aria-hidden="true"></span><span>${label}</span><span class="Core-CheckboxItem-hint" id="hint-${id}">${hint}</span></label>`;
+    // Display and Search come from the brief, so they're always on
+    document.getElementById("edge-group").insertAdjacentHTML("beforeend",
+      item("nobreakdown", "Channels without a breakdown", "Display and Search (from the brief). Always on: no ›, and a click explains instead of doing nothing.", "checked disabled") +
+      Object.entries(FLAGS).filter(([, f]) => f.group === "edge").map(([k, f]) => item(k, f.label, f.hint)).join(""));
+    document.getElementById("scale-group").insertAdjacentHTML("beforeend",
+      Object.entries(FLAGS).filter(([, f]) => f.group === "scale").map(([k, f]) => item(k, f.label, f.hint)).join(""));
+    document.querySelector('[data-item="nobreakdown"]').classList.add("is-disabled");
+    document.querySelectorAll('[id^="flag-"]').forEach((inp) => {
+      const k = inp.id.slice(5); if (!FLAGS[k]) return;
+      inp.setAttribute("aria-describedby", "hint-" + k);
+      inp.onchange = () => { state.flags[k] = inp.checked; reload(); };
+    });
+  }
+
   function syncPanel() {
     segmented(document.getElementById("option-group"), Object.entries(OPTIONS).map(([k, o]) => [k, o.label]), state.option, (id) => {
       state.option = id; resetState();
       saveHash(); renderContent(); focusSeg("option-group", id);
     });
-    segmented(document.getElementById("case-group"), Object.entries(CASES).map(([k, c]) => [k, c.label]), state.caseId, (id) => {
-      state.caseId = id; state.data = makeData(id); resetState(); state.table = false; openRows.clear();
-      saveHash(); renderContent(); syncPanel(); focusSeg("case-group", id);
-    });
+    segmented(document.getElementById("status-group"), Object.entries(STATUSES), state.status, (id) => { setStatus(id); focusSeg("status-group", id); });
     segmented(document.getElementById("width-group"), [["wide", "Wide"], ["narrow", "Narrow"]], state.narrow ? "narrow" : "wide", (id) => {
       state.narrow = id === "narrow"; card.classList.toggle("is-narrow", state.narrow); saveHash(); legendSig = ""; renderAll(true); focusSeg("width-group", id);
       setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, MS.medium + 20);
     });
-    document.getElementById("case-notes").innerHTML = `<p>${CASES[state.caseId].note}</p>`;
+    // data flags only apply when there's data to show
+    const live = state.status === "ok";
+    Object.keys(FLAGS).forEach((k) => {
+      const inp = document.getElementById("flag-" + k); if (!inp) return;
+      inp.checked = state.flags[k]; inp.disabled = !live;
+      inp.closest(".Core-CheckboxItem").classList.toggle("is-disabled", !live);
+    });
   }
   const focusSeg = (group, id) => { const b = document.querySelector(`#${group} [data-id="${id}"]`); if (b) b.focus(); };
-  const saveHash = () => history.replaceState(null, "", `#option=${state.option}&case=${state.caseId}${state.narrow ? "&width=narrow" : ""}`);
+  const saveHash = () => {
+    const on = Object.keys(FLAGS).filter((k) => state.flags[k]);
+    history.replaceState(null, "", `#option=${state.option}${state.status !== "ok" ? "&status=" + state.status : ""}${on.length ? "&cases=" + on.join(",") : ""}${state.narrow ? "&width=narrow" : ""}`);
+  };
 
   const rm = document.getElementById("reduced-motion");
   rm.checked = state.reduced;
@@ -796,7 +821,8 @@
 
   // ---------------------------------------------------------------- start
   function start() {
-    state.data = makeData(state.caseId);
+    state.data = makeData(state.status, state.flags);
+    buildPanel();
     renderCard();
     syncPanel();
   }

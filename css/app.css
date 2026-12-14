@@ -31,21 +31,47 @@ h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; mar
 
 .page-head { padding: 32px 40px 24px; }
 
-.topbar {
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap;
-  padding: 0 40px 24px;
-}
-.topbar-tools { display: flex; align-items: flex-end; gap: 24px; }
+.topbar { padding: 0 40px 24px; }
 
 .layout {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 32px;
   padding: 0 40px 48px;
   align-items: start;
 }
 .stage { display: grid; gap: 16px; }
-@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+/* Control panel: one CORE UI card */
+.controls {
+  display: grid; gap: 20px;
+  background: var(--coreui-card-primary-background);
+  border: 1px solid var(--coreui-card-primary-border);
+  border-radius: var(--radius);
+  padding: 16px 24px 24px;
+  position: sticky; top: 24px;
+}
+.controls h2 { font-size: 18px; font-weight: 700; margin: 0; }
+.controls-divider { border: 0; border-top: 1px solid var(--coreui-divider-primary); margin: 0; }
+.controls .Core-SegmentedGroup-content { width: 100%; }
+.controls .Core-SegmentedGroup-label { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.controls .Core-Segmented-Button { flex: 1; }
+
+/* CORE UI checkbox group: Title Case group label, sentence case items, optional hint text */
+.Core-CheckboxGroup { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 10px; }
+.Core-CheckboxGroup-label { padding: 0; margin-bottom: 2px; font-size: 14px; font-weight: 600; color: var(--coreui-input-text); }
+.Core-CheckboxGroup-hint { margin: -6px 0 2px; font-size: 12px; color: var(--coreui-component-secondary-text); }
+.Core-CheckboxItem { display: grid; grid-template-columns: 16px 1fr; column-gap: 8px; align-items: start; cursor: pointer; font-size: 14px; }
+.Core-CheckboxItem input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.Core-CheckboxItem .Core-Checkbox-box { margin-top: 2px; }
+.Core-CheckboxItem-hint { grid-column: 2; font-size: 12px; color: var(--coreui-component-secondary-text); line-height: 1.35; }
+.Core-CheckboxItem input:checked + .Core-Checkbox-box { background: var(--coreui-input--selected); box-shadow: none; }
+.Core-CheckboxItem input:checked + .Core-Checkbox-box::after { content: ""; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px; border: solid var(--coreui-component-selected-text); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.Core-CheckboxItem input:focus-visible + .Core-Checkbox-box { outline: 3px solid var(--coreui-focus-primary-outline); }
+.Core-CheckboxItem.is-disabled { cursor: not-allowed; color: var(--coreui-component-text--disabled); }
+.Core-CheckboxItem.is-disabled input:checked + .Core-Checkbox-box { background: var(--coreui-component-element--disabled); }
+.Core-CheckboxItem.is-disabled input:not(:checked) + .Core-Checkbox-box { background: var(--coreui-component-background--disabled); box-shadow: 0 0 0 1px var(--coreui-component-border--disabled); }
+@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .controls { position: static; } }
 
 /* The dashboard canvas the card sits on */
 .stage-canvas {
