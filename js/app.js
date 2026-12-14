@@ -36,7 +36,7 @@
       how: "The clicked slice grows into the whole ring and its parts split out. A breadcrumb above the chart goes back.",
       like: "It's the simplest to understand. Every level gets the full ring, and the breadcrumb is a pattern people already know.",
       use: "Deep hierarchies where the detail at each level matters more than how it compares to the rest, like browsing folders.",
-      why: "Once you open a channel, the rest of the chart disappears, so you lose the sense of scale.",
+      why: "Once you open a channel, the rest of the chart disappears, so you lose the sense of scale. A breadcrumb is also page navigation in CORE UI, so inside a card on a dashboard it looks like it would take you to another page, not move the chart.",
     },
     popover: {
       how: "Hovering a channel opens a popover beside it, with its parts as bars.",
