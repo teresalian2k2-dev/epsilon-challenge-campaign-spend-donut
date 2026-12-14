@@ -99,7 +99,6 @@
     prevDrilled: null,
     hover: null,       // id under the pointer or keyboard focus
     table: false,
-    menu: false,
   };
 
   const card = document.getElementById("card");
@@ -311,7 +310,9 @@
   // ---------------------------------------------------------------- card markup
   const ICON = {
     infoFilled: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--coreui-status-info-fill)"/><rect x="7.1" y="7" width="1.8" height="4.6" rx=".6" fill="var(--coreui-status-info-icon-background)"/><circle cx="8" cy="4.9" r="1.05" fill="var(--coreui-status-info-icon-background)"/></svg>',
-    kebab: '<svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg>',
+    // CORE UI icons: table (the data viz card's "View data table") and close (modal)
+    table: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3.3v17.3c0 1.3 1.1 2.3 2.3 2.3h17.3c1.3 0 2.3-1.1 2.3-2.3V3.3c0-1.3-1.1-2.3-2.3-2.3H3.3C2 1 1 2.1 1 3.3ZM3.3 3.2h7.6v4.4H3.2V3.3l.1-.1ZM10.9 14.2H3.2V9.8h7.7v4.4ZM13.1 9.8h7.7v4.4h-7.7V9.8ZM3.2 20.7v-4.3h7.7v4.4H3.3l-.1-.1ZM20.7 20.8h-7.6v-4.4h7.7v4.3l-.1.1ZM20.7 3.2l.1.1v4.3h-7.7V3.2h7.6Z"/></svg>',
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.07 4.93a1 1 0 0 0-1.41 0L12 10.59 6.34 4.93a1 1 0 0 0-1.41 1.41L10.59 12l-5.66 5.66a1 1 0 1 0 1.41 1.41L12 13.41l5.66 5.66a1 1 0 0 0 1.41-1.41L13.41 12l5.66-5.66a1 1 0 0 0 0-1.41Z"/></svg>',
     chev: '<svg class="lg-chev" viewBox="0 0 12 12"><path d="M4.3 2.3 8 6l-3.7 3.7-1-1L6 6 3.3 3.3l1-1Z"/></svg>',
     plus: '<svg viewBox="0 0 12 12"><path d="M5.25 1h1.5v4.25H11v1.5H6.75V11h-1.5V6.75H1v-1.5h4.25V1Z"/></svg>',
     minus: '<svg viewBox="0 0 12 12"><path d="M1 5.25h10v1.5H1z"/></svg>',
@@ -321,14 +322,12 @@
   function renderCard() {
     card.classList.toggle("is-narrow", state.narrow);
     card.innerHTML = `
-      <div class="dv-head">
-        <div class="dv-title">
+      <div class="Core-DataViz-Card-header">
+        <div class="donut-header">
           <h3 id="card-title">Campaign Spend</h3>
+          <button type="button" class="Core-Button Core-Button--icon" id="table-btn" aria-label="View data table" data-tooltip="View Data Table" aria-haspopup="dialog">${ICON.table}</button>
         </div>
-        <div class="dv-actions">
-          <button class="Core-Button Core-Button--icon" id="menu-btn" aria-label="More Actions" data-tooltip="More Actions" aria-haspopup="menu" aria-expanded="false">${ICON.kebab}</button>
-          <button class="chart-info" id="info-btn" aria-label="About this chart">${ICON.infoFilled}</button>
-        </div>
+        <div class="Core-DataViz-Card-info"><button type="button" class="chart-info" id="info-btn" aria-label="About this chart">${ICON.infoFilled}</button></div>
       </div>
       <div class="dv-content"></div>
       <div class="dv-tip" role="tooltip" id="tip"></div>`;
@@ -340,8 +339,8 @@
     const box = card.querySelector(".dv-content");
     closePopover(true);
     const d = state.data;
-    // Card actions only apply to data: hidden (not disabled) while there's none, per CORE UI Disable vs Hide
-    const mb = card.querySelector("#menu-btn"); if (mb) mb.hidden = d.status !== "ok";
+    // The table button only applies to data: hidden (not disabled) while there's none, per CORE UI Disable vs Hide
+    const tb = card.querySelector("#table-btn"); if (tb) tb.hidden = d.status !== "ok";
     if (d.status === "loading") {
       box.innerHTML = `<div class="dv-body" aria-busy="true"><div class="chart"><div class="skel-ring"></div></div>
         <div class="dv-legend"><div class="skel-rows">${[70, 55, 60, 45, 50].map((w) => `<div class="skeleton" style="width:${w}%"></div>`).join("")}</div></div></div>`;
@@ -362,7 +361,6 @@
       box.querySelector("#retry").onclick = () => { setStatus("loading"); setTimeout(() => setStatus("ok"), 900); };
       return;
     }
-    if (state.table) { renderTable(box); engine.svg = null; return; }
 
     box.innerHTML = `
       <div class="dv-path" id="path"></div>
@@ -449,11 +447,11 @@
       if (D && drillable(D) && D.children.length === 1) note = `${D.name} has only one ${kindWord(D)}, so it's 100% ${D.children[0].name}.`;
       if (D && drillable(D) && D.children.some((k) => k.unattributed)) note = `${money(D.children.find((k) => k.unattributed).value)} of ${D.name} isn't tagged to a ${kindWord(D)} yet.`;
       box.innerHTML = `
-        <ul class="lg-list ${changedLevel ? "anim-in" : ""}" role="list">
-          ${rows.map((r, i) => `<li><button class="lg-row ${r.depth ? "is-child" : ""} ${r.drillable ? "is-drillable" : ""} ${r.expanded ? "is-expanded" : ""}"
+        <ul class="Core-DataViz-Legend is-vertical lg-list ${changedLevel ? "anim-in" : ""}" role="list">
+          ${rows.map((r, i) => `<li class="Core-DataViz-Legend-item"><button type="button" class="lg-row ${r.depth ? "is-child" : ""} ${r.drillable ? "is-drillable" : ""} ${r.expanded ? "is-expanded" : ""}"
               data-key="${r.key}" style="animation-delay:${i * 30}ms;${r.depth ? `padding-left:${5 + 18 * r.depth}px` : ""}"
               aria-label="${r.n.name}, ${money(r.n.value)}, ${r.p}${r.drillable ? ", has breakdown" : ""}" ${r.drillable ? `aria-expanded="${r.expanded}"` : ""}>
-              <span class="lg-swatch" style="background:${r.n.color}"></span>
+              <span class="Core-DataViz-Legend-item-color lg-swatch" style="background-color:${r.n.color}"></span>
               <span class="lg-name">${r.n.name}</span><span class="lg-val">${money(r.n.value)}</span><span class="lg-pct">${r.p}</span>
               <span>${r.drillable ? ICON.chev : ""}</span></button></li>`).join("")}
         </ul>${note ? `<p class="lg-note">${note}</p>` : ""}`;
@@ -605,16 +603,44 @@
     pop.classList.add("is-leaving"); setTimeout(() => pop.remove(), MS.superFast);
   }
 
-  // ---------------------------------------------------------------- table view (card action)
+  // ---------------------------------------------------------------- data table (CORE UI data viz card: table button opens a Modal with a Table)
   const openRows = new Set();
-  function renderTable(box) {
+  function tableHTML() {
     const T = total();
-    const rows = (list) => list.map((n) => `<tr class="${n.depth ? "is-child" : ""}"><td style="${n.depth ? `padding-left:${8 + 24 * n.depth}px` : ""}">${drillable(n)
-        ? `<button class="tbl-toggle" data-row="${n.id}" aria-expanded="${openRows.has(n.id)}" aria-label="${openRows.has(n.id) ? "Collapse" : "Expand"} ${n.name}">${openRows.has(n.id) ? ICON.minus : ICON.plus}</button>`
-        : '<span class="tbl-spacer"></span>'}${n.name}</td><td>${money(n.value)}</td><td>${pct(n.value, T)}</td></tr>${openRows.has(n.id) && drillable(n) ? rows(n.children) : ""}`).join("");
-    box.innerHTML = `<table class="dv-table"><caption class="dv-sub" style="text-align:left;caption-side:top;padding:0 0 4px">Campaign spend by channel</caption>
-      <thead><tr><th scope="col">Channel</th><th scope="col">Spend</th><th scope="col">% of total</th></tr></thead><tbody>${rows(state.data.channels)}</tbody></table>`;
-    box.querySelectorAll(".tbl-toggle").forEach((b) => (b.onclick = () => { const id = b.dataset.row; openRows.has(id) ? openRows.delete(id) : openRows.add(id); renderTable(box); box.querySelector(`[data-row="${id}"]`).focus(); }));
+    const rows = (list) => list.map((n) => `<tr class="${n.depth ? "is-child" : ""}"><td class="Core-Table-actionColumn">${drillable(n)
+        ? `<button type="button" class="tbl-toggle" data-row="${n.id}" aria-expanded="${openRows.has(n.id)}" aria-label="${openRows.has(n.id) ? "Collapse" : "Expand"} ${n.name}" style="margin-left:${16 * n.depth}px">${openRows.has(n.id) ? ICON.minus : ICON.plus}</button>` : ""}</td>
+        <td style="${n.depth ? `padding-left:${16 + 16 * n.depth}px` : ""}">${n.name}</td><td>${money(n.value)}</td><td>${pct(n.value, T)}</td></tr>${openRows.has(n.id) && drillable(n) ? rows(n.children) : ""}`).join("");
+    return `<div class="Core-Table"><table class="has-vertical-lines"><thead><tr class="Core-Table-headerRow"><th scope="col" class="Core-Table-actionColumn"><span class="sr-only">Expand</span></th><th scope="col">Channel</th><th scope="col">Spend</th><th scope="col">% of Total</th></tr></thead><tbody>${rows(state.data.channels)}</tbody></table></div>`;
+  }
+  let modalReturn = null;
+  function openTable() {
+    closeTable();
+    modalReturn = document.activeElement;
+    const m = document.createElement("div"); m.className = "Core-Panel-content dv-modal";
+    m.innerHTML = `<div class="Core-Panel-overlay is-active"></div>
+      <div class="Core-Modal Core-Modal--width6of10 Core-Modal--heightAuto" role="dialog" aria-modal="true" aria-labelledby="tbl-title">
+        <div class="Core-Modal-title"><div class="Core-Modal-titleText" id="tbl-title">Campaign Spend</div>
+          <div class="Core-Modal-titleCloseButton"><button type="button" class="Core-Button Core-Button--icon-large" aria-label="Close" id="tbl-close">${ICON.close}</button></div></div>
+        <div class="Core-Modal-contentWrapper"><div class="Core-Modal-content">${tableHTML()}</div></div>
+      </div>`;
+    document.getElementById("demo-frame").appendChild(m); // inside the frame, so it takes the theme
+    const wire = () => m.querySelectorAll(".tbl-toggle").forEach((b) => (b.onclick = () => {
+      const id = b.dataset.row; openRows.has(id) ? openRows.delete(id) : openRows.add(id);
+      m.querySelector(".Core-Modal-content").innerHTML = tableHTML(); wire(); m.querySelector(`[data-row="${id}"]`).focus();
+    }));
+    wire();
+    m.querySelector(".Core-Panel-overlay").onclick = closeTable;
+    m.querySelector("#tbl-close").onclick = closeTable;
+    m.addEventListener("keydown", (e) => { // keep focus inside the modal
+      if (e.key !== "Tab") return;
+      const f = [...m.querySelectorAll("button")], i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); }
+    });
+    m.querySelector("#tbl-close").focus();
+  }
+  function closeTable() {
+    const m = document.querySelector(".dv-modal"); if (!m) return false;
+    m.remove(); if (modalReturn && modalReturn.isConnected) modalReturn.focus(); modalReturn = null; return true;
   }
 
   // ---------------------------------------------------------------- interactions
@@ -708,44 +734,13 @@
     const info = card.querySelector("#info-btn");
     const showInfo = () => { const tip = card.querySelector("#tip"); tip.innerHTML = `<div class="tip-body"><div class="tip-path">How campaign spend splits across channels for the selected dates. Channels with › can be opened to see what they're made of.</div></div>`; tip.classList.add("is-on"); const b = info.getBoundingClientRect(), cb = card.getBoundingClientRect(); tip.style.left = Math.max(8, b.right - cb.left - tip.offsetWidth) + "px"; tip.style.top = (b.bottom - cb.top + 6) + "px"; };
     info.onmouseenter = showInfo; info.onfocus = showInfo; info.onmouseleave = hideTip; info.onblur = hideTip;
-    const btn = card.querySelector("#menu-btn");
-    btn.onclick = (e) => { e.stopPropagation(); toggleMenu(!state.menu); };
-  }
-
-  function toggleMenu(open) {
-    state.menu = open;
-    const btn = card.querySelector("#menu-btn"); btn.setAttribute("aria-expanded", open);
-    const old = card.querySelector(".menu"); if (old) old.remove();
-    if (!open) return;
-    const m = document.createElement("div"); m.className = "menu"; m.setAttribute("role", "menu");
-    const ok = state.data.status === "ok";
-    m.innerHTML = `${ok ? `<button class="menu-item" role="menuitem" data-act="table">${state.table ? "View as chart" : "View as table"}</button>` : ""}
-      ${ok ? `<button class="menu-item" role="menuitem" data-act="csv">Download CSV</button>` : ""}
-      ${ok && state.drilled ? `<button class="menu-item" role="menuitem" data-act="reset">Reset view</button>` : ""}
-`;
-    card.appendChild(m);
-    const first = m.querySelector(".menu-item"); if (first) first.focus();
-    m.onclick = (e) => {
-      const act = e.target.dataset.act; if (!act) return;
-      toggleMenu(false);
-      if (act === "table") { state.table = !state.table; renderContent(); card.querySelector("#menu-btn").focus(); }
-      if (act === "csv") downloadCSV();
-      if (act === "reset") resetView();
-    };
-  }
-
-  function downloadCSV() {
-    const lines = [["Path", "Spend ($K)", "% of total"]], T = total();
-    state.data.nodes.forEach((n) => lines.push([lineage(n).map((x) => x.name).join(" › "), n.value, pct(n.value, T)]));
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([lines.map((l) => l.map((v) => `"${v}"`).join(",")).join("\n")], { type: "text/csv" }));
-    a.download = "campaign-spend.csv"; a.click(); URL.revokeObjectURL(a.href);
+    card.querySelector("#table-btn").onclick = openTable;
   }
 
   // Keyboard: arrows move through legend rows, Enter/Space opens, Esc goes back a level.
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (state.menu) { toggleMenu(false); card.querySelector("#menu-btn").focus(); return; }
+      if (closeTable()) return;
       if (!e.target.closest || !e.target.closest(".demo-controls, .Core-Tabs, .Core-Select")) back();
       return;
     }
@@ -757,7 +752,6 @@
   });
   document.addEventListener("click", (e) => {
     if (!e.target.isConnected) return; // the clicked element was re-rendered inside the card
-    if (state.menu && !e.target.closest(".menu")) toggleMenu(false);
     if (state.option === "popover" && state.drilled && !card.contains(e.target)) back();
   });
   window.addEventListener("resize", () => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); });
@@ -871,7 +865,7 @@
     }, MS.superFast);
   };
   const hideUiTip = () => { clearTimeout(uiTipTimer); uiTip.classList.remove("is-on"); };
-  ["pointerover", "focusin"].forEach((ev) => document.addEventListener(ev, (e) => { const t = e.target.closest && e.target.closest("[data-tooltip]"); if (t && !(t.id === "menu-btn" && state.menu)) showUiTip(t); }));
+  ["pointerover", "focusin"].forEach((ev) => document.addEventListener(ev, (e) => { const t = e.target.closest && e.target.closest("[data-tooltip]"); if (t) showUiTip(t); }));
   ["pointerout", "focusout", "click"].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest("[data-tooltip]")) hideUiTip(); }));
 
   // ---------------------------------------------------------------- start

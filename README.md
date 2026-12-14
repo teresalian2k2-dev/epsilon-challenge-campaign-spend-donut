@@ -52,14 +52,16 @@ Display and Search have no breakdown. All five ideas handle them the same way:
 
 ## Card actions
 
+The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px padding, a 24px header with the title, a **View data table** icon button and the Chart Info badge, then the chart and a vertical Data Viz Legend.
+
 - **ⓘ Chart info** (CORE UI's optional Chart Info element) explains what the chart shows.
-- **⋮ More Actions** offers View as table (an expandable table, like CORE UI's table view), Download CSV, and Reset view when something is open. It's hidden while there's no data, since none of its actions apply.
+- **▦ View data table** opens a CORE UI Modal with a CORE UI Table, as the CORE UI radial demo does. Rows with a breakdown expand with +. The button is hidden while there's no data.
 
 ## Accessibility
 
 - Every legend row is a button. Tab moves to the legend, the arrow keys move between rows, Enter opens a channel, and Esc goes back.
 - Focus uses CORE UI's focus style: a 2px ring with a 4px halo.
-- Icon-only buttons (⋮, ↺) have an aria-label and a CORE UI tooltip on hover and focus.
+- Icon-only buttons (▦, ↺, and × in the modal) have an aria-label and a CORE UI tooltip on hover and focus.
 - The centre value is announced when it changes.
 - Animations respect the system reduced-motion setting, as well as the toggle on the page.
 
@@ -70,7 +72,7 @@ Display and Search have no breakdown. All five ideas handle them the same way:
 - **Chart:** the ring is 20% of the radius, which is CORE UI radial's default `barWidth`.
 - **Type:** Source Sans 3 for the UI and Montserrat for the page title.
 - **Motion:** `$easingStandard` (cubic-bezier(0.4, 0, 0.2, 1)), with durations of 100, 200, 300 and 400ms.
-- **Components:** Tab, Select, Breadcrumb (secondary style, shown only below the top level, with the active level as a label), Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table and Empty State. The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
+- **Components:** Data Viz Card, Data Viz Legend, Modal, Tab, Select, Breadcrumb (secondary style, shown only below the top level, with the active level as a label), Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table and Empty State. The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
 
 ### Checklist for All Apps
 
