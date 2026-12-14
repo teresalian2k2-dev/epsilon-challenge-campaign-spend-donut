@@ -168,7 +168,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 /* Like CORE UI's single radial (Data Viz Portal): chart and legend each get half the card, 24px apart.
    The chart sits at the left of its half; the legend starts at the middle with compact rows.
    The open space after the chart is where the tooltip goes. */
-.dv-body { --chart: 240px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.dv-body { --chart: 200px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
 .dv-body.is-held { align-items: start; } /* sunburst: offsets set in JS so opening a channel doesn't move the chart */
 /* Sunburst: the legend can run taller than the chart (about 10 rows) and scrolls past that */
 .lg-list.is-scroll { max-height: calc(var(--chart) * 1.6); overflow-y: auto; padding: 2px; margin: -2px; }
