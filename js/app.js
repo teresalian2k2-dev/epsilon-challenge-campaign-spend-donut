@@ -180,7 +180,7 @@
   // The drill-down options show a share of the opened parent.
   const ofTotal = () => state.option === "sunburst";
   const shareOf = (n) => (n.parent && !ofTotal() ? n.parent.value : total());
-  const ofWhat = (n) => (n.parent && !ofTotal() ? n.parent.name : "total");
+  const ofWhat = (n) => (n.parent && !ofTotal() ? n.parent.name : "all channels");
   const money = (v) => "$" + (Math.round(v * 10) / 10) + "K";
   const pct = (v, of) => (of ? Math.round((v / of) * 100) : 0) + "%";
   const SUN_MAX = 4; // CORE UI: a sunburst has at most 4 levels
@@ -417,7 +417,7 @@
     const box = card.querySelector(".centre"); if (!box) return;
     const D = centreNode(), T = total();
     const value = D ? D.value : T;
-    const label = D ? (state.option === "zoom" ? `${D.name} · ${pct(D.value, shareOf(D))} of ${ofWhat(D)}`
+    const label = D ? (state.option === "zoom" ? `${D.name}\n${pct(D.value, shareOf(D))} of ${ofWhat(D)}`
       : D.name) : "All channels";
     const extra = D && state.option === "zoom" && drillable(D) && D.children.length === 1 ? `All in ${D.children[0].name}` : "";
     box.querySelector(".centre-label").textContent = label;
