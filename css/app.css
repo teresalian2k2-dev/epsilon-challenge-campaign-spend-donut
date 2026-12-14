@@ -28,7 +28,7 @@ body {
 /* Page header, laid out like a CORE UI component page: breadcrumb, 40px title, 24px light lede */
 h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 700; color: var(--coreui-component-primary-text); margin: 8px 0 16px; }
 .page-eyebrow { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--coreui-component-secondary-text); }
-.page-lede { max-width: 480px; margin: 0; font-size: 24px; line-height: 32px; font-weight: 300; color: var(--coreui-component-secondary-text); }
+.page-lede { max-width: 800px; margin: 0; font-size: 24px; line-height: 32px; font-weight: 300; color: var(--coreui-component-secondary-text); }
 .text-style-muted-1 { font-size: 14px; color: var(--coreui-component-secondary-text); margin: 0; }
 .text-style-muted-2 { font-size: 14px; font-style: italic; color: var(--coreui-component-secondary-text); margin: 0; }
 .text-style-muted-3 { font-size: 12px; color: var(--coreui-component-secondary-text); }
@@ -66,7 +66,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 }
 
 /* CORE UI Select: 36px, stepper icon, menu panel with light shadow, solid blue selected option */
-.demo-theme { position: relative; width: 200px; margin-bottom: 24px; }
+.demo-theme { position: relative; width: 100%; }
 .Core-Select-button {
   width: 100%; height: 36px; padding: 8px;
   display: flex; align-items: center; justify-content: space-between; gap: 4px;
@@ -453,8 +453,9 @@ body { --page-text: var(--coreui-component-primary-text); }
 .is-split .dv-panel { overflow: hidden; }
 .is-split .dv-box { padding: 48px 24px; }
 .is-split .dv-why { border-top: 1px solid var(--coreui-divider-primary); }
-.is-split .demo-controls { position: sticky; top: 24px; border-left: 1px solid var(--coreui-card-primary-border); }
-@media (max-width: 1000px) { .is-split .demo-controls { position: relative; top: 0; } }
+/* the controls' top lines up with the first panel, below its title (24px title + 12px gap) */
+.is-split .demo-controls { position: sticky; top: 24px; margin-top: 36px; border-left: 1px solid var(--coreui-card-primary-border); }
+@media (max-width: 1000px) { .is-split .demo-controls { position: relative; top: 0; margin-top: 0; } }
 
 /* the explanation card: CORE UI type, h4-size headings (14px bold), 14px body */
 .dv-why { padding: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; font-size: 14px; line-height: 20px; color: var(--coreui-component-primary-text); }

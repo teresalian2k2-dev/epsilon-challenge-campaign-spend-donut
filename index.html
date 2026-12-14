@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/coreui-tokens.css">
-  <link rel="stylesheet" href="css/app.css?v=panel">
+  <link rel="stylesheet" href="css/app.css?v=tidy">
 </head>
 <body class="Core-Theme--Light">
   <header class="page-head">
@@ -21,18 +21,6 @@
 
   <main class="page">
     <section class="demo" id="demo-panel">
-      <!-- CORE UI Select (single): theme for the demo frame, like the CORE UI component pages -->
-      <div class="Core-Select demo-theme" id="theme-select">
-        <button type="button" class="Core-Select-button" id="theme-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-list" aria-label="Theme">
-          <span class="Core-Select-buttonText">Light Theme</span>
-          <svg class="Core-Select-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 13.1H6.4a.8.8 0 0 0-.6 1.4l5.6 5.6a.8.8 0 0 0 1.2 0l5.6-5.6a.8.8 0 0 0-.6-1.4Z"/><path d="M17.6 10.9H6.4a.8.8 0 0 1-.6-1.4l5.6-5.6a.8.8 0 0 1 1.2 0l5.6 5.6a.8.8 0 0 1-.6 1.4Z"/></svg>
-        </button>
-        <ul class="Core-Select-panel" id="theme-list" role="listbox" aria-label="Theme" hidden>
-          <li class="Core-Option" role="option" data-theme="light" tabindex="-1">Light Theme</li>
-          <li class="Core-Option" role="option" data-theme="dark" tabindex="-1">Dark Theme</li>
-        </ul>
-      </div>
-
       <div class="demo-frame Core-Theme--Light" id="demo-frame">
         <div class="demo-preview">
           <div class="dv-stack" id="cards"><!-- cards for the current tab, filled by js/app.js --></div>
@@ -45,6 +33,20 @@
           </button>
 
           <p class="controls-intro">These apply to every design. Try Multi-level, or set Data State to Empty.</p>
+
+          <div class="control-theme">
+            <p class="Core-RadioGroup-label" id="theme-label">Theme</p>
+            <div class="Core-Select demo-theme" id="theme-select">
+              <button type="button" class="Core-Select-button" id="theme-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-list" aria-labelledby="theme-label">
+                <span class="Core-Select-buttonText">Light Theme</span>
+                <svg class="Core-Select-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 13.1H6.4a.8.8 0 0 0-.6 1.4l5.6 5.6a.8.8 0 0 0 1.2 0l5.6-5.6a.8.8 0 0 0-.6-1.4Z"/><path d="M17.6 10.9H6.4a.8.8 0 0 1-.6-1.4l5.6-5.6a.8.8 0 0 1 1.2 0l5.6 5.6a.8.8 0 0 1-.6 1.4Z"/></svg>
+              </button>
+              <ul class="Core-Select-panel" id="theme-list" role="listbox" aria-label="Theme" hidden>
+                <li class="Core-Option" role="option" data-theme="light" tabindex="-1">Light Theme</li>
+                <li class="Core-Option" role="option" data-theme="dark" tabindex="-1">Dark Theme</li>
+              </ul>
+            </div>
+          </div>
 
           <fieldset class="Core-RadioGroup" id="status-group">
             <legend class="Core-RadioGroup-label">Data State</legend>
@@ -69,6 +71,6 @@
   </main>
 
   <div class="Core-Tooltip" id="ui-tip" role="tooltip"></div>
-  <script src="js/app.js?v=panel"></script>
+  <script src="js/app.js?v=tidy"></script>
 </body>
 </html>
