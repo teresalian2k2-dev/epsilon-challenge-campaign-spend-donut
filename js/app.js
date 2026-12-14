@@ -67,11 +67,11 @@
       if (kids && kids.length) {
         n.children = kids.map((k, j) => build(k, n, `${id}-${j}`, levelTint(base, n.depth + 1), base));
         // Zoom options show one level on its own, so each part gets its own step of the channel colour,
-        // from 85% down to 50%, instead of one tint for the whole level. They start a step lighter than the
-        // channel itself, so in Zoom with Context the open channel on the track never matches its first part;
-        // lighter than 50% fades into the card in the dark theme.
+        // instead of one tint for the whole level. They start at CORE UI's sunburst strength for the level
+        // below (62.5%), clearly lighter than the channel itself, so in Zoom with Context the open channel on
+        // the track stands apart from its parts; the lightest is 35%.
         const m = n.children.length;
-        n.children.forEach((k, j) => (k.shade = `color-mix(in srgb, ${base} ${(85 - (m > 1 ? (j * 35) / (m - 1) : 0)).toFixed(1)}%, var(--coreui-card-primary-background))`));
+        n.children.forEach((k, j) => (k.shade = `color-mix(in srgb, ${base} ${(62.5 - (m > 1 ? (j * 27.5) / (m - 1) : 0)).toFixed(1)}%, var(--coreui-card-primary-background))`));
       }
       return n;
     };
