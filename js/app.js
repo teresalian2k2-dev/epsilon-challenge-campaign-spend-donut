@@ -428,7 +428,7 @@
     }
     // other options: channels, with the open path expanded underneath
     // sunburst: hovering a channel (or one of its parts) opens it in the legend; otherwise the clicked one stays open
-    const openNode = state.option === "sunburst" ? node(state.hover) || D : D;
+    const openNode = state.option === "sunburst" ? node(sunOpen) || D : D;
     const open = new Set(state.option === "popover" ? [] : lineage(openNode).map((n) => n.id));
     const add = (list, depth) => list.forEach((n) => { const r = row(n, depth); rows.push(r); if (open.has(n.id) && drillable(n)) { r.expanded = true; add(n.children, depth + 1); } });
     add(state.data.channels, 0);
@@ -439,7 +439,7 @@
   function renderLegend(force) {
     const box = card.querySelector(".dv-legend"); if (!box) return;
     const { rows } = legendRows();
-    const sig = state.option + "|" + state.drilled + "|" + JSON.stringify(state.flags) + "|" + state.narrow + "|" + (state.option === "sunburst" ? state.hover : "");
+    const sig = state.option + "|" + state.drilled + "|" + JSON.stringify(state.flags) + "|" + state.narrow + "|" + (state.option === "sunburst" ? sunOpen : "");
     if (sig !== legendSig || force) {
       const changedLevel = legendSig.split("|")[1] !== String(state.drilled) && state.option === "zoom";
       legendSig = sig;
@@ -473,6 +473,10 @@
       if (state.option === "zoom") {
         b.classList.toggle("is-active", isHover);
         b.classList.toggle("is-dim", !!(state.hover && !isHover && node(state.hover) && siblings(node(state.hover)).includes(n)));
+      } else if (state.option === "sunburst") {
+        // only the row you're on gets the highlight; the rest of its channel stays in colour, other channels grey
+        b.classList.toggle("is-active", state.hover ? isHover : state.drilled === b.dataset.key);
+        b.classList.toggle("is-dim", !!(G && !inG));
       } else {
         b.classList.toggle("is-active", !!(isHover || inG));
         b.classList.toggle("is-dim", !!(G && !inG));
@@ -649,9 +653,16 @@
   // Popover option: hovering a channel that has a breakdown opens its popover (no click needed).
   let popCloseTimer = 0, popHovered = false, suppressKey = null; // suppressKey: closed with Esc, stays closed until you move on
   let hoverFromLegend = false;
+  // sunburst: what the legend shows open. It follows the hover, but waits a moment before closing,
+  // so you can move from a slice across to its parts in the legend.
+  let sunOpen = null, sunTimer = 0;
   function setHover(key, anchorEl) {
     if (state.hover === key) return;
     state.hover = key; hoverFromLegend = !!anchorEl;
+    if (state.option === "sunburst") {
+      clearTimeout(sunTimer);
+      if (key) sunOpen = key; else sunTimer = setTimeout(() => { if (!state.hover) { sunOpen = null; renderLegend(); } }, MS.medium);
+    }
     const n = node(key);
     if (state.option === "popover") {
       clearTimeout(popCloseTimer);
@@ -777,7 +788,7 @@
     el.querySelectorAll("input").forEach((inp) => (inp.onchange = () => onPick(inp.value)));
   }
 
-  const resetState = () => { state.drilled = null; state.prevDrilled = null; state.hover = null; splitHoverId = null; legendSig = ""; };
+  const resetState = () => { sunOpen = null; clearTimeout(sunTimer); state.drilled = null; state.prevDrilled = null; state.hover = null; splitHoverId = null; legendSig = ""; };
   const reload = () => { state.data = makeData(state.status, state.flags); resetState(); state.table = false; openRows.clear(); saveHash(); renderContent(); syncPanel(); };
   function setStatus(id) { state.status = id; reload(); }
 

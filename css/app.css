@@ -237,6 +237,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .dv-tip.is-on { opacity: 1; transform: none; animation: none; }
 .tip-bar { flex: 0 0 3px; align-self: stretch; border-radius: 2px; }
 .tip-body { min-width: 0; }
+.tip-value { white-space: nowrap; }
 .tip-value b { font-size: 18px; font-weight: 700; }
 .tip-value span { font-size: 14px; }
 .tip-path { font-size: 14px; }
