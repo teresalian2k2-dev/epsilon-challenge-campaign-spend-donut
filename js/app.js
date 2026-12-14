@@ -221,10 +221,11 @@
   // Split option: which channel is split by hovering it (kept a moment after the pointer leaves)
   let splitHoverId = null, splitTimer = 0;
 
-  // Which channel is "in focus": only one you clicked open. Hover never greys anything out
-  // (like CORE UI's radial, hover just turns the slice you're on a light shade).
+  // Which channel is "in focus": one you clicked open in split or outer arc. Hover never greys
+  // anything out (like CORE UI's radial, hover just turns the slice you're on a light shade),
+  // and the sunburst never greys out either: every ring stays in colour.
   function focusGroup() {
-    if (state.drilled && state.option !== "zoom" && state.option !== "popover") return top(node(state.drilled));
+    if (state.drilled && (state.option === "split" || state.option === "arc")) return top(node(state.drilled));
     return null;
   }
 
