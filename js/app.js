@@ -12,10 +12,21 @@
   // ---------------------------------------------------------------- options + edge cases
   const OPTIONS = {
     zoom: { label: "Zoom in Place" },
-    popover: { label: "Popover" },
     sunburst: { label: "Sunburst" },
+    popover: { label: "Popover" },
     split: { label: "Split the Slice" },
     arc: { label: "Outer Arc" },
+  };
+  // The page's tabs: option 1, option 2, and the options not moved forward, stacked with the reason for each
+  const PAGES = {
+    zoom: { label: "Zoom in Place", cards: ["zoom"] },
+    sunburst: { label: "Sunburst", cards: ["sunburst"] },
+    other: { label: "Not Moved Forward", cards: ["popover", "split", "arc"] },
+  };
+  const WHY_NOT = {
+    popover: "It opens on hover, so it pops up as people move across the chart and covers the legend. Touch screens have no hover, so it needs a second way in.",
+    split: "The parts have to fit inside the slice's own angle, so a small channel splits into slivers too thin to read or point at.",
+    arc: "Each level adds another arc outside the ring, so the chart needs empty space around it, and by the third level the arcs are thin and hard to point at. The sunburst shows the same layers more clearly.",
   };
 
   const STATUSES = { ok: "Loaded", loading: "Loading", empty: "Empty", error: "Error" };
@@ -87,23 +98,44 @@
   }
   const easeStandard = bezier(0.4, 0, 0.2, 1);
 
+  const ICON = {
+    // CORE UI information icon (Page Notification)
+    information: '<svg role="img" aria-label="Information" viewBox="0 0 24 24"><path d="M12,1C5.9,1,1,5.9,1,12s4.9,11,11,11,11-4.9,11-11S18.1,1,12,1ZM13.5,17.5c0,.6-.4,1.1-.8,1.1h-1.6c-.5,0-.8-.5-.8-1.1v-5.5c0-.6.4-1.1.8-1.1h1.6c.5,0,.8.5.8,1.1v5.5ZM12,9.36c-.94,0-1.71-.76-1.71-1.71s.76-1.71,1.71-1.71,1.71.76,1.71,1.71-.76,1.71-1.71,1.71Z"/></svg>',
+    infoFilled: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--coreui-status-info-fill)"/><rect x="7.1" y="7" width="1.8" height="4.6" rx=".6" fill="var(--coreui-status-info-icon-background)"/><circle cx="8" cy="4.9" r="1.05" fill="var(--coreui-status-info-icon-background)"/></svg>',
+    // CORE UI icons: table (the data viz card's "View data table") and close (modal)
+    table: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3.3v17.3c0 1.3 1.1 2.3 2.3 2.3h17.3c1.3 0 2.3-1.1 2.3-2.3V3.3c0-1.3-1.1-2.3-2.3-2.3H3.3C2 1 1 2.1 1 3.3ZM3.3 3.2h7.6v4.4H3.2V3.3l.1-.1ZM10.9 14.2H3.2V9.8h7.7v4.4ZM13.1 9.8h7.7v4.4h-7.7V9.8ZM3.2 20.7v-4.3h7.7v4.4H3.3l-.1-.1ZM20.7 20.8h-7.6v-4.4h7.7v4.3l-.1.1ZM20.7 3.2l.1.1v4.3h-7.7V3.2h7.6Z"/></svg>',
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.07 4.93a1 1 0 0 0-1.41 0L12 10.59 6.34 4.93a1 1 0 0 0-1.41 1.41L10.59 12l-5.66 5.66a1 1 0 1 0 1.41 1.41L12 13.41l5.66 5.66a1 1 0 0 0 1.41-1.41L13.41 12l5.66-5.66a1 1 0 0 0 0-1.41Z"/></svg>',
+    chev: '<svg class="lg-chev" viewBox="0 0 12 12"><path d="M4.3 2.3 8 6l-3.7 3.7-1-1L6 6 3.3 3.3l1-1Z"/></svg>',
+    plus: '<svg viewBox="0 0 12 12"><path d="M5.25 1h1.5v4.25H11v1.5H6.75V11h-1.5V6.75H1v-1.5h4.25V1Z"/></svg>',
+    minus: '<svg viewBox="0 0 12 12"><path d="M1 5.25h10v1.5H1z"/></svg>',
+    error: '<svg class="error-icon" viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2Zm0 4.5 7.5 13h-15L12 6.5ZM11 10v5h2v-5h-2Zm0 6v2h2v-2h-2Z"/></svg>',
+  };
+
   // ---------------------------------------------------------------- state
+  // settings: what the control panel sets, shared by every card on the page
   const params = new URLSearchParams(location.hash.slice(1));
-  const state = {
-    option: OPTIONS[params.get("option")] ? params.get("option") : "zoom",
+  const asked = params.get("option");
+  const settings = {
+    page: PAGES[asked] ? asked : OPTIONS[asked] ? "other" : "zoom",
     status: STATUSES[params.get("status")] ? params.get("status") : "ok",
     flags: Object.fromEntries(Object.keys(FLAGS).map((k) => [k, (params.get("cases") || "").split(",").includes(k)])),
     narrow: params.get("width") === "narrow",
     theme: params.get("theme") === "dark" ? "dark" : "light",
     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
-    data: null,
+  };
+  let cards = [], activeCard = null; // activeCard: the one Esc acts on (the last one pointed at or focused)
+
+  // One live card. Its state reads the shared settings (status, flags, width, theme, motion) through its prototype.
+  function createCard(card, option, uid) {
+  const state = Object.assign(Object.create(settings), {
+    option,
+    data: makeData(settings.status, settings.flags),
     drilled: null,     // id of the node that is open (zoom: the level you're looking at)
     prevDrilled: null,
     hover: null,       // id under the pointer or keyboard focus
     table: false,
-  };
-
-  const card = document.getElementById("card");
+  });
+  const ac = new AbortController(), on = { signal: ac.signal }; // document listeners, removed with the card
 
   // ---------------------------------------------------------------- arc engine: tween keyed arcs between layouts
   const engine = {
@@ -160,7 +192,7 @@
         if (!el) { el = document.createElementNS(ns, "path"); el.dataset.key = k; el.classList.add("arc"); this.els.set(k, el); }
         this.layer.appendChild(el); // keeps paint order = target order
         el.setAttribute("d", this.path(a));
-        el.setAttribute("fill", a.hatch ? "url(#hatch)" : css(a.col));
+        el.setAttribute("fill", a.hatch ? `url(#${uid}-hatch)` : css(a.col));
         el.setAttribute("opacity", a.op.toFixed(3));
         el.classList.toggle("is-drillable", !!a.drillable);
         el.style.pointerEvents = a.leaving ? "none" : "";
@@ -317,29 +349,19 @@
   }
 
   // ---------------------------------------------------------------- card markup
-  const ICON = {
-    infoFilled: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--coreui-status-info-fill)"/><rect x="7.1" y="7" width="1.8" height="4.6" rx=".6" fill="var(--coreui-status-info-icon-background)"/><circle cx="8" cy="4.9" r="1.05" fill="var(--coreui-status-info-icon-background)"/></svg>',
-    // CORE UI icons: table (the data viz card's "View data table") and close (modal)
-    table: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3.3v17.3c0 1.3 1.1 2.3 2.3 2.3h17.3c1.3 0 2.3-1.1 2.3-2.3V3.3c0-1.3-1.1-2.3-2.3-2.3H3.3C2 1 1 2.1 1 3.3ZM3.3 3.2h7.6v4.4H3.2V3.3l.1-.1ZM10.9 14.2H3.2V9.8h7.7v4.4ZM13.1 9.8h7.7v4.4h-7.7V9.8ZM3.2 20.7v-4.3h7.7v4.4H3.3l-.1-.1ZM20.7 20.8h-7.6v-4.4h7.7v4.3l-.1.1ZM20.7 3.2l.1.1v4.3h-7.7V3.2h7.6Z"/></svg>',
-    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.07 4.93a1 1 0 0 0-1.41 0L12 10.59 6.34 4.93a1 1 0 0 0-1.41 1.41L10.59 12l-5.66 5.66a1 1 0 1 0 1.41 1.41L12 13.41l5.66 5.66a1 1 0 0 0 1.41-1.41L13.41 12l5.66-5.66a1 1 0 0 0 0-1.41Z"/></svg>',
-    chev: '<svg class="lg-chev" viewBox="0 0 12 12"><path d="M4.3 2.3 8 6l-3.7 3.7-1-1L6 6 3.3 3.3l1-1Z"/></svg>',
-    plus: '<svg viewBox="0 0 12 12"><path d="M5.25 1h1.5v4.25H11v1.5H6.75V11h-1.5V6.75H1v-1.5h4.25V1Z"/></svg>',
-    minus: '<svg viewBox="0 0 12 12"><path d="M1 5.25h10v1.5H1z"/></svg>',
-    error: '<svg class="error-icon" viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2Zm0 4.5 7.5 13h-15L12 6.5ZM11 10v5h2v-5h-2Zm0 6v2h2v-2h-2Z"/></svg>',
-  };
 
   function renderCard() {
     card.classList.toggle("is-narrow", state.narrow);
     card.innerHTML = `
       <div class="Core-DataViz-Card-header">
         <div class="donut-header">
-          <h3 id="card-title">Campaign Spend</h3>
-          <button type="button" class="Core-Button Core-Button--icon" id="table-btn" aria-label="View data table" data-tooltip="View Data Table" aria-haspopup="dialog">${ICON.table}</button>
+          <h3 id="${uid}-title">Campaign Spend</h3>
+          <button type="button" class="Core-Button Core-Button--icon dv-table-btn" aria-label="View data table" data-tooltip="View Data Table" aria-haspopup="dialog">${ICON.table}</button>
         </div>
-        <div class="Core-DataViz-Card-info"><button type="button" class="chart-info" id="info-btn" aria-label="About this chart">${ICON.infoFilled}</button></div>
+        <div class="Core-DataViz-Card-info"><button type="button" class="chart-info" aria-label="About this chart">${ICON.infoFilled}</button></div>
       </div>
       <div class="dv-content"></div>
-      <div class="dv-tip" role="tooltip" id="tip"></div>`;
+      <div class="dv-tip" role="tooltip"></div>`;
     renderContent();
     wireCard();
   }
@@ -349,7 +371,7 @@
     closePopover(true);
     const d = state.data;
     // The table button only applies to data: hidden (not disabled) while there's none, per CORE UI Disable vs Hide
-    const tb = card.querySelector("#table-btn"); if (tb) tb.hidden = d.status !== "ok";
+    const tb = card.querySelector(".dv-table-btn"); if (tb) tb.hidden = d.status !== "ok";
     if (d.status === "loading") {
       box.innerHTML = `<div class="dv-body" aria-busy="true"><div class="chart"><div class="skel-ring"></div></div>
         <div class="dv-legend"><div class="skel-rows">${[70, 55, 60, 45, 50].map((w) => `<div class="skeleton" style="width:${w}%"></div>`).join("")}</div></div></div>`;
@@ -365,18 +387,18 @@
       box.innerHTML = `<div class="dv-state">${ICON.error}
         <div class="Core-Graphic-Message-Header">Campaign spend couldn't load</div>
         <div class="Core-Graphic-Message-Paragraph">Something went wrong. Please try again.</div>
-        <button type="button" class="Core-Button Core-Button--secondary" id="retry">Try Again</button></div>`;
+        <button type="button" class="Core-Button Core-Button--secondary" data-retry>Try Again</button></div>`;
       engine.svg = null;
-      box.querySelector("#retry").onclick = () => { setStatus("loading"); setTimeout(() => setStatus("ok"), 900); };
+      box.querySelector("[data-retry]").onclick = () => { setStatus("loading"); setTimeout(() => setStatus("ok"), 900); };
       return;
     }
 
     box.innerHTML = `
-      <div class="dv-path" id="path"></div>
+      <div class="dv-path"></div>
       <div class="dv-body">
         <div class="chart">
           <svg viewBox="0 0 240 240" role="img" aria-label="Donut chart of campaign spend by channel">
-            <defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <defs><pattern id="${uid}-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <rect width="5" height="5" fill="var(--dv-muted-light)"/><rect width="2" height="5" fill="var(--dv-muted)"/></pattern></defs>
             <g class="arcs"></g>
           </svg>
@@ -394,7 +416,7 @@
     ? `<button type="button" class="Core-PageHeader-navigationLink crumb" ${attr}="${n.id}">${n.name}</button><span class="Core-PageHeader-navigationSlash" role="separator" aria-hidden="true"></span>`
     : `<span class="Core-PageHeader-navigationEnd" aria-current="page">${n.name}</span>`).join("")}</nav>`;
   function renderPath() {
-    const el = card.querySelector("#path"); if (!el) return;
+    const el = card.querySelector(".dv-path"); if (!el) return;
     el.style.display = state.option === "zoom" ? "" : "none";
     const D = node(state.drilled);
     if (state.option !== "zoom" || !D) { el.innerHTML = ""; return; }
@@ -525,7 +547,7 @@
     return `<span class="tip-bar" style="background:${swatch(n)}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${pct(n.value, shareOf(n))})</span></div><div class="tip-path">${path}</div>${extra}</div>`;
   }
   function showTip(key, message, sticky) {
-    const tip = card.querySelector("#tip"); if (!tip || !key || !engine.cur.has(key)) return hideTip();
+    const tip = card.querySelector(".dv-tip"); if (!tip || !key || !engine.cur.has(key)) return hideTip();
     if (state.option === "popover" && state.drilled === key && !message) return hideTip();
     tip.innerHTML = tipHTML(key, message);
     const p = arcPoint(key); if (!p) return;
@@ -539,7 +561,7 @@
     clearTimeout(tipTimer); tipTimer = 0;
     if (sticky) tipTimer = setTimeout(() => { tipTimer = 0; if (state.hover !== key) hideTip(); else showTip(key); }, 1800);
   }
-  function hideTip() { const tip = card.querySelector("#tip"); if (tip) tip.classList.remove("is-on"); }
+  function hideTip() { const tip = card.querySelector(".dv-tip"); if (tip) tip.classList.remove("is-on"); }
 
   // ---------------------------------------------------------------- popover (option 2)
   let popKey = null, popNodeId = null; // popKey: the channel it's anchored to; popNodeId: the level shown inside it
@@ -750,36 +772,54 @@
     // slices get swapped out under the pointer (split, zoom), so don't rely on pointerout alone
     svg.addEventListener("pointerover", (e) => { track(e); const k = e.target.dataset && e.target.dataset.key; setHover(k || null); });
     svg.addEventListener("pointerleave", () => { pointer = null; setHover(null); });
-    svg.addEventListener("pointermove", (e) => { track(e); if (state.hover && card.querySelector("#tip.is-on") && !tipTimer) showTip(state.hover); });
+    svg.addEventListener("pointermove", (e) => { track(e); if (state.hover && card.querySelector(".dv-tip.is-on") && !tipTimer) showTip(state.hover); });
     svg.addEventListener("pointerout", (e) => { const to = e.relatedTarget; if (!to || !to.dataset || !to.dataset.key) { pointer = null; setHover(null); } });
     svg.addEventListener("click", (e) => { const k = e.target.dataset && e.target.dataset.key; if (k) activate(k); else if (state.option === "popover") back(); });
   }
 
   function wireCard() {
-    const info = card.querySelector("#info-btn");
-    const showInfo = () => { const tip = card.querySelector("#tip"); tip.innerHTML = `<div class="tip-body"><div class="tip-path">How campaign spend splits across channels for the selected dates. Channels with › can be opened to see what they're made of.</div></div>`; tip.classList.add("is-on"); const b = info.getBoundingClientRect(), cb = card.getBoundingClientRect(); tip.style.left = Math.max(8, b.right - cb.left - tip.offsetWidth) + "px"; tip.style.top = (b.bottom - cb.top + 6) + "px"; };
+    const info = card.querySelector(".chart-info");
+    const showInfo = () => { const tip = card.querySelector(".dv-tip"); tip.innerHTML = `<div class="tip-body"><div class="tip-path">How campaign spend splits across channels for the selected dates. Channels with › can be opened to see what they're made of.</div></div>`; tip.classList.add("is-on"); const b = info.getBoundingClientRect(), cb = card.getBoundingClientRect(); tip.style.left = Math.max(8, b.right - cb.left - tip.offsetWidth) + "px"; tip.style.top = (b.bottom - cb.top + 6) + "px"; };
     info.onmouseenter = showInfo; info.onfocus = showInfo; info.onmouseleave = hideTip; info.onblur = hideTip;
-    card.querySelector("#table-btn").onclick = openTable;
+    card.querySelector(".dv-table-btn").onclick = openTable;
   }
 
-  // Keyboard: arrows move through legend rows, Enter/Space opens, Esc goes back a level.
+  // Keyboard: arrows move through legend rows, Enter/Space opens (Esc is handled for the page, below).
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if (closeTable()) return;
-      if (!e.target.closest || !e.target.closest(".demo-controls, .Core-Tabs, .Core-Select")) back();
-      return;
-    }
     if (!card.contains(e.target)) return;
     if (e.target.classList.contains("lg-row") && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
       const rows = [...card.querySelectorAll(".lg-row")], i = rows.indexOf(e.target);
       const n = rows[(i + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length]; n.focus(); e.preventDefault();
     }
-  });
+  }, on);
   document.addEventListener("click", (e) => {
     if (!e.target.isConnected) return; // the clicked element was re-rendered inside the card
     if (state.option === "popover" && state.drilled && !card.contains(e.target)) back();
+  }, on);
+  window.addEventListener("resize", () => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, on);
+
+  const resetState = () => { state.drilled = null; state.prevDrilled = null; state.hover = null; splitHoverId = null; legendSig = ""; };
+  const api = {
+    el: card, back, closeTable,
+    reload() { state.data = makeData(settings.status, settings.flags); resetState(); state.table = false; openRows.clear(); renderContent(); },
+    redraw() { renderAll(true); },
+    setWidth() {
+      card.classList.toggle("is-narrow", settings.narrow); legendSig = ""; renderAll(true);
+      setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, MS.medium + 20);
+    },
+    destroy() { ac.abort(); cancelAnimationFrame(engine.raf); cancelAnimationFrame(centreAnim); clearTimeout(splitTimer); clearTimeout(popCloseTimer); clearTimeout(tipTimer); closeTable(); },
+  };
+  ["pointerenter", "focusin"].forEach((ev) => card.addEventListener(ev, () => (activeCard = api)));
+  renderCard();
+  return api;
+  } // createCard
+
+  // Esc: close the data table if it's open, otherwise go back a level in the card you were last using
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (cards.some((c) => c.closeTable())) return;
+    if (activeCard && (!e.target.closest || !e.target.closest(".demo-controls, .Core-Tabs, .Core-Select"))) activeCard.back();
   });
-  window.addEventListener("resize", () => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); });
 
   // ---------------------------------------------------------------- control panel
   // CORE UI Tab: roving focus, arrows move and select
@@ -800,67 +840,80 @@
     el.querySelectorAll("input").forEach((inp) => (inp.onchange = () => onPick(inp.value)));
   }
 
-  const resetState = () => { state.drilled = null; state.prevDrilled = null; state.hover = null; splitHoverId = null; legendSig = ""; };
-  const reload = () => { state.data = makeData(state.status, state.flags); resetState(); state.table = false; openRows.clear(); saveHash(); renderContent(); syncPanel(); };
-  function setStatus(id) { state.status = id; reload(); }
+  const reload = () => { cards.forEach((c) => c.reload()); saveHash(); syncPanel(); };
+  function setStatus(id) { settings.status = id; reload(); }
+
+  // Build the cards for the current tab. "Not Moved Forward" stacks each option under a CORE UI
+  // Page Notification (information) saying why it wasn't taken forward.
+  function buildCards() {
+    cards.forEach((c) => c.destroy()); cards = []; activeCard = null;
+    const host = document.getElementById("cards"), list = PAGES[settings.page].cards, stacked = list.length > 1;
+    host.classList.toggle("is-narrow", settings.narrow);
+    host.innerHTML = list.map((opt, i) => `<section class="dv-option" aria-labelledby="opt-${i}-label">
+      ${stacked ? `<h2 class="dv-option-title" id="opt-${i}-label">${OPTIONS[opt].label}</h2>
+      <div role="note" class="Core-PageNotification Core-PageNotification--information">
+        <div class="Core-PageNotification-icon">${ICON.information}</div>
+        <div class="Core-PageNotification-content"><div class="Core-PageNotification-header">Why it wasn't moved forward</div>${WHY_NOT[opt]}</div>
+      </div>` : `<span class="sr-only" id="opt-${i}-label">${OPTIONS[opt].label}</span>`}
+      <article class="Core-DataViz-Card dv-card" aria-labelledby="card-${i}-title"></article></section>`).join("");
+    cards = [...host.querySelectorAll(".dv-card")].map((el, i) => createCard(el, list[i], "card-" + i));
+    activeCard = cards[0];
+  }
 
   // Control panel: built once, then kept in sync
   function buildPanel() {
     const item = (id, label, hint, extra = "") => `<div class="Core-FormField" data-item="${id}"><label class="Core-FormField-label"><input type="checkbox" class="Core-Checkbox-input" id="flag-${id}" aria-describedby="hint-${id}" ${extra}><span class="Core-FormField-labelValue">${label}</span></label><p class="Core-FormField-hint" id="hint-${id}">${hint}</p></div>`;
     document.getElementById("case-group").insertAdjacentHTML("beforeend",
       Object.entries(FLAGS).map(([k, f]) => item(k, f.label, f.hint)).join(""));
-    Object.keys(FLAGS).forEach((k) => { document.getElementById("flag-" + k).onchange = (e) => { state.flags[k] = e.target.checked; reload(); }; });
+    Object.keys(FLAGS).forEach((k) => { document.getElementById("flag-" + k).onchange = (e) => { settings.flags[k] = e.target.checked; reload(); }; });
     document.getElementById("reset-controls").onclick = () => {
-      Object.keys(FLAGS).forEach((k) => (state.flags[k] = false));
-      state.status = "ok"; setWidth(false); reload();
+      Object.keys(FLAGS).forEach((k) => (settings.flags[k] = false));
+      settings.status = "ok"; setWidth(false); reload();
     };
   }
 
-  function setWidth(narrow) {
-    state.narrow = narrow; card.classList.toggle("is-narrow", narrow); saveHash(); legendSig = ""; renderAll(true);
-    setTimeout(() => { const pop = card.querySelector(".dv-pop"); if (pop && state.drilled) placePopover(pop, node(state.drilled)); }, MS.medium + 20);
-  }
+  function setWidth(narrow) { settings.narrow = narrow; saveHash(); document.getElementById("cards").classList.toggle("is-narrow", narrow); cards.forEach((c) => c.setWidth()); }
 
   function syncPanel() {
-    tabs(document.getElementById("option-tabs"), Object.entries(OPTIONS).map(([k, o]) => [k, o.label]), state.option, (id) => {
-      state.option = id; resetState();
-      saveHash(); renderContent(); syncPanel(); document.getElementById("tab-" + id).focus();
+    tabs(document.getElementById("option-tabs"), Object.entries(PAGES).map(([k, o]) => [k, o.label]), settings.page, (id) => {
+      settings.page = id;
+      saveHash(); buildCards(); syncPanel(); document.getElementById("tab-" + id).focus();
     });
     // CORE UI browser tab title: page | section (the active tab) | app
-    document.title = `Campaign Spend Donut | ${OPTIONS[state.option].label} | Prototype`;
-    radios(document.getElementById("status-group"), "status", Object.entries(STATUSES), state.status, (id) => setStatus(id));
-    radios(document.getElementById("width-group"), "width", [["wide", "Wide"], ["narrow", "Narrow"]], state.narrow ? "narrow" : "wide", (id) => setWidth(id === "narrow"));
+    document.title = `Campaign Spend Donut | ${PAGES[settings.page].label} | Prototype`;
+    radios(document.getElementById("status-group"), "status", Object.entries(STATUSES), settings.status, (id) => setStatus(id));
+    radios(document.getElementById("width-group"), "width", [["wide", "Wide"], ["narrow", "Narrow"]], settings.narrow ? "narrow" : "wide", (id) => setWidth(id === "narrow"));
     // data flags only apply when there's data to show: disabled, and the hint says why
-    const live = state.status === "ok";
+    const live = settings.status === "ok";
     Object.keys(FLAGS).forEach((k) => {
       const inp = document.getElementById("flag-" + k); if (!inp) return;
-      inp.checked = state.flags[k]; inp.disabled = !live;
+      inp.checked = settings.flags[k]; inp.disabled = !live;
       inp.closest(".Core-FormField").classList.toggle("is-disabled", !live);
     });
     const why = document.getElementById("flags-why");
     if (why) why.hidden = live;
   }
   const saveHash = () => {
-    const on = Object.keys(FLAGS).filter((k) => state.flags[k]);
-    history.replaceState(null, "", `#option=${state.option}${state.status !== "ok" ? "&status=" + state.status : ""}${on.length ? "&cases=" + on.join(",") : ""}${state.narrow ? "&width=narrow" : ""}${state.theme === "dark" ? "&theme=dark" : ""}`);
+    const on = Object.keys(FLAGS).filter((k) => settings.flags[k]);
+    history.replaceState(null, "", `#option=${settings.page}${settings.status !== "ok" ? "&status=" + settings.status : ""}${on.length ? "&cases=" + on.join(",") : ""}${settings.narrow ? "&width=narrow" : ""}${settings.theme === "dark" ? "&theme=dark" : ""}`);
   };
 
   const rm = document.getElementById("reduced-motion");
-  rm.checked = state.reduced;
-  rm.onchange = () => { state.reduced = rm.checked; document.body.classList.toggle("reduced", state.reduced); };
-  document.body.classList.toggle("reduced", state.reduced);
+  rm.checked = settings.reduced;
+  rm.onchange = () => { settings.reduced = rm.checked; document.body.classList.toggle("reduced", settings.reduced); };
+  document.body.classList.toggle("reduced", settings.reduced);
 
   // ---------------------------------------------------------------- theme (CORE UI Select)
   const frame = document.getElementById("demo-frame");
   const themeBtn = document.getElementById("theme-btn"), themeList = document.getElementById("theme-list");
   const THEMES = { light: "Light Theme", dark: "Dark Theme" };
   function setTheme(t, first) {
-    state.theme = t;
+    settings.theme = t;
     frame.classList.toggle("Core-Theme--Light", t === "light"); frame.classList.toggle("Core-Theme--Dark", t === "dark");
     themeBtn.querySelector(".Core-Select-buttonText").textContent = THEMES[t];
     themeList.querySelectorAll(".Core-Option").forEach((o) => { const on = o.dataset.theme === t; o.classList.toggle("is-selected", on); o.setAttribute("aria-selected", on); });
     colourCache = {}; // token colours differ per theme; slices fade to the new ones
-    if (!first) { saveHash(); renderAll(true); }
+    if (!first) { saveHash(); cards.forEach((c) => c.redraw()); }
   }
   function openThemes(open) {
     themeList.hidden = !open; themeBtn.setAttribute("aria-expanded", open);
@@ -875,7 +928,7 @@
     else if (e.key === "Escape" || e.key === "Tab") { openThemes(false); themeBtn.focus(); if (e.key === "Escape") e.preventDefault(); }
   };
   document.addEventListener("click", (e) => { if (!themeList.hidden && !e.target.closest("#theme-select")) openThemes(false); });
-  setTheme(state.theme, true);
+  setTheme(settings.theme, true);
 
   // CORE UI standard tooltip for icon-only buttons (shown on hover and focus, 100ms delay)
   const uiTip = document.getElementById("ui-tip");
@@ -895,9 +948,8 @@
 
   // ---------------------------------------------------------------- start
   function start() {
-    state.data = makeData(state.status, state.flags);
     buildPanel();
-    renderCard();
+    buildCards();
     syncPanel();
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();

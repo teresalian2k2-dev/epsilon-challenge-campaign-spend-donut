@@ -435,3 +435,24 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
 [hidden] { display: none !important; }
+
+/* ---------------------------------------------------------------- Not Moved Forward tab
+   Each option stacked: its name (CORE UI h2), a CORE UI Page Notification (information) saying why it
+   wasn't taken forward, then the live card. Each block is as wide as the card. */
+.dv-stack { display: flex; flex-direction: column; align-items: center; gap: 48px; width: 100%; }
+.dv-option { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 500px; transition: max-width var(--timing-medium) var(--easing-standard); }
+.dv-stack.is-narrow .dv-option { max-width: 320px; }
+.dv-option > .Core-DataViz-Card { max-width: none; }
+.dv-option-title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: var(--coreui-component-primary-text); }
+.Core-PageNotification {
+  display: flex; flex-direction: row; justify-content: flex-start;
+  min-height: 32px; padding: 8px 16px 8px 8px;
+  font-size: 13px; font-weight: 400; line-height: 18px;
+  background-color: var(--coreui-status-neutral-background);
+  border-left: 2px solid var(--coreui-status-neutral-border); border-radius: 2px 4px 4px 2px;
+}
+.Core-PageNotification--information { background-color: var(--coreui-status-info-background); border-left-color: var(--coreui-status-info-border); color: var(--coreui-component-primary-text); }
+.Core-PageNotification-icon { display: flex; align-items: center; align-self: flex-start; height: 18px; fill: var(--coreui-status-info-fill); }
+.Core-PageNotification-icon svg { flex-shrink: 0; width: 16px; height: 16px; }
+.Core-PageNotification-content { flex: 1 1 auto; margin-left: 8px; }
+.Core-PageNotification-header { font-size: 15px; line-height: 20px; font-weight: 700; margin-bottom: 2px; }

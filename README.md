@@ -2,37 +2,43 @@
 
 A drill-down data card for a PeopleCloud dashboard. The donut breaks campaign spend down by channel. Clicking a channel shows what it's made of, and there's always a clear way back to the top level.
 
-This prototype compares five ways to drill down, each tested against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
+This prototype puts forward two ways to drill down, Zoom in Place and Sunburst, and keeps the three it didn't move forward with, each with the reason. All five run against the same edge cases. It's built with CORE UI tokens, colours, type and motion.
 
 **Live demo:** _add the GitHub Pages link here_
 
 ## How to use it
 
-The page is laid out like a CORE UI component page: a tab for each interaction, then a demo frame with the card on the left and the controls on the right.
+The page is laid out like a CORE UI component page: tabs, then a demo frame with the cards on the left and the controls on the right.
 
 - **Theme** (the select above the demo) switches the card and controls between CORE UI's Light and Dark themes. Chart colours fade to the dark data-viz sequence.
-- **Tabs** (top) switch between the five ideas. The arrow keys move between tabs.
+- **Tabs** (top): **Zoom in Place** (option 1), **Sunburst** (option 2) and **Not Moved Forward**, which stacks the other three cards, each under a CORE UI Page Notification saying why it wasn't taken forward. The arrow keys move between tabs.
+- **Controls** apply to every card on the tab.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
   - **Edge Cases:** Single child, Unattributed spend, Multi-level and Many small channels. Any of them can be turned on together. Multi-level and Many small go beyond the brief, to check the card holds up with deeper and bigger data. Display and Search (no breakdown, from the brief) are always in the data, so they have no checkbox.
   - **Card Width:** a wide slot (legend on the right) or a narrow slot (legend below).
   - **Modifiers › Reduced motion:** shortens every animation to a fade.
 
-The URL updates as you click, so any state can be shared as a link, for example `#option=sunburst&cases=multi,many&theme=dark`.
+The URL updates as you click, so any state can be shared as a link, for example `#option=sunburst&cases=multi,many&theme=dark` (`#option=other` opens Not Moved Forward).
 
-## The five interactions
+## The two options
 
 | | How it drills | How you get back |
 |---|---|---|
 | 1 · Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked. The legend shows names and values; percentages are in the tooltip and the centre | The breadcrumb above the chart (All channels / Email), or Esc |
-| 2 · Popover | Hovering the slice opens a popover beside it with the breakdown, no click needed | Move the pointer away, or Esc |
-| 3 · Sunburst | Every channel and its parts are always on screen, in the rings and in the legend, which lists every level at once and runs taller than the chart, showing about 10 rows before it scrolls. Hovering any slice highlights its row (scrolling it into view) and shows its value in the tooltip. The legend shows names and values; the percentage is in the tooltip. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $200K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; Multi-level uses all 4, and the card never draws more than 4 | Click the channel again, or Esc |
-| 4 · Split the Slice | Hovering the slice divides it into its parts in place, and nothing else moves. Click to keep it split | Move the pointer away, or Esc |
-| 5 · Outer Arc | An arc grows out of the slice showing its parts | Click it again, click another channel, or Esc |
+| 2 · Sunburst | Every channel and its parts are always on screen, in the rings and in the legend, which lists every level at once and runs taller than the chart, showing about 10 rows before it scrolls. Hovering any slice highlights its row (scrolling it into view) and shows its value in the tooltip. The legend shows names and values; the percentage is in the tooltip. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $200K (the other options show a share of the channel you opened). CORE UI allows a sunburst at most 4 levels; Multi-level uses all 4, and the card never draws more than 4 | Click the channel again, or Esc |
+
+## Not moved forward
+
+| | How it drills | Why it wasn't moved forward |
+|---|---|---|
+| Popover | Hovering the slice opens a popover beside it with the breakdown, no click needed | It opens on hover, so it pops up as people move across the chart and covers the legend. Touch screens have no hover, so it needs a second way in. |
+| Split the Slice | Hovering the slice divides it into its parts in place, and nothing else moves. Click to keep it split | The parts have to fit inside the slice's own angle, so a small channel splits into slivers too thin to read or point at. |
+| Outer Arc | An arc grows out of the slice showing its parts | Each level adds another arc outside the ring, so the chart needs empty space around it, and by the third level the arcs are thin and hard to point at. The sunburst shows the same layers more clearly. |
 
 ## Channels that can't drill down
 
-Display and Search have no breakdown. All five ideas handle them the same way:
+Display and Search have no breakdown. All five options handle them the same way:
 
 - There's no › next to them in the legend, and the pointer doesn't change over their slices.
 - Hovering one says "No breakdown for this channel".
@@ -72,7 +78,7 @@ The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px p
 - **Chart:** 200px. Like CORE UI's card, the card has no fixed width: it fills its container, here a 500px slot (the size of CORE UI's single radial demo) or a 320px one. The chart and legend each take half; when the card is under 440px wide, the legend wraps below the chart. The ring is 20% of the radius, which is the default `barWidth`.
 - **Type:** Source Sans 3 throughout. The page header follows the CORE UI component pages: a 40px bold title and a 24px light lede.
 - **Motion:** `$easingStandard` (cubic-bezier(0.4, 0, 0.2, 1)), with durations of 100, 200, 300 and 400ms.
-- **Components:** Data Viz Card, Data Viz Legend, Modal, Tab, Select, Breadcrumb (secondary style, shown only below the top level, with the active level as a label), Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table and Empty State. The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
+- **Components:** Data Viz Card, Data Viz Legend, Modal, Tab, Select, Breadcrumb (secondary style, shown only below the top level, with the active level as a label), Card, Radio, Checkbox, Button (secondary and icon-only), Menu, Tooltip, Table, Empty State and Page Notification (the information ribbon, for the reasons in Not Moved Forward). The class names and values (sizes, borders, focus, hover, the check mark and its animation) come from CORE UI's component CSS.
 
 ### Hover
 
@@ -106,4 +112,4 @@ Then go to http://localhost:5173.
 - `index.html`: the page.
 - `css/coreui-tokens.css`: CORE UI tokens.
 - `css/app.css`: card and page styles, built on those tokens.
-- `js/app.js`: data, the arc animation engine, and the five interactions.
+- `js/app.js`: data, the arc animation engine, and the five interactions, as a card factory so several cards can run on one tab.
