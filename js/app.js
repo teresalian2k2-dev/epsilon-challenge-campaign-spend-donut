@@ -24,26 +24,36 @@
     context: { label: "Final Design", cards: ["context"] },
     other: { label: "Experimentations", cards: ["sunburst", "zoom", "popover", "split", "arc"] },
   };
-  // Experimentations: how each one works, and why I didn't move forward with it
+  // Experimentations: how each one works, what I like, where I'd use it, and why I didn't move forward with it
   const WHY_NOT = {
     sunburst: {
       how: "Every level is drawn at once, one ring per level. Clicking a channel opens its parts in the legend and greys out the other channels.",
+      like: "It shows every level at once, so the whole picture fits in one glance. Hovering a branch greys out the rest, which makes it easy to follow one channel all the way out.",
+      use: "When every channel is big enough to split, and people want an overview to scan rather than a path to click through, like a summary report.",
       why: "A channel's parts only get the angle of their own slice, so a small channel with a breakdown turns into slivers too thin to read or tap, and every extra ring makes them thinner.",
     },
     zoom: {
       how: "The clicked slice grows into the whole ring and its parts split out. A breadcrumb above the chart goes back.",
+      like: "It's the simplest to understand. Every level gets the full ring, and the breadcrumb is a pattern people already know.",
+      use: "Deep hierarchies where the detail at each level matters more than how it compares to the rest, like browsing folders.",
       why: "Once you open a channel, the rest of the chart disappears, so you lose the sense of scale.",
     },
     popover: {
       how: "Hovering a channel opens a popover beside it, with its parts as bars.",
+      like: "It's a quick peek. You see the breakdown without leaving the chart, and nothing on the chart moves.",
+      use: "Data with a single level of breakdown, on a desktop dashboard where people hover to preview.",
       why: "It only works for one level. Anything deeper has to open inside the popover itself, so drilling further means clicking around in a small floating box instead of the chart.",
     },
     split: {
       how: "Hovering a channel splits its slice into its parts in place, and nothing else moves. Clicking keeps it split.",
+      like: "The parts appear exactly where their channel was, so it's obvious what they belong to, and nothing else moves.",
+      use: "A few large channels, each with only two or three parts.",
       why: "The parts are squeezed into the slice they come from. A big channel like Email splits fine, but a small one with several parts, like Other, ends up as slivers you can't read or tap.",
     },
     arc: {
       how: "An arc grows outside the clicked slice, showing its parts. Each level adds another arc.",
+      like: "The parts sit right next to their channel, so the link between them is clear, and the base ring never changes.",
+      use: "One level of breakdown on big channels, where there's room around the chart.",
       why: "Each arc only spans its channel's slice, so a small channel's breakdown is a short strip at the edge of the chart. Every level adds another arc outside, so they get thinner the deeper you go. It's also misleading: only the open channel has an arc, so the others look as if they have nothing inside, even when they do.",
     },
   };
@@ -968,6 +978,8 @@
     document.getElementById("demo-frame").classList.toggle("is-split", stacked);
     const why = (w) => `<div class="dv-why">
         <h3>How it works</h3><p>${w.how}</p>
+        <h3>What I like</h3><p>${w.like}</p>
+        <h3>Where I'd use it</h3><p>${w.use}</p>
         <h3>Why I didn't move forward</h3><p>${w.why}</p>
       </div>`;
     host.innerHTML = list.map((opt, i) => `<section class="dv-option" aria-labelledby="opt-${i}-label">
