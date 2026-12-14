@@ -89,8 +89,19 @@ h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; mar
 }
 .icon-btn:hover { background: var(--coreui-component-primary-background--hover); color: var(--coreui-component-icon--active); }
 .icon-btn svg { width: 16px; height: 16px; fill: currentColor; }
-.info-btn { width: 22px; height: 22px; }
-.info-btn svg { width: 14px; height: 14px; }
+/* CORE UI radial "Chart Info" badge: sits top right, after the other card icons */
+.dv-actions { display: flex; align-items: center; gap: 8px; }
+.chart-info {
+  width: 32px; height: 32px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 3px solid transparent; border-radius: 50%;
+  background: var(--coreui-status-info-icon-background);
+  cursor: pointer;
+  transition: background var(--timing-fast) var(--easing-standard);
+}
+.chart-info:hover { background: var(--coreui-status-info-icon-background--hover); }
+.chart-info svg { width: 16px; height: 16px; }
+.chart-info:focus-visible { border-color: var(--coreui-focus-primary-outline); }
 
 /* CORE UI focus: 3px solid focus-primary-outline */
 :focus-visible { outline: none; }

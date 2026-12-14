@@ -319,6 +319,7 @@
   // ---------------------------------------------------------------- card markup
   const ICON = {
     info: '<svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11ZM7.25 7h1.5v4.5h-1.5V7Zm.75-2.75a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Z"/></svg>',
+    infoFilled: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--coreui-status-info-fill)"/><rect x="7.1" y="7" width="1.8" height="4.6" rx=".6" fill="var(--coreui-status-info-icon-background)"/><circle cx="8" cy="4.9" r="1.05" fill="var(--coreui-status-info-icon-background)"/></svg>',
     kebab: '<svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg>',
     chev: '<svg class="lg-chev" viewBox="0 0 12 12"><path d="M4.3 2.3 8 6l-3.7 3.7-1-1L6 6 3.3 3.3l1-1Z"/></svg>',
     close: '<svg viewBox="0 0 16 16"><path d="m4.4 3.3 3.6 3.6 3.6-3.6 1.1 1.1L9.1 8l3.6 3.6-1.1 1.1L8 9.1l-3.6 3.6-1.1-1.1L6.9 8 3.3 4.4l1.1-1.1Z"/></svg>',
@@ -332,12 +333,13 @@
     card.innerHTML = `
       <div class="dv-head">
         <div class="dv-title">
-          <h3 id="card-title">Campaign Spend
-            <button class="icon-btn info-btn" id="info-btn" aria-label="About this chart">${ICON.info}</button>
-          </h3>
+          <h3 id="card-title">Campaign Spend</h3>
           <div class="dv-sub">Last 30 days · all campaigns</div>
         </div>
-        <button class="icon-btn" id="menu-btn" aria-label="Card actions" aria-haspopup="menu" aria-expanded="false">${ICON.kebab}</button>
+        <div class="dv-actions">
+          <button class="icon-btn" id="menu-btn" aria-label="Card actions" aria-haspopup="menu" aria-expanded="false">${ICON.kebab}</button>
+          <button class="chart-info" id="info-btn" aria-label="About this chart">${ICON.infoFilled}</button>
+        </div>
       </div>
       <div class="dv-content"></div>
       <div class="dv-tip" role="tooltip" id="tip"></div>`;
@@ -613,7 +615,7 @@
 
   function wireCard() {
     const info = card.querySelector("#info-btn");
-    const showInfo = () => { const tip = card.querySelector("#tip"); tip.innerHTML = "How campaign spend splits across channels for the selected dates. Channels with › can be opened to see what they're made of."; tip.classList.add("is-on"); const b = info.getBoundingClientRect(), cb = card.getBoundingClientRect(); tip.style.left = (b.left - cb.left) + "px"; tip.style.top = (b.bottom - cb.top + 6) + "px"; };
+    const showInfo = () => { const tip = card.querySelector("#tip"); tip.innerHTML = "How campaign spend splits across channels for the selected dates. Channels with › can be opened to see what they're made of."; tip.classList.add("is-on"); const b = info.getBoundingClientRect(), cb = card.getBoundingClientRect(); tip.style.left = Math.max(8, b.right - cb.left - tip.offsetWidth) + "px"; tip.style.top = (b.bottom - cb.top + 6) + "px"; };
     info.onmouseenter = showInfo; info.onfocus = showInfo; info.onmouseleave = hideTip; info.onblur = hideTip;
 
     const btn = card.querySelector("#menu-btn");
