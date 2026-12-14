@@ -1010,8 +1010,9 @@
         <h3>Next steps</h3>${ul(f.next)}
       </div>`;
     host.innerHTML = list.map((opt, i) => `<section class="dv-option" aria-labelledby="opt-${i}-label">
-      <h2 class="dv-option-title" id="opt-${i}-label">${OPTIONS[opt].label}</h2>${stacked ? why(WHY_NOT[opt]) : final(FINAL)}
-      <div class="dv-box"><article class="Core-DataViz-Card dv-card" aria-labelledby="card-${i}-title"></article></div></section>`).join("");
+      <h2 class="dv-option-title" id="opt-${i}-label">${OPTIONS[opt].label}</h2>
+      <div class="dv-box"><article class="Core-DataViz-Card dv-card" aria-labelledby="card-${i}-title"></article></div>
+      ${stacked ? why(WHY_NOT[opt]) : final(FINAL)}</section>`).join("");
     cards = [...host.querySelectorAll(".dv-card")].map((el, i) => createCard(el, list[i], "card-" + i));
     activeCard = cards[0];
   }

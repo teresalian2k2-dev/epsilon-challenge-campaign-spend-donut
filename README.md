@@ -13,7 +13,7 @@ The data is the brief's sample: $250K total, with Email $100K (Promotional $55K,
 The page is laid out like a CORE UI component page: tabs, then a demo with the cards on the left and the controls on the right.
 
 - **Theme** (the select above the demo) switches the cards and controls between CORE UI's Light and Dark themes. Chart colours fade to the dark data-viz sequence.
-- **Tabs** (top): **Final Design** (Zoom with Context) and **Experimentations**, which gives each of the other five its own box, under a card saying how it works, what I like about it, why I didn't move forward with it, and its ideal use case. The arrow keys move between tabs.
+- **Tabs** (top): **Final Design** (Zoom with Context) and **Experimentations**, which gives each of the other five its own box, followed by a card saying how it works, what I like about it, why I didn't move forward with it, and its ideal use case. The arrow keys move between tabs.
 - **Controls** apply to every card on the tab, and stay in view on the right as you scroll through the experiments.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
   - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
