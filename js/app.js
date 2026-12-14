@@ -1033,26 +1033,6 @@
       ${notes(NOTES[opt])}</div></section>`).join("");
     cards = [...host.querySelectorAll(".dv-card")].map((el, i) => createCard(el, list[i], "card-" + i));
     activeCard = cards[0];
-    buildToc(list);
-  }
-
-  // Table of contents on the left: CORE UI vertical Tabs, one per design. Clicking scrolls to it;
-  // the design in view is marked as you scroll. Buttons, not #links, because the hash holds the settings.
-  function buildToc(list) {
-    const toc = document.getElementById("toc"), sections = [...document.querySelectorAll("#cards .dv-option")];
-    toc.innerHTML = list.map((opt, i) => `<button type="button" class="dv-toc-item">${i + 1}. ${OPTIONS[opt].label}</button>`).join("");
-    const items = [...toc.children];
-    items.forEach((b, i) => (b.onclick = () => sections[i].scrollIntoView({ behavior: settings.reduced ? "auto" : "smooth", block: "start" })));
-    let raf = 0;
-    const spy = () => {
-      raf = 0;
-      let cur = 0;
-      sections.forEach((sec, i) => { if (sec.getBoundingClientRect().top <= innerHeight * 0.4) cur = i; });
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = sections.length - 1;
-      items.forEach((b, i) => { b.classList.toggle("is-active", i === cur); if (i === cur) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
-    };
-    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(spy); }, { passive: true });
-    spy();
   }
 
   // Control panel: built once, then kept in sync

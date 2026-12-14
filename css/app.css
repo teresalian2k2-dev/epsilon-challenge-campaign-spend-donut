@@ -439,7 +439,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .dv-box { display: flex; justify-content: center; width: 100%; }
 .dv-option-title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: var(--coreui-component-primary-text); }
 
-.demo-frame.is-split { background: none; border: 0; gap: 24px; align-items: start; grid-template-columns: 180px minmax(0, 1fr) 300px; }
+.demo-frame.is-split { background: none; border: 0; gap: 24px; align-items: start; }
 .is-split .demo-preview { padding: 0; min-height: 0; gap: 24px; }
 .is-split .dv-stack { align-items: stretch; }
 .is-split .dv-option { gap: 12px; }
@@ -466,22 +466,3 @@ body { --page-text: var(--coreui-component-primary-text); }
 
 /* intro at the top of the controls, clear of the reset button */
 .controls-intro { margin: 0; padding-right: 32px; font-size: 14px; line-height: 20px; color: var(--coreui-component-secondary-text); }
-
-/* Table of contents on the left, as CORE UI vertical Tabs: grey text on a 1px line, the current one in
-   primary text with the blue bar; hover tints the row. It stays in view as the page scrolls. */
-.dv-toc { position: sticky; top: 24px; align-self: start; display: flex; flex-direction: column; }
-.dv-toc-item {
-  position: relative; padding: 9px 16px; text-align: left;
-  font: inherit; font-size: 14px; line-height: 20px; color: var(--coreui-component-secondary-text);
-  background: none; border: 0; border-left: 1px solid var(--coreui-component-primary-border); border-radius: 0 4px 4px 0;
-  cursor: pointer; transition: color var(--timing-fast) var(--easing-standard), background-color var(--timing-fast) var(--easing-standard);
-}
-.dv-toc-item:hover:not(.is-active) { color: var(--coreui-component-unselected-text--hover); background: var(--coreui-component-secondary-background--hover); }
-.dv-toc-item.is-active { color: var(--coreui-component-primary-text); font-weight: 700; }
-.dv-toc-item::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 3px; background: var(--coreui-input--selected); transform: scaleY(0); transition: transform var(--timing-fast) var(--easing-standard); }
-.dv-toc-item.is-active::before { transform: scaleY(1); }
-.dv-toc-item:focus-visible { outline: 2px solid var(--coreui-focus-secondary-outline); box-shadow: 0 0 0 4px var(--coreui-focus-primary-outline); }
-.dv-option { scroll-margin-top: 24px; }
-/* below 1200px there's no room for three columns: the contents go, and the designs and controls stay */
-@media (max-width: 1200px) { .demo-frame.is-split { grid-template-columns: minmax(0, 1fr) 300px; } .dv-toc { display: none; } }
-@media (max-width: 1000px) { .demo-frame.is-split { grid-template-columns: 1fr; } }
