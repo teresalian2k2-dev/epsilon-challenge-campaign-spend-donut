@@ -386,6 +386,20 @@
   }
 
   // ---------------------------------------------------------------- path, centre, legend
+  // The chart and legend are centred on each other (align-items: center). The sunburst's legend
+  // grows while you hover, so re-centring then would slide the chart out from under the pointer.
+  // Instead it centres once on the closed legend and holds both in place while the legend grows.
+  let closedLegendH = 0;
+  function alignSunburst(box, closed) {
+    const body = box.parentElement, chart = body.querySelector(".chart");
+    const sun = state.option === "sunburst" && getComputedStyle(body).gridTemplateColumns.split(" ").length > 1;
+    body.classList.toggle("is-held", sun);
+    if (!sun) { chart.style.marginTop = box.style.marginTop = ""; return; }
+    if (closed || !closedLegendH) closedLegendH = box.offsetHeight;
+    const C = chart.offsetHeight;
+    chart.style.marginTop = Math.max(0, (closedLegendH - C) / 2) + "px";
+    box.style.marginTop = Math.max(0, (C - closedLegendH) / 2) + "px";
+  }
   const breadcrumb = (items, attr) => `<nav aria-label="Breadcrumb" class="Core-PageHeader-navigation is-secondary">${items.map((n, i) => i < items.length - 1
     ? `<button type="button" class="Core-PageHeader-navigationLink crumb" ${attr}="${n.id}">${n.name}</button><span class="Core-PageHeader-navigationSlash" role="separator" aria-hidden="true"></span>`
     : `<span class="Core-PageHeader-navigationEnd" aria-current="page">${n.name}</span>`).join("")}</nav>`;
@@ -432,14 +446,10 @@
       levelItems(D).forEach((n) => rows.push(row(n, 0)));
       return { rows };
     }
-    // sunburst: every level is listed at once, like the rings (the legend scrolls if it's long)
-    if (state.option === "sunburst") {
-      const all = (list, depth) => list.forEach((n) => { rows.push({ ...row(n, depth), drillable: false }); if (drillable(n)) all(n.children, depth + 1); });
-      all(state.data.channels, 0);
-      return { rows };
-    }
     // other options: channels, with the open path expanded underneath
-    const open = new Set(state.option === "popover" ? [] : lineage(D).map((n) => n.id));
+    // sunburst: hovering a channel (or one of its parts) opens it in the legend; otherwise the clicked one stays open
+    const openNode = state.option === "sunburst" ? node(sunOpen) || D : D;
+    const open = new Set(state.option === "popover" ? [] : lineage(openNode).map((n) => n.id));
     const add = (list, depth) => list.forEach((n) => { const r = row(n, depth); rows.push(r); if (open.has(n.id) && drillable(n)) { r.expanded = true; add(n.children, depth + 1); } });
     add(state.data.channels, 0);
     return { rows };
@@ -449,7 +459,7 @@
   function renderLegend(force) {
     const box = card.querySelector(".dv-legend"); if (!box) return;
     const { rows } = legendRows();
-    const sig = state.option + "|" + state.drilled + "|" + JSON.stringify(state.flags) + "|" + state.narrow;
+    const sig = state.option + "|" + state.drilled + "|" + JSON.stringify(state.flags) + "|" + state.narrow + "|" + (state.option === "sunburst" ? sunOpen : "");
     if (sig !== legendSig || force) {
       const changedLevel = legendSig.split("|")[1] !== String(state.drilled) && state.option === "zoom";
       legendSig = sig;
@@ -459,7 +469,7 @@
       if (D && drillable(D) && D.children.length === 1) note = `${D.name} has only one ${kindWord(D)}, so it's 100% ${D.children[0].name}.`;
       if (D && drillable(D) && D.children.some((k) => k.unattributed)) note = `${money(D.children.find((k) => k.unattributed).value)} of ${D.name} isn't tagged to a ${kindWord(D)} yet.`;
       box.innerHTML = `
-        <ul class="Core-DataViz-Legend is-vertical lg-list ${state.option === "sunburst" ? "is-scroll" : ""} ${changedLevel ? "anim-in" : ""} ${state.option === "sunburst" ? "no-pct" : ""}" role="list">
+        <ul class="Core-DataViz-Legend is-vertical lg-list ${changedLevel ? "anim-in" : ""} ${state.option === "sunburst" ? "no-pct" : ""}" role="list">
           ${rows.map((r, i) => `<li class="Core-DataViz-Legend-item"><button type="button" class="lg-row ${r.depth ? "is-child" : ""} ${r.drillable ? "is-drillable" : ""} ${r.expanded ? "is-expanded" : ""}"
               data-key="${r.key}" style="animation-delay:${i * 30}ms;${r.depth ? `padding-left:${5 + 18 * r.depth}px` : ""}"
               aria-label="${r.n.name}, ${money(r.n.value)}, ${r.p}${r.drillable ? ", has breakdown" : ""}" ${r.drillable ? `aria-expanded="${r.expanded}"` : ""}>
@@ -475,6 +485,7 @@
         b.onblur = () => setHover(null);
       });
       if (focused) { const f = box.querySelector(`[data-key="${focused}"]`); if (f) f.focus({ preventScroll: true }); }
+      alignSunburst(box, !(node(sunOpen) || node(state.drilled)));
     }
     // highlight only (no rebuild)
     const G = focusGroup();
@@ -663,14 +674,15 @@
   // Popover option: hovering a channel that has a breakdown opens its popover (no click needed).
   let popCloseTimer = 0, popHovered = false, suppressKey = null; // suppressKey: closed with Esc, stays closed until you move on
   let hoverFromLegend = false;
+  // sunburst: what the legend shows open. It follows the hover, but waits a moment before closing,
+  // so you can move from a slice across to its parts in the legend.
+  let sunOpen = null, sunTimer = 0;
   function setHover(key, anchorEl) {
     if (state.hover === key) return;
     state.hover = key; hoverFromLegend = !!anchorEl;
-    if (state.option === "sunburst" && key && !anchorEl) {
-      // hovering a slice brings its row into view in the scrolling legend (without scrolling the page)
-      const list = card.querySelector(".lg-list.is-scroll"), r = list && list.querySelector(`[data-key="${key}"]`);
-      if (r) { const top = r.offsetTop - list.offsetTop, bottom = top + r.offsetHeight;
-        if (top < list.scrollTop) list.scrollTop = top; else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight; }
+    if (state.option === "sunburst") {
+      clearTimeout(sunTimer);
+      if (key) sunOpen = key; else sunTimer = setTimeout(() => { if (!state.hover) { sunOpen = null; renderLegend(); } }, MS.medium);
     }
     const n = node(key);
     if (state.option === "popover") {
@@ -797,7 +809,7 @@
     el.querySelectorAll("input").forEach((inp) => (inp.onchange = () => onPick(inp.value)));
   }
 
-  const resetState = () => { state.drilled = null; state.prevDrilled = null; state.hover = null; splitHoverId = null; legendSig = ""; };
+  const resetState = () => { sunOpen = null; clearTimeout(sunTimer); state.drilled = null; state.prevDrilled = null; state.hover = null; splitHoverId = null; legendSig = ""; };
   const reload = () => { state.data = makeData(state.status, state.flags); resetState(); state.table = false; openRows.clear(); saveHash(); renderContent(); syncPanel(); };
   function setStatus(id) { state.status = id; reload(); }
 

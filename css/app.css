@@ -170,8 +170,7 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
    The chart sits at the left of its half; the legend starts at the middle with compact rows.
    The open space after the chart is where the tooltip goes. */
 .dv-body { --chart: 200px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
-/* Sunburst lists every level at once; past the chart's height the legend scrolls */
-.lg-list.is-scroll { max-height: var(--chart); overflow-y: auto; padding: 2px; margin: -2px; }
+.dv-body.is-held { align-items: start; } /* sunburst: offsets set in JS so hover doesn't move the chart */
 .dv-body > .dv-legend { max-width: 280px; }
 /* When the card gets too small for halves, the legend wraps below the chart */
 @container (max-width: 440px) {
