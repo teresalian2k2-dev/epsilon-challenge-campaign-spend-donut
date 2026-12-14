@@ -57,7 +57,7 @@
 
   // Final design: how it works, what I like, things to consider, and next steps
   const FINAL = {
-    "how": "Clicking a channel grows its slice into the full ring, split into its parts. A thin track inside the ring always shows the whole total, with the open channel lit up in its real place; pointing at a part lights just that part's share. The centre names the open channel, its spend, its share of the level above and its share of the total; pointing at a slice or a legend row shows it there instead, so the card needs no tooltip. Every percentage in the legend is out of the total, so it reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a slice on the track jumps straight to it; pressing Esc goes back.",
+    "how": "Clicking a channel grows its slice into the full ring, split into its parts. A thin track inside the ring always shows the whole total, with the open channel lit up in its real place. The centre names the open channel, its spend, its share of the level above and its share of the total; pointing at a slice or a legend row shows it there instead, so the card needs no tooltip. Every percentage in the legend is out of the total, so it reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
     "like": "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.",
     "consider": [
       "The track only shows the level directly above. Further up, the legend's open rows show the path.",
@@ -360,15 +360,12 @@
           // The whole total stays on screen as a thin track inside the ring, at its real sizes and
           // places: the open slice in its colour, the rest grey until you point at one. The channels
           // you're inside are split into their parts down to the open level, so it always sits in place.
-          // The open channel is drawn as its parts, so pointing at one lights just its share of the total.
-          const track = [], up = D ? lineage(D) : [], tAng = D ? globalAngles() : {};
+          const track = [], up = D ? lineage(D).slice(0, -1) : [], tAng = D ? globalAngles() : {};
           const walk = (list) => list.forEach((n) => (up.includes(n) ? walk(n.children) : track.push(n)));
           if (D) walk(state.data.channels);
           track.forEach((n) => {
             const a = arc(n, tAng[n.id], TRACK); a.key = TRACK_KEY + n.id; a.drillable = n === D || drillable(n);
-            // at rest the open channel's parts are lit; pointing at something lights only it (or the parts it holds)
-            const on = hn ? lineage(n).includes(hn) || lineage(hn).includes(n) : lineage(n).includes(D);
-            if (!on) grey(a);
+            if (n !== D && H !== a.key && H !== n.id) grey(a); // pointing at it, on the track or in the legend, shows its colour
             arcs.push(a);
           });
           const zEnter = enter, zExit = exit, goingIn = D && P === D.parent, comingBack = P && P.parent === D;
