@@ -686,7 +686,7 @@
     x = Math.max(8, Math.min(cw - w - 8, x)); y = Math.max(8, y);
     tip.style.left = x + "px"; tip.style.top = y + "px";
     clearTimeout(tipTimer); tipTimer = 0;
-    if (sticky) tipTimer = setTimeout(() => { tipTimer = 0; if (state.hover !== key) hideTip(); else showTip(key); }, 1800);
+    if (sticky) tipTimer = setTimeout(() => { tipTimer = 0; if (state.hover !== key || (state.option === "context" && hoverFromLegend)) hideTip(); else showTip(key); }, 1800);
   }
   function hideTip() { const tip = card.querySelector(".dv-tip"); if (tip) tip.classList.remove("is-on"); }
 
@@ -849,7 +849,9 @@
     }
     if (state.option === "sunburst") renderCentre();
     renderLegend(); renderArcs(MS.superFast); // CORE UI: small changes like hover take $timingSuperFast
-    if (key) showTip(key); else hideTip();
+    // Zoom with Context: a legend row already shows its name, spend and share, and the tree shows its place,
+    // so pointing at a row only lights its slice; the tooltip is for the chart, which has no labels
+    if (key && !(state.option === "context" && hoverFromLegend)) showTip(key); else hideTip();
   }
   function setOpen(id) {
     state.prevDrilled = state.drilled; state.drilled = id;
