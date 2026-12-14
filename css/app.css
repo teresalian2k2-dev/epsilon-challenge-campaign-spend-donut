@@ -31,14 +31,21 @@ h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; mar
 
 .page-head { padding: 32px 40px 24px; }
 
+.topbar {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  padding: 0 40px 24px;
+}
+.topbar-tools { display: flex; align-items: flex-end; gap: 24px; }
+
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: 220px minmax(0, 1fr);
   gap: 32px;
   padding: 0 40px 48px;
   align-items: start;
 }
-@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+.stage { display: grid; gap: 16px; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
 
 /* The dashboard canvas the card sits on */
 .stage-canvas {
@@ -254,8 +261,7 @@ h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; mar
 .Core-Button:hover { background: var(--coreui-component-primary-background--hover); }
 
 /* ---------- Controls panel: CORE UI Segmented control ---------- */
-.panel { display: grid; gap: 20px; }
-.panel-row { display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.panel { display: grid; gap: 16px; }
 .Core-SegmentedGroup { border: 0; padding: 0; margin: 0; min-width: 0; }
 .Core-SegmentedGroup-label { color: var(--coreui-input-text); margin-bottom: 4px; padding: 0; font-size: 12px; line-height: normal; }
 .Core-SegmentedGroup-content {
@@ -266,6 +272,8 @@ h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; mar
   background-color: var(--coreui-input-background);
 }
 .Core-SegmentedGroup-content.is-wrapping { flex-wrap: wrap; }
+.Core-SegmentedGroup-content.is-vertical { flex-direction: column; align-items: stretch; width: 100%; }
+.Core-SegmentedGroup-content.is-vertical .Core-Segmented-Button { text-align: left; }
 .Core-Segmented-Button {
   border: 3px solid transparent;
   border-radius: var(--radius);
