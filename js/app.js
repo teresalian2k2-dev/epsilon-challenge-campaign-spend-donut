@@ -436,7 +436,8 @@
     // (Zoom with Context and the sunburst do this above, with their track and branches)
     if (H && state.option !== "context" && state.option !== "sunburst") {
       const hn = node(H);
-      if (hn) arcs.forEach((a) => { if (!(lineage(a.data).includes(hn) || lineage(hn).includes(a.data))) grey(a); });
+      // what you point at gets its colour back even if a click had greyed it out
+      if (hn) arcs.forEach((a) => { if (lineage(a.data).includes(hn) || lineage(hn).includes(a.data)) a.col = rgb(colorOf(a.data)); else grey(a); });
     }
     return { arcs, enter, exit, dur };
   }
