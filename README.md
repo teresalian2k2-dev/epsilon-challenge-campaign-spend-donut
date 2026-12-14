@@ -73,7 +73,7 @@ Display and Search have no breakdown. All six options handle them the same way:
 | Case | What happens |
 |---|---|
 | Multi-level | Breakdowns with their own breakdowns, 4 levels deep, the most CORE UI allows a sunburst (Email › Promotional › Black Friday › Early access). Each option goes one level deeper the same way: the zooms add to the path (and the track inside the ring always shows the whole total), the popover opens the next level inside itself, the sunburst adds a ring, split splits again, and the outer arc grows another arc. |
-| Single child | Paid Social only has Meta. It still opens, to one full ring, and Meta shows 100%. |
+| Single child | Paid Social only has Meta. It still opens, to one full ring, and Meta shows 30% of the total. |
 | Many small | Four tiny channels are grouped into Other (4), which opens like any channel. |
 | Empty | CORE UI's empty chart state: no spend in this period, try a wider date range. |
 | Loading | The ring and legend keep their shape while data loads. |

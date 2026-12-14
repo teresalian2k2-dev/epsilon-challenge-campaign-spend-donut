@@ -263,7 +263,8 @@
   // The drill-down options show a share of the opened parent.
   // Zoom with Context too: its legend lists every channel with the open one's parts inside it, so every
   // percentage is out of the same whole, the total
-  const ofTotal = () => state.option === "sunburst" || state.option === "context";
+  // every percentage in every design is out of the total (Zoom with Context's centre also gives the level above)
+  const ofTotal = () => true;
   const shareOf = (n) => (n.parent && !ofTotal() ? n.parent.value : total());
   const ofWhat = (n) => (n.parent && !ofTotal() ? n.parent.name : "total");
   const money = (v) => "$" + (Math.round(v * 10) / 10) + "K";
@@ -667,7 +668,7 @@
     pop.innerHTML = `<div class="pop-head">${chain.length > 1 ? breadcrumb(chain, "data-node") : ""}<b>${N.name}</b>
         <span class="pop-meta">${money(N.value)} · ${pct(N.value, shareOf(N))} of ${ofWhat(N)}</span></div>
       ${N.children.map((k, i) => `<div class="pop-row ${drillable(k) ? "is-drillable" : ""}" ${drillable(k) ? `role="button" tabindex="0" data-node="${k.id}" aria-label="${k.name}, open breakdown"` : ""} style="animation-delay:${60 + i * 40}ms">
-          <span class="lg-name">${k.name}</span><span class="lg-val">${money(k.value)}</span><span class="lg-pct">${pct(k.value, N.value)}</span><span class="pop-chev">${drillable(k) ? ICON.chev : ""}</span>
+          <span class="lg-name">${k.name}</span><span class="lg-val">${money(k.value)}</span><span class="lg-pct">${pct(k.value, total())}</span><span class="pop-chev">${drillable(k) ? ICON.chev : ""}</span>
           <div class="pop-bar"><i style="width:${(k.value / N.value) * 100}%;background:${swatch(k)};animation-delay:${80 + i * 40}ms"></i></div></div>`).join("")}
       ${N.children.length === 1 ? `<p class="lg-note" style="margin:6px 0 0">The only ${kindWord(N)} with spend.</p>` : ""}`;
     pop.querySelectorAll("[data-node]").forEach((el) => {
