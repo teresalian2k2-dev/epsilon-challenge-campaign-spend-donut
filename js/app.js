@@ -528,10 +528,9 @@
         b.classList.toggle("is-active", isHover);
         b.classList.toggle("is-dim", false);
       } else if (state.option === "sunburst") {
-        // the row you are on gets the highlight; rows outside its branch grey out like the rings
-        const branch = sunBranch(state.hover);
+        // the row you are on gets the highlight; on hover the legend keeps its colours (only the rings grey out)
         b.classList.toggle("is-active", state.hover ? isHover : state.drilled === b.dataset.key);
-        b.classList.toggle("is-dim", branch ? !branch.has(b.dataset.key) : !!(G && !inG));
+        b.classList.toggle("is-dim", !state.hover && !!(G && !inG));
       } else {
         b.classList.toggle("is-active", !!(isHover || inG));
         b.classList.toggle("is-dim", !!(G && !inG));
