@@ -121,6 +121,10 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .donut-header h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.15; }
 .Core-DataViz-Card-header .Core-Button--icon { width: 24px; height: 24px; border: 1px solid transparent; color: var(--coreui-iconbutton-icon); }
 .Core-DataViz-Card-header .Core-Button--icon svg { width: 14px; height: 14px; }
+.dv-actions { display: flex; gap: 4px; align-items: center; }
+.dv-move-btn { cursor: grab; }
+.dv-more { position: relative; }
+.dv-more-menu { left: auto; right: 0; width: max-content; min-width: 160px; }
 .Core-DataViz-Card-info { display: flex; align-items: center; height: 24px; }
 
 /* CORE UI radial "Chart Info" badge, sized to the 24px info slot */

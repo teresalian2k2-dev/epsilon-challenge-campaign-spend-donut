@@ -77,16 +77,17 @@ Display and Search have no breakdown. All six options handle them the same way:
 
 ## Card actions
 
-The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px padding, a 24px header with the title, a **View data table** icon button and the Chart Info badge, then the chart and a vertical Data Viz Legend.
+The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px padding, a 24px header with the title, PeopleCloud's **Move** (≡) and **More** (⋮) card actions and the Chart Info badge, then the chart and a vertical Data Viz Legend.
 
 - **ⓘ Chart info** (CORE UI's optional Chart Info element) explains what the chart shows.
-- **▦ View data table** opens a CORE UI Modal with a CORE UI Table, as the CORE UI radial demo does. Rows with a breakdown expand with +. The button is hidden while there's no data.
+- **⋮ More › View Data Table** opens a CORE UI Modal with a CORE UI Table, as the CORE UI radial demo does. Rows with a breakdown expand with +. The menu is hidden while there's no data.
+- **≡ Move** is the dashboard's handle for dragging the card; it doesn't move anything in this prototype.
 
 ## Accessibility
 
 - Every legend row is a button. Tab moves to the legend, the arrow keys move between rows, Enter opens a channel, and Esc goes back.
 - Focus uses CORE UI's focus style: a 2px ring with a 4px halo.
-- Icon-only buttons (▦, ↺, and × in the modal) have an aria-label and a CORE UI tooltip on hover and focus.
+- Icon-only buttons (≡, ⋮, ↺, and × in the modal) have an aria-label and a CORE UI tooltip on hover and focus.
 - The centre value is announced when it changes.
 - Animations respect the system reduced-motion setting, as well as the toggle on the page.
 
