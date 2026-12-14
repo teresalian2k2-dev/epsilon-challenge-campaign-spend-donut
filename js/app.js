@@ -426,19 +426,19 @@
     const row = (n, depth) => ({ n, key: n.id, depth, p: pct(n.value, shareOf(n)), drillable: drillable(n), expanded: false });
     if (state.option === "zoom") {
       levelItems(D).forEach((n) => rows.push(row(n, 0)));
-      return { head: D ? `${D.name} · % of ${D.name}` : "All channels · % of total", rows };
+      return { rows };
     }
     // other options: channels, with the open path expanded underneath
     const open = new Set(state.option === "popover" ? [] : lineage(D).map((n) => n.id));
     const add = (list, depth) => list.forEach((n) => { const r = row(n, depth); rows.push(r); if (open.has(n.id) && drillable(n)) { r.expanded = true; add(n.children, depth + 1); } });
     add(state.data.channels, 0);
-    return { head: null, rows };
+    return { rows };
   }
 
   let legendSig = "";
   function renderLegend(force) {
     const box = card.querySelector(".dv-legend"); if (!box) return;
-    const { head, rows } = legendRows();
+    const { rows } = legendRows();
     const sig = state.option + "|" + state.drilled + "|" + JSON.stringify(state.flags) + "|" + state.narrow;
     if (sig !== legendSig || force) {
       const changedLevel = legendSig.split("|")[1] !== String(state.drilled) && state.option === "zoom";
@@ -448,7 +448,7 @@
       let note = "";
       if (D && drillable(D) && D.children.length === 1) note = `${D.name} has only one ${kindWord(D)}, so it's 100% ${D.children[0].name}.`;
       if (D && drillable(D) && D.children.some((k) => k.unattributed)) note = `${money(D.children.find((k) => k.unattributed).value)} of ${D.name} isn't tagged to a ${kindWord(D)} yet.`;
-      box.innerHTML = `${head ? `<p class="lg-head">${head}</p>` : ""}
+      box.innerHTML = `
         <ul class="lg-list ${changedLevel ? "anim-in" : ""}" role="list">
           ${rows.map((r, i) => `<li><button class="lg-row ${r.depth ? "is-child" : ""} ${r.drillable ? "is-drillable" : ""} ${r.expanded ? "is-expanded" : ""}"
               data-key="${r.key}" style="animation-delay:${i * 30}ms;${r.depth ? `padding-left:${5 + 18 * r.depth}px` : ""}"

@@ -177,7 +177,6 @@ h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; mar
 
 /* ---------- Legend ---------- */
 .dv-legend { min-width: 0; }
-.lg-head { font-size: 12px; font-weight: 600; color: var(--coreui-component-secondary-text); margin: 0 0 4px 8px; }
 .lg-list { list-style: none; margin: 0; padding: 0; }
 .lg-row {
   width: 100%;
