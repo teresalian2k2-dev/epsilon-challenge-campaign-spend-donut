@@ -70,6 +70,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - The whole picture, every level, fits in one glance without clicking.
 - Each part sits right outside its channel, so it's clear what belongs to what.
 - Hovering one branch greys out the rest, so it's easy to follow one channel all the way out.
+- CORE UI already has a sunburst chart, so it would take the least work for engineering to build.
 
 **Things to consider**
 

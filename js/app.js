@@ -55,7 +55,8 @@
       "works": [
         "The whole picture, every level, fits in one glance without clicking.",
         "Each part sits right outside its channel, so it's clear what belongs to what.",
-        "Hovering one branch greys out the rest, so it's easy to follow one channel all the way out."
+        "Hovering one branch greys out the rest, so it's easy to follow one channel all the way out.",
+        "CORE UI already has a sunburst chart, so it would take the least work for engineering to build."
       ],
       "consider": [
         "A part only gets the angle of its channel's slice, so a small channel's parts are slivers too thin to read or point at.",
