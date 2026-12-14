@@ -60,11 +60,11 @@
 
   // Final design: how it works, what I like, things to consider, and next steps
   const FINAL = {
-    "how": "Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the level above. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
+    "how": "Clicking a channel grows its slice into the full ring, split into its parts. The other channels shrink into a thin track inside the ring, at their real sizes. The centre names the open channel, its spend and its share of the total; every percentage in the card is out of the total, so the legend reads as one list. In the legend, the open channel expands like a tree, with its parts underneath; clicking it again closes it and goes back up a level. Clicking a channel on the track jumps straight to it; clicking the open one, or pressing Esc, goes back.",
     "like": "It drills down the way the brief asks without losing the whole picture: the track keeps the sense of scale. Every level gets the full ring, so even small channels are easy to read and tap. You always know where you are and how to get back, and the motion shows where each slice goes.",
     "consider": [
       "The track only shows the level directly above. Further up, the legend's open rows show the path.",
-      "The legend's percentages are of the open channel, while the centre's is of the level above, so there are two bases on screen.",
+      "Because every percentage is out of the total, a part's share doesn't match how much of the ring it fills: Promotional fills 55% of the ring but reads 22%.",
       "CORE UI's data colours run out after six channels, and the lightest parts are dim in the dark theme."
     ],
     "next": [
@@ -261,7 +261,9 @@
   const siblings = (n) => (n.parent ? n.parent.children : state.data.channels);
   // The sunburst shows every ring as a share of the grand total, as CORE UI's sunburst does.
   // The drill-down options show a share of the opened parent.
-  const ofTotal = () => state.option === "sunburst";
+  // Zoom with Context too: its legend lists every channel with the open one's parts inside it, so every
+  // percentage is out of the same whole, the total
+  const ofTotal = () => state.option === "sunburst" || state.option === "context";
   const shareOf = (n) => (n.parent && !ofTotal() ? n.parent.value : total());
   const ofWhat = (n) => (n.parent && !ofTotal() ? n.parent.name : "total");
   const money = (v) => "$" + (Math.round(v * 10) / 10) + "K";
@@ -560,7 +562,7 @@
     if (state.option === "context") box.prepend(lab); else box.querySelector(".centre-line").after(lab);
     // Zoom with Context: "40% of Total" under the name, as data (the way back is the legend's collapse row)
     const of = box.querySelector(".centre-of");
-    of.textContent = state.option === "context" && D ? `${pct(D.value, shareOf(D))} of ${D.parent ? D.parent.name : "Total"}` : "";
+    of.textContent = state.option === "context" && D ? `${pct(D.value, total())} of Total` : "";
     // count the number between values (motion explains the change)
     const el = box.querySelector(".centre-value"), from = centreShown == null ? value : centreShown, t0 = performance.now(), dur = state.reduced ? 0 : MS.medium;
     cancelAnimationFrame(centreAnim);
@@ -584,7 +586,7 @@
     return { rows };
   }
 
-  let legendSig = "";
+  let legendSig = "", cappedH = 0;
   function renderLegend(force) {
     const box = card.querySelector(".dv-legend"); if (!box) return;
     const { rows } = legendRows();
@@ -612,6 +614,16 @@
         b.onblur = () => leaveHover();
       });
       if (focused) { const f = box.querySelector(`[data-key="${focused}"]`); if (f) f.focus({ preventScroll: true }); }
+      // Zoom with Context: the legend keeps the height it has with nothing open, so the card never grows;
+      // opening a channel scrolls inside it, with the open channel at the top
+      if (state.option === "context") {
+        const list = box.querySelector(".lg-list");
+        list.classList.add("is-capped");
+        if (!state.drilled) { list.style.maxHeight = ""; cappedH = list.offsetHeight; }
+        if (cappedH) list.style.maxHeight = cappedH + "px";
+        const r = state.drilled && list.querySelector(`[data-key="${state.drilled}"]`);
+        if (r) list.scrollTop = r.parentElement.offsetTop - list.firstElementChild.offsetTop;
+      }
       alignSunburst(box, !state.drilled);
     }
     // highlight only (no rebuild)
@@ -649,7 +661,7 @@
     const n = node(key);
     // zoom: the breadcrumb above the chart already shows the trail, so the tooltip names just the slice
     const path = isZoom() ? n.name : lineage(n).map((x) => x.name).join(" | ");
-    const list = () => `<ul>${n.children.map((k) => `<li><span>${k.name}</span><span>${pct(k.value, n.value)}</span></li>`).join("")}</ul>`;
+    const list = () => `<ul>${n.children.map((k) => `<li><span>${k.name}</span><span>${pct(k.value, shareOf(k))}</span></li>`).join("")}</ul>`;
     let extra = "";
     if (!message && isTrack(key)) {
       // a neighbour shows its breakdown, like a slice in the ring; the open one is already on the ring
