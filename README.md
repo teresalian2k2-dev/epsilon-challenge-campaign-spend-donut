@@ -42,10 +42,6 @@ It drills down the way the brief asks without losing the whole picture: the trac
 ### Next steps
 
 - Test with people three or four levels deep, to see whether the track and the legend's open rows are enough for them to keep track of where they are.
-- Give the track a bigger touch target without making it look heavier.
-- Let the keyboard move along the track, for example with the arrow keys.
-- Try it with real data: more than six channels, long names, and very small values.
-- Share the track with the CORE UI team as a possible addition to the radial chart.
 
 ## Experimentations (not moved forward)
 
