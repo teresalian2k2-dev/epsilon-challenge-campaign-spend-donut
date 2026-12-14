@@ -218,7 +218,6 @@
     chev: '<svg class="lg-chev" viewBox="0 0 12 12"><path d="M4.3 2.3 8 6l-3.7 3.7-1-1L6 6 3.3 3.3l1-1Z"/></svg>',
     plus: '<svg viewBox="0 0 12 12"><path d="M5.25 1h1.5v4.25H11v1.5H6.75V11h-1.5V6.75H1v-1.5h4.25V1Z"/></svg>',
     minus: '<svg viewBox="0 0 12 12"><path d="M1 5.25h10v1.5H1z"/></svg>',
-    error: '<svg class="error-icon" viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2Zm0 4.5 7.5 13h-15L12 6.5ZM11 10v5h2v-5h-2Zm0 6v2h2v-2h-2Z"/></svg>',
   };
 
   // ---------------------------------------------------------------- state
@@ -542,17 +541,19 @@
         <div class="dv-legend"><div class="skel-rows">${[70, 55, 60, 45, 50].map((w) => `<div class="skeleton" style="width:${w}%"></div>`).join("")}</div></div></div>`;
       engine.svg = null; return;
     }
+    // Empty and error: CORE UI Empty State (Graphic Message), the Mini size for small spaces like a card,
+    // with its own illustrations: Empty Charts for no spend, No Data when it couldn't load
+    const graphic = (svg, title, text, extra = "") => `<div class="dv-state"><div class="Core-Graphic-Message Core-Mini">
+        <div class="Core-Graphic-icon">${svg}</div>
+        <div class="Core-Graphic-Message-Content"><strong class="Core-Graphic-Message-Header">${title}</strong>
+        <p class="Core-Graphic-Message-Paragraph">${text}</p>${extra}</div></div></div>`;
     if (d.status === "empty") {
-      box.innerHTML = `<div class="dv-state"><div class="ring-empty" aria-hidden="true"></div>
-        <div class="Core-Graphic-Message-Header">No spend in this period</div>
-        <div class="Core-Graphic-Message-Paragraph">None of your campaigns spent money in this period. Try a wider date range.</div></div>`;
+      box.innerHTML = graphic(`<svg viewBox="0 0 160 160" aria-hidden="true" focusable="false"><defs><linearGradient id="${uid}-graphic" y1="80" x2="160" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#aad3ff"></stop><stop offset="0.04" stop-color="#add4ff" stop-opacity="0.96"></stop><stop offset="0.71" stop-color="#dbecff" stop-opacity="0.28"></stop><stop offset="1" stop-color="#eef5ff" stop-opacity="0"></stop></linearGradient></defs><path d="M54.63,149.9c-15.93.19-24.64-5.69-30-15.73a76.49,76.49,0,0,1-6.9-20.76c-1.63-8.21-4.66-15.23-10.41-21.36-9.43-10-9.8-19.61-1.1-30.34,2.78-3.43,6.56-6.13,10.16-8.77A30.54,30.54,0,0,1,24,49.13C35.6,45,43.56,37.22,48.93,26.12c6.43-13.29,17.42-18.37,31.79-15,5,1.16,10.36,2.91,14.23,6,8.72,7.05,18.56,10.83,29.1,14.1,18.31,5.68,30.42,18.31,34.93,37.08,3.07,12.79-.82,24.06-11.11,32.54-8.93,7.35-19.05,12.68-30.57,14.42-16.09,2.43-28.45,11.11-39.55,22.27C70.29,145.06,61.47,149.73,54.63,149.9Z" fill="url(#${uid}-graphic)"></path><path d="M113.7,100.36a1.65,1.65,0,0,0-.65-2.23L81.47,80.81a1.62,1.62,0,0,0-2.22.65L61.92,113a1.64,1.64,0,0,0,.65,2.22A37.7,37.7,0,0,0,113.7,100.36Z" fill="#70b7ff"></path><path d="M44.36,82.46l36.31-5.83,31.08,17.06A1.65,1.65,0,0,0,114,93c9.12-16.62,1.73-38.27-16.48-48.25A37.69,37.69,0,0,0,46.38,59.68,27.94,27.94,0,0,0,42.5,81.15,1.63,1.63,0,0,0,44.36,82.46Z" fill="#2b99ff"></path><path d="M59.05,111.46,74.8,82.75a1.63,1.63,0,0,0-.64-2.22,1.69,1.69,0,0,0-1.08-.18l-33.34,6a1.65,1.65,0,0,0-1.09.72l0,.1a1.59,1.59,0,0,0-.15,1.19A37.73,37.73,0,0,0,56.83,112.1,1.63,1.63,0,0,0,59.05,111.46Z" fill="#eef5ff"></path></svg>`, "No spend in this period", "None of your campaigns spent money in this period. Try a wider date range.");
       engine.svg = null; return;
     }
     if (d.status === "error") {
-      box.innerHTML = `<div class="dv-state">${ICON.error}
-        <div class="Core-Graphic-Message-Header">Campaign spend couldn't load</div>
-        <div class="Core-Graphic-Message-Paragraph">Something went wrong. Please try again.</div>
-        <button type="button" class="Core-Button Core-Button--secondary" data-retry>Try Again</button></div>`;
+      box.innerHTML = graphic(`<svg viewBox="0 0 160 160" aria-hidden="true" focusable="false"><defs><linearGradient id="${uid}-graphic" x1="8829.28" y1="-2146.64" x2="8991.91" y2="-2144.79" gradientTransform="translate(9244.72 369.22) rotate(-164.65)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#aad3ff"></stop><stop offset="0.04" stop-color="#add4ff" stop-opacity="0.96"></stop><stop offset="0.71" stop-color="#dbecff" stop-opacity="0.28"></stop><stop offset="1" stop-color="#eef5ff" stop-opacity="0"></stop></linearGradient></defs><path d="M14.23,113.81C3.23,102.82-1.89,88.22.63,76s12.58-22.15,23.66-33.4S47.41,18.74,64.43,15.77s38.94,3.76,55,15,26.12,26.8,33,43.07,10.68,33.19,4.12,46-23.34,21.62-41.32,24.22-37.08-1-55.1-6.47S25.24,124.8,14.23,113.81Z" fill="url(#${uid}-graphic)"></path><path d="M22.19,89.44a24.27,24.27,0,0,1,9.09-18.27A12.35,12.35,0,0,1,47,54.39a24.32,24.32,0,0,1,40.23-4.1,20.09,20.09,0,0,1,32.86,16.08c0,.23,0,.45,0,.68a24.33,24.33,0,1,1-21.86,42.34,24.31,24.31,0,0,1-37.54.56A24.33,24.33,0,0,1,22.19,89.44Zm0,0" fill="#2b99ff"></path><path d="M60.63,110l0,0h0Zm0,0" fill="#c1cdd3"></path><path d="M101.4,83a23.58,23.58,0,1,1-6.91-16.68A23.58,23.58,0,0,1,101.4,83Zm0,0" fill="#aad3ff"></path><path d="M87,88l-5-5,5-5a2.95,2.95,0,0,0-4.17-4.17l-5,5-5-5A2.95,2.95,0,0,0,68.64,78l5,5-5,5a2.95,2.95,0,1,0,4.17,4.17l5-5,5,5A2.95,2.95,0,0,0,87,88Zm0,0" fill="#eff5ff"></path></svg>`, "Campaign spend couldn't load", "Something went wrong. Please try again.",
+        `<button type="button" class="Core-Button Core-Button--secondary" data-retry>Try Again</button>`);
       engine.svg = null;
       box.querySelector("[data-retry]").onclick = () => { setStatus("loading"); setTimeout(() => setStatus("ok"), 900); };
       return;

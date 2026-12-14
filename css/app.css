@@ -327,15 +327,19 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 
 /* ---------- Empty, loading, error ---------- */
 .dv-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 232px; gap: 8px; }
-.dv-state .Core-Graphic-Message-Header { font-size: 14px; font-weight: 700; }
-.dv-state .Core-Graphic-Message-Paragraph { font-size: 13px; color: var(--coreui-component-secondary-text); max-width: 280px; }
-.ring-empty { width: 96px; height: 96px; border-radius: 50%; border: 2px dashed var(--coreui-component-primary-border); position: relative; }
-.ring-empty::after { content: ""; position: absolute; inset: 18px; border-radius: 50%; border: 2px dashed var(--coreui-component-primary-border); }
+/* CORE UI Empty State (Graphic Message), Mini: a 72px illustration over a centred title and line of text,
+   up to 280px wide. The illustration fades in after 100ms, the text after 200ms, 200ms each. */
+.Core-Graphic-Message { display: flex; flex-direction: column; align-items: center; margin: 0 auto; max-width: 280px; }
+.Core-Graphic-icon { width: 72px; height: 72px; margin-bottom: 8px; animation: fade-in var(--timing-fast) var(--easing-out) var(--timing-super-fast) both; }
+.Core-Graphic-icon svg { display: block; width: 100%; height: 100%; }
+.Core-Graphic-Message-Content { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; animation: fade-in var(--timing-fast) var(--easing-out) var(--timing-fast) both; }
+.Core-Graphic-Message-Header { font-size: 14px; font-weight: 700; color: var(--coreui-component-primary-text); }
+.Core-Graphic-Message-Paragraph { margin: 0; font-size: 13px; color: var(--coreui-component-primary-text); }
+.Core-Graphic-Message-Content .Core-Button { margin-top: 12px; }
 .skeleton { background: var(--dv-muted-light); border-radius: var(--radius); animation: pulse 1.2s var(--easing-standard) infinite; }
 .skel-ring { width: var(--chart); height: var(--chart); border-radius: 50%; border: calc(var(--chart) * 0.1) solid var(--dv-muted-light); animation: pulse 1.2s var(--easing-standard) infinite; }
 .skel-rows { display: grid; gap: 14px; width: 100%; }
 .skel-rows .skeleton { height: 12px; }
-.error-icon { width: 40px; height: 40px; fill: var(--coreui-status-error-fill, var(--coreui-component-icon)); }
 
 /* ---------- CORE UI Button (from the component CSS: 36px, 8/16 padding, 600, 1px border, ring + halo focus) ---------- */
 .Core-Button {

@@ -179,9 +179,9 @@ Display and Search have no breakdown. All six options handle them the same way:
 | Multi-level | Breakdowns with their own breakdowns, 4 levels deep, the most CORE UI allows a sunburst (Email › Promotional › Black Friday › Early access). Each option goes one level deeper the same way: the zooms add to the path (and the track inside the ring always shows the whole total), the popover opens the next level inside itself, the sunburst adds a ring, split splits again, and the outer arc grows another arc. |
 | Single child | Paid Social only has Meta. It still opens, to one full ring, and Meta shows 30% of the total. |
 | Many small | Four tiny channels are grouped into Other (4), which opens like any channel. |
-| Empty | CORE UI's empty chart state: no spend in this period, try a wider date range. |
+| Empty | CORE UI's Empty State with its Empty Charts illustration: no spend in this period, try a wider date range. |
 | Loading | The ring and legend keep their shape while data loads. |
-| Error | A plain explanation and a Try Again button. |
+| Error | CORE UI's Empty State with its No Data illustration, a plain explanation and a Try Again button. |
 
 ## Card actions
 
@@ -215,7 +215,7 @@ Pointing at a slice or a legend row keeps it (and its parts) in colour and greys
 
 | Item | In the prototype |
 |---|---|
-| Empty states | The Empty data state uses the empty state message pattern |
+| Empty states | Empty and Error use CORE UI's Empty State in its small (Mini) size, with its Empty Charts and No Data illustrations and its fade-in |
 | Error pages / generic API error | The Error data state reads "Something went wrong. Please try again." with a Try Again button (secondary) |
 | Loading indicators | The Loading data state shows a skeleton of the ring and legend |
 | Overflow indicators | Nothing in the card scrolls, so none are needed |
