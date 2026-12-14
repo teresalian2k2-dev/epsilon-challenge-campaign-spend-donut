@@ -512,7 +512,11 @@
     const label = D ? D.name : "All channels";
     // Zoom with Context: no percent, the track inside the ring already shows the open channel's share
     box.querySelector(".centre-pct").textContent = D && (state.option === "zoom" || state.option === "sunburst") ? `(${pct(D.value, shareOf(D))})` : "";
-    box.querySelector(".centre-label").textContent = label;
+    const lab = box.querySelector(".centre-label");
+    lab.textContent = label;
+    // Zoom with Context reads top-down, name first: Email, $100K, 40% of All channels (the page order
+    // matches what's on screen, so a screen reader reads it the same way)
+    if (state.option === "context") box.prepend(lab); else box.querySelector(".centre-line").after(lab);
     // Zoom with Context: "40% of All channels" under the name, and the level above is a link back to it
     const of = box.querySelector(".centre-of");
     if (state.option === "context" && D) {
