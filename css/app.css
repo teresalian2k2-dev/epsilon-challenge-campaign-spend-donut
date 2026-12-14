@@ -202,8 +202,7 @@ h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; mar
 .tip-path { font-size: 14px; }
 .tip-hint { font-size: 12px; color: var(--coreui-component-secondary-text); margin-top: 2px; }
 .dv-tip ul { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; }
-.dv-tip li { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 6px 8px; }
-.dv-tip li i { width: 8px; height: 8px; border-radius: 2px; }
+.dv-tip li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
 
 /* ---------- Popover (option 2) ---------- */
 .dv-pop {

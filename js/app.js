@@ -493,7 +493,7 @@
     let extra = "";
     if (message) extra = `<div class="tip-hint">${message}</div>`;
     else if (!n.parent && !drillable(n)) extra = `<div class="tip-hint">No breakdown for this channel</div>`;
-    else if (!n.parent && state.option === "sunburst") extra = `<ul>${n.children.map((k) => `<li><i style="background:${k.color}"></i><span>${k.name}</span><span>${pct(k.value, n.value)}</span></li>`).join("")}</ul>`;
+    else if (!n.parent && state.option === "sunburst") extra = `<ul>${n.children.map((k) => `<li><span>${k.name}</span><span>${pct(k.value, n.value)}</span></li>`).join("")}</ul>`;
     else if (!n.parent) extra = `<div class="tip-hint">${state.drilled === n.id && state.option !== "zoom" ? "Click to close" : "Click to see breakdown"}</div>`;
     return `<span class="tip-bar" style="background:${bar}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${share})</span></div><div class="tip-path">${path}</div>${extra}</div>`;
   }
