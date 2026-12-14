@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/coreui-tokens.css">
-  <link rel="stylesheet" href="css/app.css?v=tidy">
+  <link rel="stylesheet" href="css/app.css?v=toc">
 </head>
 <body class="Core-Theme--Light">
   <header class="page-head">
@@ -22,6 +22,9 @@
   <main class="page">
     <section class="demo" id="demo-panel">
       <div class="demo-frame Core-Theme--Light" id="demo-frame">
+        <!-- the contents sit on the page, like the design titles, so they keep the light theme whatever the demo's theme -->
+        <nav class="Core-Tabs--vertical dv-toc Core-Theme--Light" id="toc" aria-label="Designs"><!-- filled by js/app.js --></nav>
+
         <div class="demo-preview">
           <div class="dv-stack" id="cards"><!-- cards for the current tab, filled by js/app.js --></div>
         </div>
@@ -71,6 +74,6 @@
   </main>
 
   <div class="Core-Tooltip" id="ui-tip" role="tooltip"></div>
-  <script src="js/app.js?v=tidy"></script>
+  <script src="js/app.js?v=toc"></script>
 </body>
 </html>
