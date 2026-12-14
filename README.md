@@ -53,9 +53,9 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 **What I'd explore with more time**
 
-- Greying out the other slices on hover vs dimming them in their own colours.
-- An active state on the open channel's legend row.
-- A thicker or thinner track, to see what reads best.
+- A way to jump straight back to Total from the chart when you're several levels deep.
+- Outlining the channels you're inside on the track, so the path shows there too.
+- The track growing out from the centre vs fading in when a channel opens.
 
 ### 2. Sunburst
 
@@ -76,9 +76,9 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 **What I'd explore with more time**
 
-- Greying out vs dimming the branches you're not hovering.
-- An active state on the legend row of the branch that's held open.
-- Wider or narrower gaps between the rings.
+- Opening the legend on hover vs only on click, since rows shifting under the pointer can be jarring.
+- Marking the branch that's held open on the chart, not just in the legend.
+- Names on the outer ring on hover vs only in the centre.
 
 ### 3. Split the Slice
 
@@ -99,9 +99,9 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 **What I'd explore with more time**
 
-- An outline or gap around a split channel's parts, to group them.
-- An active state on the legend rows of split channels.
-- Dimming the channels that aren't split vs keeping them in full colour.
+- A small gap or outline around each split channel's parts, so they read as one group.
+- Parts easing slightly out of the ring vs staying flush.
+- A way to join every split channel back up at once.
 
 ### 4. Breadcrumbs
 
@@ -123,7 +123,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 **What I'd explore with more time**
 
 - The breadcrumb in the card header vs above the chart.
-- Fading vs sliding the ring between levels.
+- Shortening long breadcrumbs at deep levels.
 
 ### 5. Popover
 
@@ -143,8 +143,9 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 **What I'd explore with more time**
 
-- Opening on hover vs on click.
-- An active state on the slice whose popover is open, like an outline or a lift.
+- Placing the popover beside the slice vs in a fixed spot next to the chart.
+- Bars vs a small donut inside the popover.
+- Keeping the slice highlighted while the pointer is in the popover.
 
 ### 6. Outer Arc
 
@@ -165,8 +166,8 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 **What I'd explore with more time**
 
-- The gap between the arc and the ring.
-- An active state on the slice whose arc is open, like an outline vs dimming the rest.
+- A small mark on the ring for channels that have parts, so the others don't look empty.
+- Letting a small channel's arc spread wider than its slice, joined by a thin line.
 
 ## Channels that can't drill down
 
