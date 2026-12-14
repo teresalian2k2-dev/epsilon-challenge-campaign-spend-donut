@@ -53,8 +53,9 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 **What I'd explore with more time**
 
-- Test with people three or four levels deep.
-- More colours, or patterns, past six channels.
+- Greying out the other slices on hover vs dimming them in their own colours.
+- An active state on the open channel's legend row.
+- A thicker or thinner track, to see what reads best.
 
 ### 2. Sunburst
 
@@ -75,8 +76,9 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 **What I'd explore with more time**
 
-- Folding tiny parts into an "Other" slice.
-- Letting a clicked ring zoom to fill the chart.
+- Greying out vs dimming the branches you're not hovering.
+- An active state on the legend row of the branch that's held open.
+- Wider or narrower gaps between the rings.
 
 ### 3. Split the Slice
 
@@ -97,8 +99,9 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 **What I'd explore with more time**
 
-- A minimum slice size, so parts stay readable.
-- A gap around each split channel's parts.
+- An outline or gap around a split channel's parts, to group them.
+- An active state on the legend rows of split channels.
+- Dimming the channels that aren't split vs keeping them in full colour.
 
 ### 4. Breadcrumbs
 
@@ -119,8 +122,8 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 **What I'd explore with more time**
 
-- A back button in the card header instead.
-- A small preview of the level above.
+- The breadcrumb in the card header vs above the chart.
+- Fading vs sliding the ring between levels.
 
 ### 5. Popover
 
@@ -140,8 +143,8 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 **What I'd explore with more time**
 
-- Drilling down a level inside the popover.
-- A click or keyboard way to open it.
+- Opening on hover vs on click.
+- An active state on the slice whose popover is open, like an outline or a lift.
 
 ### 6. Outer Arc
 
@@ -162,8 +165,8 @@ The URL updates as you click, so any state can be shared as a link, for example 
 
 **What I'd explore with more time**
 
-- Hinting which channels have parts.
-- Letting the arc spread wider than its slice.
+- The gap between the arc and the ring.
+- An active state on the slice whose arc is open, like an outline vs dimming the rest.
 
 ## Channels that can't drill down
 

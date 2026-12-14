@@ -41,8 +41,9 @@
         "Deep down, the chart only goes back one level at a time, so anyone who misses the legend's carets has to step back level by level."
       ],
       "explore": [
-        "Test with people three or four levels deep.",
-        "More colours, or patterns, past six channels."
+        "Greying out the other slices on hover vs dimming them in their own colours.",
+        "An active state on the open channel's legend row.",
+        "A thicker or thinner track, to see what reads best."
       ]
     },
     "sunburst": {
@@ -59,8 +60,9 @@
         "Every extra ring makes them thinner."
       ],
       "explore": [
-        "Folding tiny parts into an \"Other\" slice.",
-        "Letting a clicked ring zoom to fill the chart."
+        "Greying out vs dimming the branches you're not hovering.",
+        "An active state on the legend row of the branch that's held open.",
+        "Wider or narrower gaps between the rings."
       ]
     },
     "zoom": {
@@ -77,8 +79,8 @@
         "In CORE UI a breadcrumb means page navigation."
       ],
       "explore": [
-        "A back button in the card header instead.",
-        "A small preview of the level above."
+        "The breadcrumb in the card header vs above the chart.",
+        "Fading vs sliding the ring between levels."
       ]
     },
     "popover": {
@@ -94,8 +96,8 @@
         "Going deeper means clicking inside a small floating box."
       ],
       "explore": [
-        "Drilling down a level inside the popover.",
-        "A click or keyboard way to open it."
+        "Opening on hover vs on click.",
+        "An active state on the slice whose popover is open, like an outline or a lift."
       ]
     },
     "split": {
@@ -112,8 +114,9 @@
         "Small channels end up as slivers."
       ],
       "explore": [
-        "A minimum slice size, so parts stay readable.",
-        "A gap around each split channel's parts."
+        "An outline or gap around a split channel's parts, to group them.",
+        "An active state on the legend rows of split channels.",
+        "Dimming the channels that aren't split vs keeping them in full colour."
       ]
     },
     "arc": {
@@ -130,8 +133,8 @@
         "The others look empty, even when they have parts."
       ],
       "explore": [
-        "Hinting which channels have parts.",
-        "Letting the arc spread wider than its slice."
+        "The gap between the arc and the ring.",
+        "An active state on the slice whose arc is open, like an outline vs dimming the rest."
       ]
     }
   };
