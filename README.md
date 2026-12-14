@@ -77,9 +77,8 @@ Display and Search have no breakdown. All six options handle them the same way:
 
 ## Card actions
 
-The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px padding, a 24px header with the title, PeopleCloud's **Move** (≡) and **More** (⋮) card actions and the Chart Info badge, then the chart and a vertical Data Viz Legend.
+The card is CORE UI's Data Viz Card, as used by the CORE UI radial chart: 24px padding, a 24px header with the title, PeopleCloud's **Move** (≡) and **More** (⋮) card actions, then the chart and a vertical Data Viz Legend.
 
-- **ⓘ Chart info** (CORE UI's optional Chart Info element) explains what the chart shows.
 - **⋮ More › View Data Table** opens a CORE UI Modal with a CORE UI Table, as the CORE UI radial demo does. Rows with a breakdown expand with +. The menu is hidden while there's no data.
 - **≡ Move** is the dashboard's handle for dragging the card; it doesn't move anything in this prototype.
 

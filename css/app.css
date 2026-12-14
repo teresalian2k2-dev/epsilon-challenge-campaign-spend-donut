@@ -126,22 +126,11 @@ h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 
 .dv-more-menu { left: auto; right: 0; width: max-content; min-width: 160px; }
 .Core-DataViz-Card-info { display: flex; align-items: center; height: 24px; }
 
-/* CORE UI radial "Chart Info" badge, sized to the 24px info slot */
-.chart-info {
-  width: 24px; height: 24px; padding: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid transparent; border-radius: 50%;
-  background: var(--coreui-status-info-icon-background);
-  cursor: pointer;
-  transition: background var(--timing-fast) var(--easing-standard);
-}
-.chart-info:hover { background: var(--coreui-status-info-icon-background--hover); }
-.chart-info svg { width: 16px; height: 16px; }
 
 /* CORE UI focus (from the component CSS): 2px ring + 4px halo, on every focusable thing */
 :focus-visible { outline: none; }
 .lg-row:focus-visible, .crumb:focus-visible, .Core-Button:focus-visible, .Core-Tab:focus-visible,
-.tbl-toggle:focus-visible, .pop-row.is-drillable:focus-visible, .chart-info:focus-visible {
+.tbl-toggle:focus-visible, .pop-row.is-drillable:focus-visible {
   outline: 2px solid var(--coreui-focus-secondary-outline); outline-offset: 0;
   box-shadow: 0 0 0 4px var(--coreui-focus-primary-outline);
   border-color: var(--coreui-component-transparent-border);

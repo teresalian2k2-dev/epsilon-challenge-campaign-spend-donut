@@ -141,7 +141,6 @@
   const ICON = {
     // CORE UI information icon (Page Notification)
     information: '<svg role="img" aria-label="Information" viewBox="0 0 24 24"><path d="M12,1C5.9,1,1,5.9,1,12s4.9,11,11,11,11-4.9,11-11S18.1,1,12,1ZM13.5,17.5c0,.6-.4,1.1-.8,1.1h-1.6c-.5,0-.8-.5-.8-1.1v-5.5c0-.6.4-1.1.8-1.1h1.6c.5,0,.8.5.8,1.1v5.5ZM12,9.36c-.94,0-1.71-.76-1.71-1.71s.76-1.71,1.71-1.71,1.71.76,1.71,1.71-.76,1.71-1.71,1.71Z"/></svg>',
-    infoFilled: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--coreui-status-info-fill)"/><rect x="7.1" y="7" width="1.8" height="4.6" rx=".6" fill="var(--coreui-status-info-icon-background)"/><circle cx="8" cy="4.9" r="1.05" fill="var(--coreui-status-info-icon-background)"/></svg>',
     // CORE UI icons: table (the data viz card's "View data table") and close (modal)
     table: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3.3v17.3c0 1.3 1.1 2.3 2.3 2.3h17.3c1.3 0 2.3-1.1 2.3-2.3V3.3c0-1.3-1.1-2.3-2.3-2.3H3.3C2 1 1 2.1 1 3.3ZM3.3 3.2h7.6v4.4H3.2V3.3l.1-.1ZM10.9 14.2H3.2V9.8h7.7v4.4ZM13.1 9.8h7.7v4.4h-7.7V9.8ZM3.2 20.7v-4.3h7.7v4.4H3.3l-.1-.1ZM20.7 20.8h-7.6v-4.4h7.7v4.3l-.1.1ZM20.7 3.2l.1.1v4.3h-7.7V3.2h7.6Z"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.07 4.93a1 1 0 0 0-1.41 0L12 10.59 6.34 4.93a1 1 0 0 0-1.41 1.41L10.59 12l-5.66 5.66a1 1 0 1 0 1.41 1.41L12 13.41l5.66 5.66a1 1 0 0 0 1.41-1.41L13.41 12l5.66-5.66a1 1 0 0 0 0-1.41Z"/></svg>',
@@ -454,7 +453,6 @@
         <!-- PeopleCloud dashboard card: the move handle before the title, More (⋮) at the far right -->
         <button type="button" class="Core-Button Core-Button--icon dv-move-btn" aria-label="Move card" data-tooltip="Move">${ICON.drag}</button>
         <div class="donut-header"><h3 id="${uid}-title">Campaign Spend by Channel</h3></div>
-        <div class="Core-DataViz-Card-info"><button type="button" class="chart-info" aria-label="About this chart">${ICON.infoFilled}</button></div>
         <div class="dv-more">
           <button type="button" class="Core-Button Core-Button--icon dv-more-btn" aria-label="More actions" data-tooltip="More" aria-haspopup="menu" aria-expanded="false">${ICON.more}</button>
           <ul class="Core-Select-panel dv-more-menu" role="menu" hidden><li class="Core-Option dv-table-btn" role="menuitem" tabindex="-1">View Data Table</li></ul>
@@ -934,9 +932,6 @@
   }
 
   function wireCard() {
-    const info = card.querySelector(".chart-info");
-    const showInfo = () => { const tip = card.querySelector(".dv-tip"); tip.innerHTML = `<div class="tip-body"><div class="tip-path">How campaign spend splits across channels for the selected dates. Channels with › can be opened to see what they're made of.</div></div>`; tip.classList.add("is-on"); const b = info.getBoundingClientRect(), cb = card.getBoundingClientRect(); tip.style.left = Math.max(8, b.right - cb.left - tip.offsetWidth) + "px"; tip.style.top = (b.bottom - cb.top + 6) + "px"; };
-    info.onmouseenter = showInfo; info.onfocus = showInfo; info.onmouseleave = hideTip; info.onblur = hideTip;
     // More (⋮): a CORE UI menu holding View Data Table
     const moreBtn = card.querySelector(".dv-more-btn"), menu = card.querySelector(".dv-more-menu");
     const setMenu = (open) => { menu.hidden = !open; moreBtn.setAttribute("aria-expanded", open); if (open) menu.firstElementChild.focus(); };
