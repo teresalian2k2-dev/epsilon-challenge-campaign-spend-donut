@@ -81,8 +81,8 @@
   const STATUSES = { ok: "Loaded", loading: "Loading", empty: "Empty", error: "Error" };
   // Combinable edge-case flags. Multi-level and Many small go beyond the brief.
   const FLAGS = {
-    single: { label: "Single child", hint: "Paid Social has only one platform. It still opens, to one full ring." },
     multi: { label: "Multi-level", hint: "Breakdowns with their own breakdown, 4 levels deep (the most CORE UI allows a sunburst), e.g. Email › Promotional › Black Friday › Early access." },
+    single: { label: "Single child", hint: "Paid Social has only one platform. It still opens, to one full ring." },
     many: { label: "Many small channels", hint: "Tiny channels are grouped into Other, which opens like any channel." },
   };
 
