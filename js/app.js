@@ -213,6 +213,8 @@
   const pct = (v, of) => (of ? Math.round((v / of) * 100) : 0) + "%";
   const SUN_MAX = 4; // CORE UI: a sunburst has at most 4 levels
   const maxDepth = () => { let d = 0; state.data.nodes.forEach((n) => (d = Math.max(d, n.depth))); return d; };
+  // "No breakdown for this channel / type / platform / campaign": names what the slice is
+  const noBreakdown = (n) => `No breakdown for this ${n.depth === 0 ? "channel" : kindWord(n.parent)}`;
   const kindWord = (n) => (n.depth === 0 ? (n.name === "Paid Social" ? "platform" : "type") : n.depth === 1 ? "campaign" : "part");
 
   // angles of a set of nodes laid out between a0 and a1
@@ -558,7 +560,7 @@
     const list = () => `<ul>${n.children.map((k) => `<li><span>${k.name}</span><span>${pct(k.value, n.value)}</span></li>`).join("")}</ul>`;
     let extra = "";
     if (message) extra = `<div class="tip-hint">${message}</div>`;
-    else if (!drillable(n)) extra = n.depth === 0 ? `<div class="tip-hint">No breakdown for this channel</div>` : "";
+    else if (!drillable(n)) extra = n.depth === 0 || state.option === "zoom" ? `<div class="tip-hint">${noBreakdown(n)}</div>` : "";
     else if (state.option === "sunburst") extra = ""; // the legend opens to show the parts
     else if (state.option === "split" || state.option === "zoom") extra = list();
     else if (state.option === "arc") extra = `<div class="tip-hint">${lineage(node(state.drilled)).includes(n) ? "Click to close" : "Click to see breakdown"}</div>`;
@@ -759,7 +761,7 @@
         if (!lineage(node(state.drilled)).includes(n.parent)) setDrilled(n.parent.id);
         return;
       }
-      return reject(key, n.depth === 0 ? "No breakdown for this channel" : "This is the most detailed level");
+      return reject(key, n.depth === 0 || state.option === "zoom" ? noBreakdown(n) : "This is the most detailed level");
     }
     if (state.option === "zoom" || state.option === "popover") return setDrilled(n.id);
     // sunburst, split, outer arc: clicking what's open closes that level
