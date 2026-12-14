@@ -69,7 +69,6 @@
     ],
     "next": [
       "Test with people three or four levels deep, to see whether the track and the legend's open rows are enough for them to keep track of where they are."
-    
     ]
   };
 
