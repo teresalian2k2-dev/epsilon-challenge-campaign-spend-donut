@@ -132,7 +132,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - Shortening long breadcrumbs at deep levels.
 - A small hint of the level above, so the sense of scale isn't lost.
 
-### 5. Popover
+### 5. Popover (Not recommended)
 
 **How it works**
 

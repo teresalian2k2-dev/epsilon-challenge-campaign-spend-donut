@@ -15,7 +15,7 @@
     context: { label: "Zoom with Context" },
     zoom: { label: "Breadcrumbs" },
     sunburst: { label: "Sunburst" },
-    popover: { label: "Popover" },
+    popover: { label: "Popover", note: "Not recommended" },
     split: { label: "Split the Slice" },
     arc: { label: "Outer Arc" },
   };
@@ -1070,7 +1070,7 @@
         ${col("How it works", n.idea)}${col("Strengths", n.works)}${col("Things to consider", n.consider)}${col("What I'd explore with more time", n.explore)}
       </div>`;
     host.innerHTML = list.map((opt, i) => `<section class="dv-option" aria-labelledby="opt-${i}-label">
-      <h2 class="dv-option-title" id="opt-${i}-label">${i + 1}. ${OPTIONS[opt].label}</h2>
+      <h2 class="dv-option-title" id="opt-${i}-label">${i + 1}. ${OPTIONS[opt].label}${OPTIONS[opt].note ? ` (${OPTIONS[opt].note})` : ""}</h2>
       <div class="dv-panel"><div class="dv-box"><article class="Core-DataViz-Card dv-card" aria-labelledby="card-${i}-title"></article></div>
       ${notes(NOTES[opt])}</div></section>`).join("");
     cards = [...host.querySelectorAll(".dv-card")].map((el, i) => createCard(el, list[i], "card-" + i));
