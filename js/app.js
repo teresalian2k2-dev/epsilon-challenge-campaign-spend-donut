@@ -19,12 +19,12 @@
   };
 
   const STATUSES = { ok: "Loaded", loading: "Loading", empty: "Empty", error: "Error" };
-  // Combinable data flags. "brief" ones answer the design brief; "scale" ones go beyond it.
+  // Combinable edge-case flags. Multi-level and Many small go beyond the brief.
   const FLAGS = {
-    single: { group: "scale", label: "Single child", hint: "Paid Social has only one platform. It still opens, and says so." },
-    unattributed: { group: "scale", label: "Unattributed spend", hint: "Part of Email isn't tagged to a type. It shows as its own part instead of stretching the rest to 100%." },
-    multi: { group: "scale", label: "Multi-level", hint: "Breakdowns with their own breakdown, e.g. Email › Promotions › Black Friday." },
-    many: { group: "scale", label: "Many small channels", hint: "Tiny channels are grouped into Other, which opens like any channel." },
+    single: { label: "Single child", hint: "Paid Social has only one platform. It still opens, and says so." },
+    unattributed: { label: "Unattributed spend", hint: "Part of Email isn't tagged to a type. It shows as its own part instead of stretching the rest to 100%." },
+    multi: { label: "Multi-level", hint: "Breakdowns with their own breakdown, e.g. Email › Promotions › Black Friday." },
+    many: { label: "Many small channels", hint: "Tiny channels are grouped into Other, which opens like any channel." },
   };
 
   // Like the CORE UI sunburst: every child is the same lighter tint of its parent's colour, split by white gaps.
@@ -786,8 +786,8 @@
   // Control panel: built once, then kept in sync
   function buildPanel() {
     const item = (id, label, hint, extra = "") => `<div class="Core-FormField" data-item="${id}"><label class="Core-FormField-label"><input type="checkbox" class="Core-Checkbox-input" id="flag-${id}" aria-describedby="hint-${id}" ${extra}><span class="Core-FormField-labelValue">${label}</span></label><p class="Core-FormField-hint" id="hint-${id}">${hint}</p></div>`;
-    document.getElementById("scale-group").insertAdjacentHTML("beforeend",
-      Object.entries(FLAGS).filter(([, f]) => f.group === "scale").map(([k, f]) => item(k, f.label, f.hint)).join(""));
+    document.getElementById("case-group").insertAdjacentHTML("beforeend",
+      Object.entries(FLAGS).map(([k, f]) => item(k, f.label, f.hint)).join(""));
     Object.keys(FLAGS).forEach((k) => { document.getElementById("flag-" + k).onchange = (e) => { state.flags[k] = e.target.checked; reload(); }; });
     document.getElementById("reset-controls").onclick = () => {
       Object.keys(FLAGS).forEach((k) => (state.flags[k] = false));

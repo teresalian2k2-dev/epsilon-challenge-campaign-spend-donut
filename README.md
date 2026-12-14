@@ -13,8 +13,8 @@ The page is laid out like a CORE UI component page: a tab for each interaction, 
 - **Theme** (the select above the demo) switches the card and controls between CORE UI's Light and Dark themes. Chart colours fade to the dark data-viz sequence.
 - **Tabs** (top) switch between the five ideas. The arrow keys move between tabs.
 - **Controls** (right) set up the card. The ↺ button puts them back to the defaults.
-  - **Data State:** Loaded, Loading, Empty or Error. The scalability checks only apply to loaded data, so they're disabled otherwise, with a note saying why.
-  - **Scalability Checks:** Single child, Unattributed spend, Multi-level and Many small channels. Any of them can be turned on together. Display and Search (no breakdown, from the brief) are always in the data, so they have no checkbox.
+  - **Data State:** Loaded, Loading, Empty or Error. The edge cases only apply to loaded data, so they're disabled otherwise, with a note saying why.
+  - **Edge Cases:** Single child, Unattributed spend, Multi-level and Many small channels. Any of them can be turned on together. Multi-level and Many small go beyond the brief, to check the card holds up with deeper and bigger data. Display and Search (no breakdown, from the brief) are always in the data, so they have no checkbox.
   - **Card Width:** a wide slot (legend on the right) or a narrow slot (legend below).
   - **Modifiers › Reduced motion:** shortens every animation to a fade.
 
@@ -38,7 +38,7 @@ Display and Search have no breakdown. All five ideas handle them the same way:
 - Hovering one says "No breakdown for this channel".
 - Clicking one gives the slice a short shake and shows the same message, so the click isn't ignored.
 
-## Edge cases and scalability checks
+## Edge cases
 
 | Case | What happens |
 |---|---|
@@ -81,7 +81,7 @@ Display and Search have no breakdown. All five ideas handle them the same way:
 | Loading indicators | The Loading data state shows a skeleton of the ring and legend |
 | Overflow indicators | Nothing in the card scrolls, so none are needed |
 | Form rules | Labels are Title Case with no colons; checkbox and radio items are sentence case; disabled items say why |
-| Disable vs. hide | Scalability checks are disabled (temporary, with a reason) when there's no data; card actions are hidden (not applicable) |
+| Disable vs. hide | Edge cases are disabled (temporary, with a reason) when there's no data; card actions are hidden (not applicable) |
 | Browser tab title | Page, section and app: `Campaign Spend Donut \| Sunburst \| Prototype`, updated with the active tab |
 | Session timeout, unsaved changes | Not applicable: there's no sign-in and nothing to save |
 
