@@ -21,7 +21,7 @@
   const STATUSES = { ok: "Loaded", loading: "Loading", empty: "Empty", error: "Error" };
   // Combinable edge-case flags. Multi-level and Many small go beyond the brief.
   const FLAGS = {
-    single: { label: "Single child", hint: "Paid Social has only one platform. It still opens, and says so." },
+    single: { label: "Single child", hint: "Paid Social has only one platform. It still opens, to one full ring." },
     unattributed: { label: "Unattributed spend", hint: "Part of Email isn't tagged to a type. It shows as its own part instead of stretching the rest to 100%." },
     multi: { label: "Multi-level", hint: "Breakdowns with their own breakdown, 4 levels deep (the most CORE UI allows a sunburst), e.g. Email › Promotions › Black Friday › Early access." },
     many: { label: "Many small channels", hint: "Tiny channels are grouped into Other, which opens like any channel." },
@@ -459,7 +459,6 @@
       const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
       const D = state.option === "popover" ? null : node(state.drilled);
       let note = "";
-      if (D && drillable(D) && D.children.length === 1) note = `${D.name} has only one ${kindWord(D)}, so it's 100% ${D.children[0].name}.`;
       if (D && drillable(D) && D.children.some((k) => k.unattributed)) note = `${money(D.children.find((k) => k.unattributed).value)} of ${D.name} isn't tagged to a ${kindWord(D)} yet.`;
       box.innerHTML = `
         <ul class="Core-DataViz-Legend is-vertical lg-list ${state.option === "sunburst" ? "is-scroll" : ""} ${changedLevel ? "anim-in" : ""} ${state.option === "sunburst" || state.option === "zoom" ? "no-pct" : ""}" role="list">

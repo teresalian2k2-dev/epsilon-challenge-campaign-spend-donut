@@ -42,7 +42,7 @@ Display and Search have no breakdown. All five ideas handle them the same way:
 
 | Case | What happens |
 |---|---|
-| Single child | Paid Social only has Meta. It still opens, and the centre and legend say it's 100% Meta. |
+| Single child | Paid Social only has Meta. It still opens, to one full ring, and Meta's tooltip shows 100%. |
 | Multi-level | Breakdowns with their own breakdowns, 4 levels deep, the most CORE UI allows a sunburst (Email › Promotions › Black Friday › Early access). Each option goes one level deeper the same way: the zoom adds to the path, the popover opens the next level inside itself, the sunburst adds a ring, split splits again, and the outer arc grows another arc. |
 | Unattributed | Only part of Email is tagged to a type. The rest shows as Unattributed, in the same tint as Email's other parts, instead of stretching the tagged parts to 100%. |
 | Many small | Four tiny channels are grouped into Other (4), which opens like any channel. |
