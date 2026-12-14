@@ -1069,8 +1069,43 @@
       <h2 class="dv-option-title" id="opt-${i}-label">${i + 1}. ${OPTIONS[opt].label}${OPTIONS[opt].note ? ` (${OPTIONS[opt].note})` : ""}</h2>
       <div class="dv-panel"><div class="dv-box"><article class="Core-DataViz-Card dv-card" aria-labelledby="card-${i}-title"></article></div>
       ${notes(NOTES[opt])}</div></section>`).join("");
+    host.insertAdjacentHTML("beforeend", hoverCompare());
     cards = [...host.querySelectorAll(".dv-card")].map((el, i) => createCard(el, list[i], "card-" + i));
     activeCard = cards[0];
+  }
+
+  // Below the designs: the two ways I considered for showing what you hover, side by side.
+  // Two still donuts with Paid Social hovered: one with a CORE UI tooltip beside the slice, one with the centre text.
+  const COMPARE = [
+      ["Tooltip: strengths", ["It sits right next to the pointer, where you're already looking.", "It's familiar: most charts use one.", "It has room for more detail, like the path to a part."]],
+      ["Tooltip: drawbacks", ["It covers the slices next to it, and can run over the legend or the card's edge.", "It repeats what the legend already shows.", "It follows the pointer, so it jumps around across small slices."]],
+      ["Centre text: strengths", ["It uses the empty middle of the donut, so nothing covers the chart.", "It's always in the same place, so it's calm to read while moving between slices.", "It works the same for the legend rows and for keyboard focus."]],
+      ["Centre text: drawbacks", ["Your eye moves from the slice to the middle to read it.", "There's only room for a few short lines."]]
+  ];
+  function hoverCompare() {
+    const values = [100, 75, 50, 25], sum = 250, hovered = 1;
+    let a = START;
+    const arcs = values.map((v, i) => {
+      const a0 = a, a1 = a + (v / sum) * TAU; a = a1;
+      const fill = i === hovered ? `var(--theme_data-sequence-1_color-${i + 1})` : "var(--dv-muted)";
+      const pt = (r, t) => `${(C + r * Math.cos(t)).toFixed(2)},${(C + r * Math.sin(t)).toFixed(2)}`, big = a1 - a0 > Math.PI ? 1 : 0;
+      return `<path class="arc" fill="${fill}" d="M${pt(RING.r1, a0)}A${RING.r1},${RING.r1} 0 ${big} 1 ${pt(RING.r1, a1)}L${pt(RING.r0, a1)}A${RING.r0},${RING.r0} 0 ${big} 0 ${pt(RING.r0, a0)}Z"/>`;
+    }).join("");
+    const donut = (inner) => `<div class="chart"><svg viewBox="0 0 240 240" aria-hidden="true">${arcs}</svg>${inner}</div>`;
+    const ul = (items) => `<ul>${items.map((t) => `<li>${t}</li>`).join("")}</ul>`;
+    return `<section class="dv-option dv-compare-section" aria-labelledby="compare-label">
+      <h2 class="dv-option-title" id="compare-label">Tooltip vs centre text</h2>
+      <div class="dv-panel">
+        <p class="dv-compare-intro">For showing what you hover, I went back and forth between a tooltip beside the slice and changing the text in the centre. I went with the centre text in every design.</p>
+        <div class="dv-compare">
+          <figure>${donut(`<div class="centre"><div class="centre-label">Total</div><div class="centre-value">$250K</div></div>
+            <div class="dv-compare-tip" role="presentation"><strong>Paid Social</strong><span>$75K · 30% of Total</span></div>`)}
+            <figcaption><strong>Tooltip</strong> A tooltip opens beside the slice you hover.</figcaption></figure>
+          <figure>${donut(`<div class="centre"><div class="centre-label">Paid Social</div><div class="centre-value">$75K</div><div class="centre-of"><span>30% of Total</span></div></div>`)}
+            <figcaption><strong>Centre text (chosen)</strong> The text in the middle changes to the slice you hover.</figcaption></figure>
+        </div>
+        <div class="dv-why">${COMPARE.map(([t, items]) => `<div class="dv-why-col"><h3>${t}</h3>${ul(items)}</div>`).join("")}</div>
+      </div></section>`;
   }
 
   // Control panel: built once, then kept in sync

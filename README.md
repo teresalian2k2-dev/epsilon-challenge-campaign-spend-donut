@@ -182,6 +182,33 @@ The URL updates as you click, so any state can be shared as a link, for example 
 - Letting a small channel's arc spread wider than its slice, joined by a thin line.
 - How far the arc sits from the ring, so it reads as part of the chart but not as another ring.
 
+### Tooltip vs centre text
+
+For showing what you hover, I went back and forth between a tooltip beside the slice and changing the text in the centre. I went with the centre text in every design.
+
+**Tooltip: strengths**
+
+- It sits right next to the pointer, where you're already looking.
+- It's familiar: most charts use one.
+- It has room for more detail, like the path to a part.
+
+**Tooltip: drawbacks**
+
+- It covers the slices next to it, and can run over the legend or the card's edge.
+- It repeats what the legend already shows.
+- It follows the pointer, so it jumps around across small slices.
+
+**Centre text: strengths**
+
+- It uses the empty middle of the donut, so nothing covers the chart.
+- It's always in the same place, so it's calm to read while moving between slices.
+- It works the same for the legend rows and for keyboard focus.
+
+**Centre text: drawbacks**
+
+- Your eye moves from the slice to the middle to read it.
+- There's only room for a few short lines.
+
 ## Channels that can't drill down
 
 Display and Search have no breakdown. All six options handle them the same way:
