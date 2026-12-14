@@ -43,7 +43,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 Display and Search have no breakdown. All five options handle them the same way:
 
 - There's no › next to them in the legend, and the pointer doesn't change over their slices.
-- Hovering one says "No breakdown for this channel". In Zoom in Place, parts with no breakdown of their own say it too, naming what they are: "No breakdown for this type" (Email's parts), "platform" (Paid Social's), "campaign" one level down.
+- Hovering one says "No further breakdown available". Any slice with nothing beneath it says the same, at every level.
 - Clicking one shows the same message, so the click isn't ignored.
 - The sunburst has no tooltip; there the centre shows the channel's value and share when you point at or click it.
 
