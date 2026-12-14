@@ -174,8 +174,11 @@
   const lineage = (n) => { const out = []; while (n) { out.unshift(n); n = n.parent; } return out; }; // channel ... n
   const drillable = (n) => !!(n && n.children && n.children.length);
   const siblings = (n) => (n.parent ? n.parent.children : state.data.channels);
-  const shareOf = (n) => (n.parent ? n.parent.value : total());
-  const ofWhat = (n) => (n.parent ? n.parent.name : "total");
+  // The sunburst shows every ring as a share of the grand total, as CORE UI's sunburst does.
+  // The drill-down options show a share of the opened parent.
+  const ofTotal = () => state.option === "sunburst";
+  const shareOf = (n) => (n.parent && !ofTotal() ? n.parent.value : total());
+  const ofWhat = (n) => (n.parent && !ofTotal() ? n.parent.name : "total");
   const money = (v) => "$" + (Math.round(v * 10) / 10) + "K";
   const pct = (v, of) => (of ? Math.round((v / of) * 100) : 0) + "%";
   const maxDepth = () => { let d = 0; state.data.nodes.forEach((n) => (d = Math.max(d, n.depth))); return d; };

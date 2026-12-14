@@ -26,7 +26,7 @@ The URL updates as you click, so any state can be shared as a link, for example 
 |---|---|---|
 | 1 · Zoom in Place | The slice grows into the whole ring and its parts split out where you clicked | The breadcrumb above the chart (All channels / Email), or Esc |
 | 2 · Popover | Hovering the slice opens a popover beside it with the breakdown, no click needed | Move the pointer away, or Esc |
-| 3 · Sunburst | Every channel and its parts are always on screen. Hovering any slice opens it in the legend and shows its value in the tooltip | Click the channel again, or Esc |
+| 3 · Sunburst | Every channel and its parts are always on screen. Hovering any slice opens it in the legend and shows its value in the tooltip. Like CORE UI's sunburst, every percentage is of the total, so all the rings are out of the same $200K (the other options show a share of the channel you opened) | Click the channel again, or Esc |
 | 4 · Split the Slice | Hovering the slice divides it into its parts in place, and nothing else moves. Click to keep it split | Move the pointer away, or Esc |
 | 5 · Outer Arc | An arc grows out of the slice showing its parts | Click it again, click another channel, or Esc |
 
