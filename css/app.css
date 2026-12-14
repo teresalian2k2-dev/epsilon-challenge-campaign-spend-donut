@@ -25,13 +25,15 @@ body {
   background: var(--coreui-layer-background-primary);
 }
 
-h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; margin: 0 0 4px; }
+/* Page header, laid out like a CORE UI component page: breadcrumb, 40px title, 24px light lede */
+h1 { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 700; color: var(--coreui-component-primary-text); margin: 8px 0 16px; }
+.page-eyebrow { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--coreui-component-secondary-text); }
+.page-lede { max-width: 480px; margin: 0; font-size: 24px; line-height: 32px; font-weight: 300; color: var(--coreui-component-secondary-text); }
 .text-style-muted-1 { font-size: 14px; color: var(--coreui-component-secondary-text); margin: 0; }
 .text-style-muted-2 { font-size: 14px; font-style: italic; color: var(--coreui-component-secondary-text); margin: 0; }
 .text-style-muted-3 { font-size: 12px; color: var(--coreui-component-secondary-text); }
 
 .page-head { padding: 32px 40px 8px; }
-.page-head .text-style-muted-2 { font-style: normal; }
 .page { padding: 0 40px 48px; }
 
 /* CORE UI Tab (primary): grey labels, the active one bold with a blue bar on the divider */
@@ -58,7 +60,7 @@ h1 { font-family: Montserrat, sans-serif; font-size: 28px; font-weight: 700; mar
   border: 1px solid var(--coreui-card-primary-border); border-radius: var(--radius);
 }
 .demo-preview {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 16px;
   min-height: 560px; padding: 48px 24px;
   border-radius: var(--radius) 0 0 var(--radius);
 }

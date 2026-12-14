@@ -427,7 +427,9 @@
       return { rows };
     }
     // other options: channels, with the open path expanded underneath
-    const open = new Set(state.option === "popover" ? [] : lineage(D).map((n) => n.id));
+    // sunburst: hovering a channel (or one of its parts) opens it in the legend; otherwise the clicked one stays open
+    const openNode = state.option === "sunburst" ? node(state.hover) || D : D;
+    const open = new Set(state.option === "popover" ? [] : lineage(openNode).map((n) => n.id));
     const add = (list, depth) => list.forEach((n) => { const r = row(n, depth); rows.push(r); if (open.has(n.id) && drillable(n)) { r.expanded = true; add(n.children, depth + 1); } });
     add(state.data.channels, 0);
     return { rows };
@@ -437,7 +439,7 @@
   function renderLegend(force) {
     const box = card.querySelector(".dv-legend"); if (!box) return;
     const { rows } = legendRows();
-    const sig = state.option + "|" + state.drilled + "|" + JSON.stringify(state.flags) + "|" + state.narrow;
+    const sig = state.option + "|" + state.drilled + "|" + JSON.stringify(state.flags) + "|" + state.narrow + "|" + (state.option === "sunburst" ? state.hover : "");
     if (sig !== legendSig || force) {
       const changedLevel = legendSig.split("|")[1] !== String(state.drilled) && state.option === "zoom";
       legendSig = sig;
@@ -498,10 +500,10 @@
     let extra = "";
     if (message) extra = `<div class="tip-hint">${message}</div>`;
     else if (!drillable(n)) extra = n.depth === 0 ? `<div class="tip-hint">No breakdown for this channel</div>` : "";
-    else if (state.option === "sunburst") extra = list();
-    else if (state.option === "split") extra = list();
+    else if (state.option === "sunburst") extra = ""; // the legend opens to show the parts instead
+    else if (state.option === "split" || state.option === "zoom") extra = list();
     else if (state.option === "arc") extra = `<div class="tip-hint">${lineage(node(state.drilled)).includes(n) ? "Click to close" : "Click to see breakdown"}</div>`;
-    else extra = `<div class="tip-hint">Click to see breakdown</div>`;
+    else extra = "";
     if (!message && state.option === "split" && drillable(n) && n.depth > 0 && !lineage(node(state.drilled)).includes(n)) extra += `<div class="tip-hint">Click to split it further</div>`;
     return `<span class="tip-bar" style="background:${swatch(n)}"></span><div class="tip-body"><div class="tip-value"><b>${money(n.value)}</b> <span>(${pct(n.value, shareOf(n))})</span></div><div class="tip-path">${path}</div>${extra}</div>`;
   }
