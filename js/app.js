@@ -1075,7 +1075,7 @@
   }
 
   // Below the designs: the two ways I considered for showing what you hover, side by side.
-  // Two still donuts with Paid Social hovered: one with a CORE UI tooltip beside the slice, one with the centre text.
+  // Two still donuts with Paid Social hovered: one with the cards' own tooltip (CORE UI's data-viz tooltip) beside the slice, one with the centre text.
   const COMPARE = [
       ["Tooltip: strengths", ["It sits right next to the pointer, where you're already looking.", "It's familiar: most charts use one.", "It has room for more detail, like the path to a part."]],
       ["Tooltip: drawbacks", ["It covers the slices next to it, and can run over the legend or the card's edge.", "It repeats what the legend already shows.", "It follows the pointer, so it jumps around across small slices."]],
@@ -1099,7 +1099,7 @@
         <p class="dv-compare-intro">For showing what you hover, I went back and forth between a tooltip beside the slice and changing the text in the centre. I went with the centre text in every design.</p>
         <div class="dv-compare">
           <figure>${donut(`<div class="centre"><div class="centre-label">Total</div><div class="centre-value">$250K</div></div>
-            <div class="dv-compare-tip" role="presentation"><strong>Paid Social</strong><span>$75K · 30% of Total</span></div>`)}
+            <div class="dv-tip is-on dv-compare-tip" role="presentation"><span class="tip-bar" style="background:var(--theme_data-sequence-1_color-2)"></span><div class="tip-body"><div class="tip-value"><b>$75K</b> <span>(30%)</span></div><div class="tip-path">Paid Social</div></div></div>`)}
             <figcaption><strong>Tooltip</strong> A tooltip opens beside the slice you hover.</figcaption></figure>
           <figure>${donut(`<div class="centre"><div class="centre-label">Paid Social</div><div class="centre-value">$75K</div><div class="centre-of"><span>30% of Total</span></div></div>`)}
             <figcaption><strong>Centre text (chosen)</strong> The text in the middle changes to the slice you hover.</figcaption></figure>
